@@ -352,18 +352,25 @@ def _exclude_locked_body_collisions(
     select such a rectangle.  Keeping this opt-in preserves the frozen V4
     baseline while making the V5/V6 path safe.
     """
-    from app.conversion.physical_geometry import placements_overlap
+    from app.conversion.physical_geometry import MicroCell, physical_microcells
 
     locked = tuple(locked_placements)
     if not locked:
         return candidates
+
+    # For a candidate C and locked placements L, the original pairwise gate
+    # retains C exactly when C's body cells are disjoint from every member of
+    # L. That is equivalent to testing disjointness from their union. Keep the
+    # world-space union local to this call: placement geometry depends on its
+    # position and must not be cached across conversion jobs.
+    locked_microcells: set[MicroCell] = set()
+    for locked_placement in locked:
+        locked_microcells.update(physical_microcells(locked_placement))
+
     return tuple(
         candidate
         for candidate in candidates
-        if all(
-            not placements_overlap(candidate.placement, locked_placement)
-            for locked_placement in locked
-        )
+        if physical_microcells(candidate.placement).isdisjoint(locked_microcells)
     )
 
 
@@ -549,9 +556,7 @@ def _repair_locked_verified_support(
         base_z,
     )
     frozen_ids = baseline_ids - mutable_baseline_ids
-    frozen_cells = {
-        cell for candidate_id in frozen_ids for cell in candidates[candidate_id].cells
-    }
+    frozen_cells = {cell for candidate_id in frozen_ids for cell in candidates[candidate_id].cells}
     frozen_males = locked_males | set().union(
         *(candidate_males[candidate_id] for candidate_id in frozen_ids)
     )
@@ -714,10 +719,16 @@ def _repair_component_diagnostics(
         retained_baseline_count=len(retained_baseline_ids),
         added_placement_count=len(added_ids),
         part_count_delta=len(repair_result.repaired_ids) - len(baseline_ids),
-        minimum_z=(min(placement.position.z for placement in selected_placements)
-                   if selected_placements else None),
-        maximum_z=(max(placement.position.z for placement in selected_placements)
-                   if selected_placements else None),
+        minimum_z=(
+            min(placement.position.z for placement in selected_placements)
+            if selected_placements
+            else None
+        ),
+        maximum_z=(
+            max(placement.position.z for placement in selected_placements)
+            if selected_placements
+            else None
+        ),
         maximum_support_chain_depth=maximum_support_chain_depth,
         baseline_projection_pixels=len(baseline_pixels),
         repaired_projection_pixels=len(repaired_pixels),
@@ -733,9 +744,7 @@ def _projection_pixels_for_candidate_ids(
     candidate_ids: Collection[int], candidates: tuple[_Candidate, ...]
 ) -> frozenset[ProjectionPixel]:
     return _pixels_for_cells(
-        frozenset(
-            cell for candidate_id in candidate_ids for cell in candidates[candidate_id].cells
-        )
+        frozenset(cell for candidate_id in candidate_ids for cell in candidates[candidate_id].cells)
     )
 
 
@@ -881,10 +890,7 @@ def _repair_local_candidate_ids(
             ):
                 continue
             if supporter_id not in local_ids:
-                if (
-                    include_all_supporters
-                    and len(local_ids) >= MAX_RELIABLE_REPAIR_CANDIDATES
-                ):
+                if include_all_supporters and len(local_ids) >= MAX_RELIABLE_REPAIR_CANDIDATES:
                     # The local model already contains its deterministic budget
                     # of the most relevant alternatives.  Omitting a further
                     # optional chain candidate cannot create an invalid model:
@@ -993,14 +999,11 @@ def _solve_support_repair(
     frozen_males = locked_males | set().union(
         *(candidate_males[candidate_id] for candidate_id in frozen_ids)
     )
-    frozen_cells = {
-        cell for candidate_id in frozen_ids for cell in candidates[candidate_id].cells
-    }
+    frozen_cells = {cell for candidate_id in frozen_ids for cell in candidates[candidate_id].cells}
     baseline_coverage = _coverage_score(baseline_ids, candidates, variable_pixels)
     model = cp_model.CpModel()
     selected = {
-        candidate_id: model.new_bool_var(f"repair_{candidate_id}")
-        for candidate_id in local_ids
+        candidate_id: model.new_bool_var(f"repair_{candidate_id}") for candidate_id in local_ids
     }
     model.add(sum(selected.values()) <= allowed_repair_count)
     _add_repair_non_overlap_constraints(model, selected, candidates)

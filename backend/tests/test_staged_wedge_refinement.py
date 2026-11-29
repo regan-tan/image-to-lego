@@ -143,9 +143,7 @@ def test_valid_wedge_replacement_with_rectangle_support_can_solve() -> None:
     lower = BrickPlacement(PART_BY_ID["3020"], GridPosition(0, 0, 0), 0)
     wedge = BrickPlacement(PART_BY_ID["41769"], GridPosition(4, 0, 0), 0)
     upper = BrickPlacement(PART_BY_ID["3020"], GridPosition(0, 0, 1), 0)
-    model, selected = _support_model(
-        (_candidate(lower), _candidate(wedge), _candidate(upper))
-    )
+    model, selected = _support_model((_candidate(lower), _candidate(wedge), _candidate(upper)))
     for variable in selected:
         model.add(variable == 1)
 

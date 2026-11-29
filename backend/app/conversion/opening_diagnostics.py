@@ -103,12 +103,10 @@ def _point_in_projected_triangle(
     if abs(denominator) <= _TRIANGLE_EPSILON:
         return False
     first_weight = (
-        (second_y - third_y) * (point_x - third_x)
-        + (third_x - second_x) * (point_y - third_y)
+        (second_y - third_y) * (point_x - third_x) + (third_x - second_x) * (point_y - third_y)
     ) / denominator
     second_weight = (
-        (third_y - first_y) * (point_x - third_x)
-        + (first_x - third_x) * (point_y - third_y)
+        (third_y - first_y) * (point_x - third_x) + (first_x - third_x) * (point_y - third_y)
     ) / denominator
     third_weight = 1.0 - first_weight - second_weight
     return min(first_weight, second_weight, third_weight) >= -_TRIANGLE_EPSILON

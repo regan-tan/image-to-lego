@@ -256,8 +256,7 @@ class SqlAlchemyConversionRepository:
         async with self._session.begin():
             result = await self._session.scalar(
                 text(
-                    "select public.credit_fail_dead_lettered_job("
-                    ":job_id, :owner_id, 'conversion')"
+                    "select public.credit_fail_dead_lettered_job(:job_id, :owner_id, 'conversion')"
                 ),
                 {"job_id": job_id, "owner_id": owner_id},
             )

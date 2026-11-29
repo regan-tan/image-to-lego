@@ -51,9 +51,7 @@ def physical_microcells(placement: BrickPlacement) -> frozenset[MicroCell]:
             (micro_y + 0.5) / SUBDIVISIONS_PER_STUD,
             (micro_z + 0.5) / SUBDIVISIONS_PER_PLATE,
         )
-        world_x, world_y, world_z = rotate_part_local(
-            point, frame, placement.orientation_degrees
-        )
+        world_x, world_y, world_z = rotate_part_local(point, frame, placement.orientation_degrees)
         cells.add(
             (
                 round((world_x + placement.position.x) * SUBDIVISIONS_PER_STUD - 0.5),
@@ -120,9 +118,7 @@ def _contains_local_body(part: LegoPart, point: Point3) -> bool:
     if not (0.0 <= x < part.length_studs and 0.0 <= y < part.width_studs):
         return False
     if part.part_id in WEDGE_PART_IDS:
-        return z < 1.0 and _point_in_polygon(
-            transformed_footprint(part.part_id, 0, 0, 0), (x, y)
-        )
+        return z < 1.0 and _point_in_polygon(transformed_footprint(part.part_id, 0, 0, 0), (x, y))
     if part.part_id == "4286":
         # Reviewed 33-degree 3 x 1 body profile; studs are interfaces, not body.
         roof = min(3.0, x + 0.5)
@@ -134,9 +130,7 @@ def _contains_local_body(part: LegoPart, point: Point3) -> bool:
     return z < part.height_plates
 
 
-def _point_in_polygon(
-    polygon: tuple[tuple[float, float], ...], point: tuple[float, float]
-) -> bool:
+def _point_in_polygon(polygon: tuple[tuple[float, float], ...], point: tuple[float, float]) -> bool:
     point_x, point_y = point
     inside = False
     previous_x, previous_y = polygon[-1]

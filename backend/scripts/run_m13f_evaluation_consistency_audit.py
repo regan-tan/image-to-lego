@@ -104,8 +104,7 @@ def _load_summary(path: Path) -> dict[str, object]:
         raise AuditError("M13F-B4 summary could not be read.") from error
     if (
         not isinstance(value, dict)
-        or value.get("schemaVersion")
-        != "m13f-duck-occupancy-coverage-ablation-v1"
+        or value.get("schemaVersion") != "m13f-duck-occupancy-coverage-ablation-v1"
     ):
         raise AuditError("Input is not an M13F-B4 occupancy-coverage summary.")
     return value

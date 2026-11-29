@@ -783,7 +783,9 @@ def convert_surface_grid_v7_connectivity_aware(
             for index, first in enumerate(final)
             for second in final[index + 1 :]
         ),
-        unsupported_evaluated_placement_count=analyze_buildability(final).unsupported_placement_count,
+        unsupported_evaluated_placement_count=analyze_buildability(
+            final
+        ).unsupported_placement_count,
     )
     mesh = _load_mesh(glb_bytes)
     vertices = [(float(vertex[0]), float(vertex[1]), float(vertex[2])) for vertex in mesh.vertices]

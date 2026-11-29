@@ -57,10 +57,14 @@ async def get_credits(
             {"owner_id": owner_id, "limit": limit, "offset": offset},
         )
         policy = (
-            await session.execute(
-                text("select reconstruction_cost, conversion_cost from public.credit_policy")
+            (
+                await session.execute(
+                    text("select reconstruction_cost, conversion_cost from public.credit_policy")
+                )
             )
-        ).mappings().one()
+            .mappings()
+            .one()
+        )
     return CreditsResponse(
         balance=int(balance),
         reconstruction_cost=int(policy["reconstruction_cost"]),

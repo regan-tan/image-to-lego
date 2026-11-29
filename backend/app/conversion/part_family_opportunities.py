@@ -224,10 +224,13 @@ def _target_edge_profiles(
     for y in range(top, bottom + 1):
         filled = [x for x in range(left, right + 1) if bool(target.getpixel((x, y)))]
         if filled:
-            span_count = sum(
-                previous + 1 != current
-                for previous, current in zip(filled, filled[1:], strict=False)
-            ) + 1
+            span_count = (
+                sum(
+                    previous + 1 != current
+                    for previous, current in zip(filled, filled[1:], strict=False)
+                )
+                + 1
+            )
             profiles.append((y, min(filled), max(filled), span_count))
     return tuple(profiles)
 
@@ -238,9 +241,7 @@ def _has_concavity(profiles: tuple[tuple[int, int, int, int], ...]) -> bool:
     return any(span_count > 1 for _, _, _, span_count in profiles)
 
 
-def _best_linearity(
-    profiles: tuple[tuple[int, int, int, int], ...]
-) -> tuple[float, float] | None:
+def _best_linearity(profiles: tuple[tuple[int, int, int, int], ...]) -> tuple[float, float] | None:
     if len(profiles) < MIN_FEATURE_SPAN:
         return None
     scores = (
@@ -272,9 +273,7 @@ def _curve_slope_changes(profiles: tuple[tuple[int, int, int, int], ...]) -> int
     changes = 0
     for edge_index in (1, 2):
         values = [profile[edge_index] for profile in profiles]
-        slopes = [
-            right - left for left, right in zip(values, values[1:], strict=False)
-        ]
+        slopes = [right - left for left, right in zip(values, values[1:], strict=False)]
         compact = [slope for slope in slopes if slope]
         changes = max(
             changes,

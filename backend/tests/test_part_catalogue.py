@@ -24,9 +24,10 @@ def test_15068_external_ids_are_explicit() -> None:
 
 
 def test_calibration_parts_use_their_authoritative_ldraw_roots() -> None:
-    assert {part_id: PART_BY_ID[part_id].ldraw_id for part_id in (
-        "3001", "3002", "3003", "3010", "3020", "3021", "3022", "3023"
-    )} == {
+    assert {
+        part_id: PART_BY_ID[part_id].ldraw_id
+        for part_id in ("3001", "3002", "3003", "3010", "3020", "3021", "3022", "3023")
+    } == {
         "3001": "3001",
         "3002": "3002",
         "3003": "3003",

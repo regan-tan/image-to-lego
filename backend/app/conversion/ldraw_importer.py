@@ -149,6 +149,8 @@ def _read_file(
     flip_winding: bool,
     ancestors: tuple[Path, ...],
     triangles: list[tuple[Point, Point, Point]],
+    *,
+    honor_declared_winding: bool = False,
 ) -> None:
     resolved_path = path.resolve()
     if len(ancestors) >= MAX_REFERENCE_DEPTH:
@@ -161,6 +163,7 @@ def _read_file(
         raise LDrawImportError(f"Missing LDraw reference: {path}") from error
 
     invert_next = False
+    clockwise = False
     next_ancestors = (*ancestors, resolved_path)
     for line_number, line in enumerate(lines, start=1):
         fields = line.split()
@@ -169,6 +172,11 @@ def _read_file(
         record_type = fields[0]
         if record_type == "0":
             invert_next = len(fields) >= 3 and fields[1:3] == ["BFC", "INVERTNEXT"]
+            if honor_declared_winding and fields[1:2] == ["BFC"]:
+                if "CW" in fields[2:]:
+                    clockwise = True
+                elif "CCW" in fields[2:]:
+                    clockwise = False
             continue
         if record_type == "1":
             child_translation, child_matrix, reference = _parse_reference(fields, path, line_number)
@@ -184,6 +192,7 @@ def _read_file(
                 child_flipped,
                 next_ancestors,
                 triangles,
+                honor_declared_winding=honor_declared_winding,
             )
             invert_next = False
             continue
@@ -191,16 +200,17 @@ def _read_file(
             continue
         points = _parse_surface(fields, path, line_number)
         world_points = tuple(_add(translation, _apply(matrix, point)) for point in points)
+        surface_flipped = flip_winding ^ clockwise
         if record_type == "3":
             _append_triangle(
-                triangles, (world_points[0], world_points[1], world_points[2]), flip_winding
+                triangles, (world_points[0], world_points[1], world_points[2]), surface_flipped
             )
         else:
             _append_triangle(
-                triangles, (world_points[0], world_points[1], world_points[2]), flip_winding
+                triangles, (world_points[0], world_points[1], world_points[2]), surface_flipped
             )
             _append_triangle(
-                triangles, (world_points[0], world_points[2], world_points[3]), flip_winding
+                triangles, (world_points[0], world_points[2], world_points[3]), surface_flipped
             )
 
 

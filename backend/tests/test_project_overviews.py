@@ -203,11 +203,14 @@ async def test_project_detail_includes_the_latest_ready_lego_model() -> None:
 
 
 def test_project_overview_query_selects_the_newest_ready_lego_model() -> None:
-    assert """and a.kind = 'lego_model'
+    assert (
+        """and a.kind = 'lego_model'
           and a.status = 'ready'
           and j.type = 'conversion'
           and j.status = 'succeeded'
-        order by a.created_at desc, a.id desc""" in _PROJECT_OVERVIEW_SELECT
+        order by a.created_at desc, a.id desc"""
+        in _PROJECT_OVERVIEW_SELECT
+    )
 
 
 @pytest.mark.asyncio
