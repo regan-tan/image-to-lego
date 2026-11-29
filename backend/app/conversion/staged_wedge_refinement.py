@@ -525,8 +525,7 @@ def _possible_supporters(
         for index, placement in enumerate(frozen_placements)
         if is_evaluated_rectangular(placement)
         and any(
-            lower_index != index
-            and directly_supports(frozen_placements[lower_index], placement)
+            lower_index != index and directly_supports(frozen_placements[lower_index], placement)
             for lower_index in frozen_evaluated
         )
     )

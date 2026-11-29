@@ -192,7 +192,9 @@ def _record_run(
     )
     label = "prototype" if source_aware else "baseline"
     masks = render_silhouette_masks(
-        scaled_vertices, faces, core._placement_boxes(model.placements),
+        scaled_vertices,
+        faces,
+        core._placement_boxes(model.placements),
         slope_vertices=core._slope_vertices(model.placements),
         wedge_vertices=core._wedge_vertices(model.placements),
     )
@@ -222,8 +224,10 @@ def _record_run(
             "afterReachabilityPruning": diagnostics.candidate_count_after_reachability_pruning,
         },
         "silhouetteV1": {
-            "front": model.metadata.fidelity.front_iou, "side": model.metadata.fidelity.side_iou,
-            "top": model.metadata.fidelity.top_iou, "mean": model.metadata.fidelity.mean_iou,
+            "front": model.metadata.fidelity.front_iou,
+            "side": model.metadata.fidelity.side_iou,
+            "top": model.metadata.fidelity.top_iou,
+            "mean": model.metadata.fidelity.mean_iou,
         },
         "surfaceMetricV2": metric.record(),
         "occupancy": {
@@ -275,7 +279,8 @@ def _project(cells: frozenset[core.GridPosition], view: str) -> set[tuple[int, i
 
 def _grid_record(grid: core.GridSize) -> dict[str, object]:
     return {
-        "widthStuds": grid.width_studs, "depthStuds": grid.depth_studs,
+        "widthStuds": grid.width_studs,
+        "depthStuds": grid.depth_studs,
         "heightPlates": grid.height_plates,
         "physicalEnvelopeMm": {
             "width": grid.width_studs * core.STUD_WIDTH_MM,
@@ -292,8 +297,14 @@ def _placement_hash(placements: tuple[core.BrickPlacement, ...]) -> str:
 
 def _placement_signatures(placements: tuple[core.BrickPlacement, ...]) -> list[str]:
     rows = [
-        (placement.brick_type.part_id, placement.position.x, placement.position.y,
-         placement.position.z, placement.orientation_degrees, placement.color_id)
+        (
+            placement.brick_type.part_id,
+            placement.position.x,
+            placement.position.y,
+            placement.position.z,
+            placement.orientation_degrees,
+            placement.color_id,
+        )
         for placement in placements
     ]
     return [sha256(json.dumps(row, separators=(",", ":")).encode()).hexdigest() for row in rows]

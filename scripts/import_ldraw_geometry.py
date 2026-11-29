@@ -15,7 +15,7 @@ from app.conversion.ldraw_importer import (
     referenced_source_files,
     write_geometry_asset,
 )
-from app.conversion.part_coordinates import ldraw_source_frame
+from app.conversion.part_coordinates import LDRAW_SOURCE_FRAME_BY_PART_ID, ldraw_source_frame
 
 PART_IDS = ("3001", "4286", "15068", "41769", "41770")
 
@@ -25,6 +25,9 @@ def main() -> None:
     parser.add_argument("library_root", type=Path, help="Path to the extracted ldraw directory.")
     parser.add_argument("output_directory", type=Path, help="Directory for generated JSON assets.")
     parser.add_argument(
+        "--part-ids", nargs="+", choices=tuple(LDRAW_SOURCE_FRAME_BY_PART_ID), default=PART_IDS
+    )
+    parser.add_argument(
         "--source-evidence-directory",
         type=Path,
         help="Optional directory for the exact LDraw source files used by the generated assets.",
@@ -33,7 +36,7 @@ def main() -> None:
     library_root = arguments.library_root.resolve()
 
     started = perf_counter()
-    for part_id in PART_IDS:
+    for part_id in arguments.part_ids:
         source_frame = ldraw_source_frame(part_id)
         source_file = f"{source_frame.ldraw_id}.dat"
         geometry = import_part_geometry(
@@ -49,7 +52,7 @@ def main() -> None:
                 )
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 copyfile(source_path, destination)
-    print(f"Generated {len(PART_IDS)} assets in {perf_counter() - started:.3f}s.")
+    print(f"Generated {len(arguments.part_ids)} assets in {perf_counter() - started:.3f}s.")
 
 
 if __name__ == "__main__":

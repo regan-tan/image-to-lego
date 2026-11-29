@@ -29,9 +29,7 @@ def test_workers_accept_legacy_and_current_queue_messages(parser: MessageParser)
     job_id = uuid4()
     owner_id = uuid4()
     legacy = [f'{{"jobId":"{job_id}","ownerId":"{owner_id}"}}'.encode()]
-    current = [
-        f'{{"messageVersion":1,"jobId":"{job_id}","ownerId":"{owner_id}"}}'.encode()
-    ]
+    current = [f'{{"messageVersion":1,"jobId":"{job_id}","ownerId":"{owner_id}"}}'.encode()]
 
     assert parser(legacy) == (job_id, owner_id)
     assert parser(current) == (job_id, owner_id)

@@ -370,14 +370,11 @@ def _convert_surface_grid_v4(glb_bytes: bytes, settings: ConversionSettings) -> 
             candidate_fidelity = _fidelity_for_placements(
                 scaled_vertices, faces, baseline_slopes + candidate, settings.target_parts
             )
-            if (
-                candidate_fidelity.mean_iou < best_fidelity.mean_iou
-                or (
-                    candidate_fidelity.mean_iou == best_fidelity.mean_iou
-                    and candidate_fidelity.front_iou == best_fidelity.front_iou
-                    and candidate_fidelity.side_iou == best_fidelity.side_iou
-                    and candidate_fidelity.top_iou == best_fidelity.top_iou
-                )
+            if candidate_fidelity.mean_iou < best_fidelity.mean_iou or (
+                candidate_fidelity.mean_iou == best_fidelity.mean_iou
+                and candidate_fidelity.front_iou == best_fidelity.front_iou
+                and candidate_fidelity.side_iou == best_fidelity.side_iou
+                and candidate_fidelity.top_iou == best_fidelity.top_iou
             ):
                 return False
             best_fidelity = candidate_fidelity
@@ -523,9 +520,7 @@ def _convert_surface_grid_v5_reliable(glb_bytes: bytes, settings: ConversionSett
         baseline.metadata.grid_size,
     )
     placements = baseline_slopes + colored_rectangles
-    if any(
-        _placement_source_cells(placement) & protected_empty_cells for placement in placements
-    ):
+    if any(_placement_source_cells(placement) & protected_empty_cells for placement in placements):
         raise ConversionError("surface-grid-v5-reliable occupied source-protected empty space.")
     if settings.max_parts is not None and len(placements) > settings.max_parts:
         raise ConversionError("surface-grid-v5-reliable exceeded the requested hard part limit.")
@@ -570,8 +565,7 @@ def _convert_surface_grid_v5_reliable(glb_bytes: bytes, settings: ConversionSett
                     0
                     if source_occupancy.mesh_is_watertight
                     else (
-                        baseline.metadata.grid_size.cell_count
-                        - len(source_occupancy.surface_cells)
+                        baseline.metadata.grid_size.cell_count - len(source_occupancy.surface_cells)
                     )
                 ),
                 candidate_count_before_protection=len(
@@ -583,13 +577,9 @@ def _convert_surface_grid_v5_reliable(glb_bytes: bytes, settings: ConversionSett
                 candidate_count_after_reachability_pruning=packing.candidate_count,
                 locked_placement_count=len(locked_slopes),
                 stage_one_status=packing.stage_one.status,
-                stage_one_has_incumbent=(
-                    packing.stage_one.status in {"OPTIMAL", "FEASIBLE"}
-                ),
+                stage_one_has_incumbent=(packing.stage_one.status in {"OPTIMAL", "FEASIBLE"}),
                 stage_two_status=packing.stage_two.status,
-                stage_two_has_incumbent=(
-                    packing.stage_two.status in {"OPTIMAL", "FEASIBLE"}
-                ),
+                stage_two_has_incumbent=(packing.stage_two.status in {"OPTIMAL", "FEASIBLE"}),
                 repair_candidate_count=sum(
                     component.candidate_count for component in packing.repair_diagnostics.components
                 ),
@@ -624,12 +614,8 @@ def _convert_surface_grid_v6_shape_aware(
     faces = [(int(face[0]), int(face[1]), int(face[2])) for face in mesh.faces]
     normalized_vertices = _normalize_vertices(vertices, settings.up_axis)
     scaled_vertices = _scale_vertices_to_grid(normalized_vertices, baseline.metadata.grid_size)
-    source_occupancy = _source_occupancy(
-        normalized_vertices, faces, baseline.metadata.grid_size
-    )
-    protected_empty_cells = _v5_protected_empty_cells(
-        source_occupancy, baseline.metadata.grid_size
-    )
+    source_occupancy = _source_occupancy(normalized_vertices, faces, baseline.metadata.grid_size)
+    protected_empty_cells = _v5_protected_empty_cells(source_occupancy, baseline.metadata.grid_size)
     refined, candidate_count, accepted_count, rejected_count = _shape_aware_4286_refinement(
         baseline.placements,
         scaled_vertices,
@@ -774,10 +760,7 @@ def _shape_aware_4286_refinement(
             continue
         if analyze_buildability(proposal).unsupported_placement_count:
             continue
-        if any(
-            placements_overlap(candidate, placement)
-            for placement in replaced
-        ):
+        if any(placements_overlap(candidate, placement) for placement in replaced):
             continue
         proposal_silhouette = _fidelity_for_placements(
             scaled_vertices, faces, proposal, target_parts
@@ -790,12 +773,15 @@ def _shape_aware_4286_refinement(
         # This costly canonical proxy is only calculated for proposals that
         # first clear the cheap, local silhouette threshold.
         proposal_geometry = _canonical_shape_aware_geometry(scaled_vertices, faces, proposal)
-        if _shape_aware_fidelity_is_acceptable(
-            baseline_silhouette,
-            proposal_silhouette,
-            incumbent_geometry,
-            proposal_geometry,
-        ) and proposal_silhouette.mean_iou > incumbent_silhouette.mean_iou:
+        if (
+            _shape_aware_fidelity_is_acceptable(
+                baseline_silhouette,
+                proposal_silhouette,
+                incumbent_geometry,
+                proposal_geometry,
+            )
+            and proposal_silhouette.mean_iou > incumbent_silhouette.mean_iou
+        ):
             incumbent = proposal
             incumbent_silhouette = proposal_silhouette
     accepted_count = int(incumbent != baseline)

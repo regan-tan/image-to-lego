@@ -201,16 +201,25 @@ async def test_credit_grant_admission_refund_and_project_deletion_keep_history(
             == "admitted"
         )
         await connection.execute("update public.jobs set status = 'failed' where id = $1", job_id)
-        assert await connection.fetchval(
-            "select public.credit_refund_failed_job($1, $2)", job_id, owner_id
-        ) is True
+        assert (
+            await connection.fetchval(
+                "select public.credit_refund_failed_job($1, $2)", job_id, owner_id
+            )
+            is True
+        )
         await connection.execute("delete from public.projects where id = $1", project_id)
-        assert await connection.fetchval(
-            "select count(*) from public.credit_transactions where job_id = $1", job_id
-        ) == 2
-        assert await connection.fetchval(
-            "select balance from public.credit_accounts where owner_id = $1", owner_id
-        ) == 13
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.credit_transactions where job_id = $1", job_id
+            )
+            == 2
+        )
+        assert (
+            await connection.fetchval(
+                "select balance from public.credit_accounts where owner_id = $1", owner_id
+            )
+            == 13
+        )
     finally:
         await connection.close()
 
@@ -232,9 +241,12 @@ async def test_credit_policy_prevents_parallel_overcharging(database: str) -> No
             ),
         )
         assert first == second == "admitted"
-        assert await connection.fetchval(
-            "select balance from public.credit_accounts where owner_id = $1", owner_id
-        ) == 6
+        assert (
+            await connection.fetchval(
+                "select balance from public.credit_accounts where owner_id = $1", owner_id
+            )
+            == 6
+        )
     finally:
         await connection.close()
         await second_connection.close()
@@ -253,11 +265,14 @@ async def test_credit_account_grant_is_exactly_once_under_concurrent_access(data
             second.fetchval("select public.credit_ensure_account($1)", owner_id),
         )
         assert balances == [10, 10]
-        assert await setup.fetchval(
-            "select count(*) from public.credit_transactions "
-            "where owner_id = $1 and kind = 'starter_grant'",
-            owner_id,
-        ) == 1
+        assert (
+            await setup.fetchval(
+                "select count(*) from public.credit_transactions "
+                "where owner_id = $1 and kind = 'starter_grant'",
+                owner_id,
+            )
+            == 1
+        )
     finally:
         await setup.close()
         await first.close()
@@ -273,28 +288,46 @@ async def test_credit_admission_charges_each_job_type_once_and_is_idempotent(dat
         await connection.execute(
             "update public.projects set owner_id = $1 where id = $2", owner_id, conversion_project
         )
-        assert await connection.fetchval(
-            "select public.credit_admit_job($1, $2)", owner_id, reconstruction_job
-        ) == "admitted"
-        assert await connection.fetchval(
-            "select public.credit_admit_job($1, $2)", owner_id, reconstruction_job
-        ) == "admitted"
-        assert await connection.fetchval(
-            "select public.credit_admit_job($1, $2)", owner_id, conversion_job
-        ) == "admitted"
-        assert await connection.fetchval(
-            "select balance from public.credit_accounts where owner_id = $1", owner_id
-        ) == 7
-        assert await connection.fetchval(
-            "select count(*) from public.credit_transactions "
-            "where owner_id = $1 and kind = 'job_charge' and job_type = 'reconstruction'",
-            owner_id,
-        ) == 1
-        assert await connection.fetchval(
-            "select count(*) from public.credit_transactions "
-            "where owner_id = $1 and kind = 'job_charge' and job_type = 'conversion'",
-            owner_id,
-        ) == 1
+        assert (
+            await connection.fetchval(
+                "select public.credit_admit_job($1, $2)", owner_id, reconstruction_job
+            )
+            == "admitted"
+        )
+        assert (
+            await connection.fetchval(
+                "select public.credit_admit_job($1, $2)", owner_id, reconstruction_job
+            )
+            == "admitted"
+        )
+        assert (
+            await connection.fetchval(
+                "select public.credit_admit_job($1, $2)", owner_id, conversion_job
+            )
+            == "admitted"
+        )
+        assert (
+            await connection.fetchval(
+                "select balance from public.credit_accounts where owner_id = $1", owner_id
+            )
+            == 7
+        )
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.credit_transactions "
+                "where owner_id = $1 and kind = 'job_charge' and job_type = 'reconstruction'",
+                owner_id,
+            )
+            == 1
+        )
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.credit_transactions "
+                "where owner_id = $1 and kind = 'job_charge' and job_type = 'conversion'",
+                owner_id,
+            )
+            == 1
+        )
     finally:
         await connection.close()
 
@@ -307,9 +340,12 @@ async def test_credit_charge_rolls_back_with_failed_run_or_outbox_creation(datab
         transaction = connection.transaction()
         await transaction.start()
         try:
-            assert await connection.fetchval(
-                "select public.credit_admit_job($1, $2)", owner_id, job_id
-            ) == "admitted"
+            assert (
+                await connection.fetchval(
+                    "select public.credit_admit_job($1, $2)", owner_id, job_id
+                )
+                == "admitted"
+            )
             # The outbox function rejects this invalid schema version.  It
             # stands in for any later run/outbox failure in the repository
             # transaction and must roll back the preceding charge as well.
@@ -320,12 +356,18 @@ async def test_credit_charge_rolls_back_with_failed_run_or_outbox_creation(datab
             await transaction.rollback()
         else:
             raise AssertionError("invalid outbox creation unexpectedly succeeded")
-        assert await connection.fetchval(
-            "select count(*) from public.credit_transactions where job_id = $1", job_id
-        ) == 0
-        assert await connection.fetchval(
-            "select count(*) from public.credit_accounts where owner_id = $1", owner_id
-        ) == 0
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.credit_transactions where job_id = $1", job_id
+            )
+            == 0
+        )
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.credit_accounts where owner_id = $1", owner_id
+            )
+            == 0
+        )
     finally:
         await connection.close()
 
@@ -349,14 +391,20 @@ async def test_credit_refund_is_exactly_once_for_concurrent_duplicate_delivery(
             second.fetchval("select public.credit_refund_failed_job($1, $2)", job_id, owner_id),
         )
         assert sorted(results) == [False, True]
-        assert await setup.fetchval(
-            "select count(*) from public.credit_transactions "
-            "where job_id = $1 and kind = 'job_refund'",
-            job_id,
-        ) == 1
-        assert await setup.fetchval(
-            "select balance from public.credit_accounts where owner_id = $1", owner_id
-        ) == 10
+        assert (
+            await setup.fetchval(
+                "select count(*) from public.credit_transactions "
+                "where job_id = $1 and kind = 'job_refund'",
+                job_id,
+            )
+            == 1
+        )
+        assert (
+            await setup.fetchval(
+                "select balance from public.credit_accounts where owner_id = $1", owner_id
+            )
+            == 10
+        )
     finally:
         await setup.close()
         await first.close()
@@ -373,36 +421,54 @@ async def test_credit_reconciles_expired_leases_and_dead_letters_once(database: 
             "update public.projects set owner_id = $1 where id = $2", owner_id, conversion_project
         )
         for job_id in (expired_job, dead_letter_job):
-            assert await connection.fetchval(
-                "select public.credit_admit_job($1, $2)", owner_id, job_id
-            ) == "admitted"
+            assert (
+                await connection.fetchval(
+                    "select public.credit_admit_job($1, $2)", owner_id, job_id
+                )
+                == "admitted"
+            )
         await connection.execute(
             "update public.jobs set worker_attempt_id = $2, "
             "worker_lease_expires_at = now() - interval '1 second' where id = $1",
             expired_job,
             uuid4(),
         )
-        assert await connection.fetchval(
-            "select public.credit_reconcile_expired_jobs('reconstruction')"
-        ) == 1
-        assert await connection.fetchval(
-            "select public.credit_fail_dead_lettered_job($1, $2, 'conversion')",
-            dead_letter_job,
-            owner_id,
-        ) is True
-        assert await connection.fetchval(
-            "select public.credit_fail_dead_lettered_job($1, $2, 'conversion')",
-            dead_letter_job,
-            owner_id,
-        ) is False
-        assert await connection.fetchval(
-            "select count(*) from public.credit_transactions "
-            "where owner_id = $1 and kind = 'job_refund'",
-            owner_id,
-        ) == 2
-        assert await connection.fetchval(
-            "select balance from public.credit_accounts where owner_id = $1", owner_id
-        ) == 10
+        assert (
+            await connection.fetchval(
+                "select public.credit_reconcile_expired_jobs('reconstruction')"
+            )
+            == 1
+        )
+        assert (
+            await connection.fetchval(
+                "select public.credit_fail_dead_lettered_job($1, $2, 'conversion')",
+                dead_letter_job,
+                owner_id,
+            )
+            is True
+        )
+        assert (
+            await connection.fetchval(
+                "select public.credit_fail_dead_lettered_job($1, $2, 'conversion')",
+                dead_letter_job,
+                owner_id,
+            )
+            is False
+        )
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.credit_transactions "
+                "where owner_id = $1 and kind = 'job_refund'",
+                owner_id,
+            )
+            == 2
+        )
+        assert (
+            await connection.fetchval(
+                "select balance from public.credit_accounts where owner_id = $1", owner_id
+            )
+            == 10
+        )
     finally:
         await connection.close()
 
@@ -436,10 +502,14 @@ async def test_credit_policy_allows_at_most_two_active_jobs_per_type(database: s
             await connection.fetchval("select public.credit_admit_job($1, $2)", owner_id, third_job)
             == "concurrent_limit"
         )
-        assert await connection.fetchval(
-            "select count(*) from public.credit_transactions "
-            "where owner_id = $1 and kind = 'job_charge'", owner_id
-        ) == 2
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.credit_transactions "
+                "where owner_id = $1 and kind = 'job_charge'",
+                owner_id,
+            )
+            == 2
+        )
     finally:
         await connection.close()
 
@@ -473,9 +543,12 @@ async def test_restricted_credit_roles_and_browser_access_boundaries(database: s
         assert await api.fetchval("select balance from public.credit_accounts") == 10
         assert await api.fetchval("select count(*) from public.credit_accounts") == 1
         await admin.execute("update public.jobs set status = 'failed' where id = $1", job_id)
-        assert await worker.fetchval(
-            "select public.credit_refund_failed_job($1, $2)", job_id, owner_id
-        ) is True
+        assert (
+            await worker.fetchval(
+                "select public.credit_refund_failed_job($1, $2)", job_id, owner_id
+            )
+            is True
+        )
         with pytest.raises(asyncpg.InsufficientPrivilegeError):
             await worker.fetchval("select balance from public.credit_accounts")
         with pytest.raises(asyncpg.InsufficientPrivilegeError):
@@ -1245,6 +1318,7 @@ async def test_authenticated_role_cannot_acquire_own_or_another_users_attempt(
     finally:
         await connection.close()
 
+
 async def _create_job_with_outbox(
     connection: object,
     *,
@@ -1300,12 +1374,15 @@ async def test_reconstruction_job_and_outbox_intent_commit_together(database: st
             idempotency_key="reconstruction-key",
         )
         assert job_id is not None
-        assert await connection.fetchval(
-            "select count(*) from public.jobs where id = $1", job_id
-        ) == 1
-        assert await connection.fetchval(
-            "select count(*) from public.submission_outbox where job_id = $1", job_id
-        ) == 1
+        assert (
+            await connection.fetchval("select count(*) from public.jobs where id = $1", job_id) == 1
+        )
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.submission_outbox where job_id = $1", job_id
+            )
+            == 1
+        )
     finally:
         await connection.close()
 
@@ -1326,12 +1403,15 @@ async def test_conversion_job_and_outbox_intent_commit_together(database: str) -
             idempotency_key="conversion-key",
         )
         assert job_id is not None
-        assert await connection.fetchval(
-            "select count(*) from public.jobs where id = $1", job_id
-        ) == 1
-        assert await connection.fetchval(
-            "select count(*) from public.submission_outbox where job_id = $1", job_id
-        ) == 1
+        assert (
+            await connection.fetchval("select count(*) from public.jobs where id = $1", job_id) == 1
+        )
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.submission_outbox where job_id = $1", job_id
+            )
+            == 1
+        )
     finally:
         await connection.close()
 
@@ -1394,9 +1474,12 @@ async def test_idempotency_replay_does_not_duplicate_outbox_intent(database: str
             idempotency_key="replay-key",
         )
         assert first_job_id == replayed_job_id
-        assert await connection.fetchval(
-            "select count(*) from public.submission_outbox where job_id = $1", first_job_id
-        ) == 1
+        assert (
+            await connection.fetchval(
+                "select count(*) from public.submission_outbox where job_id = $1", first_job_id
+            )
+            == 1
+        )
     finally:
         await connection.close()
 

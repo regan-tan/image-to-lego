@@ -390,10 +390,7 @@ def test_shape_aware_version_is_explicit_and_uses_the_reliable_fallback() -> Non
 def test_shape_aware_refinement_selects_4286_for_a_source_ramp() -> None:
     """The candidate wins only because its actual slope silhouette fits the mesh."""
     brick = PART_BY_ID["3005"]
-    baseline = tuple(
-        core.BrickPlacement(brick, core.GridPosition(x, 0, 0), 0)
-        for x in range(3)
-    )
+    baseline = tuple(core.BrickPlacement(brick, core.GridPosition(x, 0, 0), 0) for x in range(3))
     source_slope = _slope_4286(z=0)
     vertices = core._slope_vertices((source_slope,))[0]
     faces = (
@@ -431,13 +428,16 @@ def test_shape_aware_refinement_selects_4286_for_a_source_ramp() -> None:
 
 def test_shape_aware_refinement_preserves_baseline_when_a_slope_worsens_source_fit() -> None:
     brick = PART_BY_ID["3005"]
-    baseline = tuple(
-        core.BrickPlacement(brick, core.GridPosition(x, 0, 0), 0)
-        for x in range(3)
-    )
+    baseline = tuple(core.BrickPlacement(brick, core.GridPosition(x, 0, 0), 0) for x in range(3))
     vertices = (
-        (0.0, 0.0, 0.0), (3.0, 0.0, 0.0), (3.0, 1.0, 0.0), (0.0, 1.0, 0.0),
-        (0.0, 0.0, 3.0), (3.0, 0.0, 3.0), (3.0, 1.0, 3.0), (0.0, 1.0, 3.0),
+        (0.0, 0.0, 0.0),
+        (3.0, 0.0, 0.0),
+        (3.0, 1.0, 0.0),
+        (0.0, 1.0, 0.0),
+        (0.0, 0.0, 3.0),
+        (3.0, 0.0, 3.0),
+        (3.0, 1.0, 3.0),
+        (0.0, 1.0, 3.0),
     )
     faces = ((0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6))
 
@@ -518,9 +518,7 @@ def test_reliable_uncapped_sphere_repairs_every_elevated_locked_slope() -> None:
         if placement.brick_type.shape != "rectangular"
     )
     final_slopes = tuple(
-        placement
-        for placement in model.placements
-        if placement.brick_type.shape != "rectangular"
+        placement for placement in model.placements if placement.brick_type.shape != "rectangular"
     )
     assert model.metadata.grid_size == baseline.metadata.grid_size
     assert core._placement_geometry(final_slopes) == core._placement_geometry(locked_slopes)
@@ -767,9 +765,9 @@ def test_local_repair_keeps_an_intersecting_replacement_that_preserves_coverage(
     repaired_placements = tuple(
         candidates[candidate_id].placement for candidate_id in repaired.repaired_ids
     )
-    assert analyze_buildability(
-        (locked_slope, *repaired_placements)
-    ).unsupported_placement_count == 0
+    assert (
+        analyze_buildability((locked_slope, *repaired_placements)).unsupported_placement_count == 0
+    )
 
 
 def test_compact_local_repair_stays_within_its_derived_part_bound() -> None:
@@ -821,9 +819,10 @@ def test_local_repair_rejects_a_support_chain_that_exceeds_its_derived_bound(
     component = unrestricted_result.repair_diagnostics.components[0]
     assert component.selected_repair_count == 10
     assert component.maximum_support_chain_depth == 10
-    assert analyze_buildability(
-        (slope, *unrestricted_result.placements)
-    ).unsupported_placement_count == 0
+    assert (
+        analyze_buildability((slope, *unrestricted_result.placements)).unsupported_placement_count
+        == 0
+    )
 
 
 def test_one_local_repair_candidate_can_support_overlapping_slope_receiver_sets() -> None:
@@ -845,9 +844,12 @@ def test_one_local_repair_candidate_can_support_overlapping_slope_receiver_sets(
         shared_supporter,
         baseline_cell,
     }
-    assert analyze_buildability(
-        (lower_slope, adjacent_slope, *result.placements)
-    ).unsupported_placement_count == 0
+    assert (
+        analyze_buildability(
+            (lower_slope, adjacent_slope, *result.placements)
+        ).unsupported_placement_count
+        == 0
+    )
 
 
 def test_locked_4286_does_not_accept_bounding_box_overlap_or_the_wrong_vertical_level() -> None:
@@ -981,9 +983,7 @@ def test_final_v4_buildability_gate_includes_locked_verified_placements() -> Non
 
 def test_final_v4_validation_accepts_a_rectangle_supported_by_locked_4286() -> None:
     slope = _slope_4286(z=0)
-    upper_plate = core.BrickPlacement(
-        _one_by_one_plate(), core.GridPosition(2, 0, 3), 0
-    )
+    upper_plate = core.BrickPlacement(_one_by_one_plate(), core.GridPosition(2, 0, 3), 0)
 
     surface_grid_v4._validate_placements(
         (upper_plate,),
@@ -1011,12 +1011,8 @@ def test_stage_two_preserves_stage_one_coverage_and_is_deterministic() -> None:
     cells = {core.GridPosition(x, 0, 0) for x in range(2)}
     required = _required(cells)
 
-    first = solve_surface_grid_v4(
-        cells, required, (), core.BRICK_CATALOGUE, target_parts=100
-    )
-    second = solve_surface_grid_v4(
-        cells, required, (), core.BRICK_CATALOGUE, target_parts=100
-    )
+    first = solve_surface_grid_v4(cells, required, (), core.BRICK_CATALOGUE, target_parts=100)
+    second = solve_surface_grid_v4(cells, required, (), core.BRICK_CATALOGUE, target_parts=100)
 
     assert first.achieved_coverage == len(required)
     assert first.placements == second.placements
@@ -1195,12 +1191,8 @@ def test_solver_uses_deterministic_work_budgets_without_a_wall_clock_limit(
 
     monkeypatch.setattr("app.conversion.surface_grid_v4.cp_model.CpSolver", new_solver)
 
-    surface_grid_v4._solve(
-        cp_model.CpModel(), surface_grid_v4.STAGE_ONE_MAX_DETERMINISTIC_TIME
-    )
-    surface_grid_v4._solve(
-        cp_model.CpModel(), surface_grid_v4.STAGE_TWO_MAX_DETERMINISTIC_TIME
-    )
+    surface_grid_v4._solve(cp_model.CpModel(), surface_grid_v4.STAGE_ONE_MAX_DETERMINISTIC_TIME)
+    surface_grid_v4._solve(cp_model.CpModel(), surface_grid_v4.STAGE_TWO_MAX_DETERMINISTIC_TIME)
 
     assert [solver.parameters.max_deterministic_time for solver in solvers] == [20.0, 7.25]
     assert all(not solver.parameters.max_time_in_seconds_was_set for solver in solvers)

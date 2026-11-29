@@ -286,8 +286,7 @@ def order_placements_for_instructions(
     placement_list = tuple(placements)
     precedence = analyze_instruction_precedence(placement_list)
     return tuple(
-        placement_list[index]
-        for index in _ordered_placement_indices(placement_list, precedence)
+        placement_list[index] for index in _ordered_placement_indices(placement_list, precedence)
     )
 
 
@@ -681,9 +680,7 @@ def _connection_edges(
     for index, placement in evaluated:
         placements_by_bottom_z[placement.position.z].append((index, placement))
 
-    world_connectors = {
-        index: _world_connectors(placement) for index, placement in evaluated
-    }
+    world_connectors = {index: _world_connectors(placement) for index, placement in evaluated}
     edges: list[ConnectionEdge] = []
     for lower_index, lower in evaluated:
         upper_z = lower.position.z + lower.brick_type.height_plates

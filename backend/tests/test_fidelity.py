@@ -18,7 +18,7 @@ def mask(points: set[tuple[int, int]]) -> Image.Image:
 
 
 def rectangular_prism(
-    maximum: tuple[float, float, float]
+    maximum: tuple[float, float, float],
 ) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]]]:
     x, y, z = maximum
     vertices = [
@@ -32,9 +32,18 @@ def rectangular_prism(
         (0.0, y, z),
     ]
     faces = [
-        (0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6),
-        (0, 4, 5), (0, 5, 1), (1, 5, 6), (1, 6, 2),
-        (2, 6, 7), (2, 7, 3), (3, 7, 4), (3, 4, 0),
+        (0, 1, 2),
+        (0, 2, 3),
+        (4, 6, 5),
+        (4, 7, 6),
+        (0, 4, 5),
+        (0, 5, 1),
+        (1, 5, 6),
+        (1, 6, 2),
+        (2, 6, 7),
+        (2, 7, 3),
+        (3, 7, 4),
+        (3, 4, 0),
     ]
     return vertices, faces
 
@@ -50,12 +59,8 @@ def test_binary_mask_iou_handles_identical_disjoint_partial_and_empty_masks() ->
 
 def test_equivalent_shape_has_higher_iou_than_coarse_shape() -> None:
     vertices, faces = rectangular_prism((4.0, 2.0, 1.0))
-    close = evaluate_fidelity(
-        vertices, faces, [(0.0, 0.0, 0.0, 4.0, 2.0, 1.0)], target_parts=1
-    )
-    coarse = evaluate_fidelity(
-        vertices, faces, [(0.0, 0.0, 0.0, 2.0, 2.0, 1.0)], target_parts=1
-    )
+    close = evaluate_fidelity(vertices, faces, [(0.0, 0.0, 0.0, 4.0, 2.0, 1.0)], target_parts=1)
+    coarse = evaluate_fidelity(vertices, faces, [(0.0, 0.0, 0.0, 2.0, 2.0, 1.0)], target_parts=1)
 
     assert all(0.0 <= value <= 1.0 for value in (close.front_iou, close.side_iou, close.top_iou))
     assert close.mean_iou > coarse.mean_iou
@@ -92,9 +97,7 @@ def test_orientation_changes_the_lego_box_footprint() -> None:
     unrotated = BrickPlacement(brick, GridPosition(0, 0, 0), 0)
     rotated = BrickPlacement(brick, GridPosition(0, 0, 0), 90)
 
-    assert converter_core._placement_boxes((unrotated,)) == (
-        (0.0, 0.0, 0.0, 4.0, 2.0, 3.0),
-    )
+    assert converter_core._placement_boxes((unrotated,)) == ((0.0, 0.0, 0.0, 4.0, 2.0, 3.0),)
     assert converter_core._placement_boxes((rotated,)) == ((0.0, 0.0, 0.0, 2.0, 4.0, 3.0),)
 
 
@@ -103,8 +106,14 @@ def test_slope_fidelity_uses_the_wedge_instead_of_its_bounding_box() -> None:
     placement = BrickPlacement(slope, GridPosition(0, 0, 0), 0)
     vertices = converter_core._slope_vertices((placement,))[0]
     faces = [
-        (0, 1, 2), (3, 5, 4), (0, 4, 1), (0, 3, 4),
-        (1, 4, 5), (1, 5, 2), (0, 2, 5), (0, 5, 3),
+        (0, 1, 2),
+        (3, 5, 4),
+        (0, 4, 1),
+        (0, 3, 4),
+        (1, 4, 5),
+        (1, 5, 2),
+        (0, 2, 5),
+        (0, 5, 3),
     ]
 
     sloped = evaluate_fidelity(vertices, faces, (), target_parts=1, slope_vertices=(vertices,))

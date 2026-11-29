@@ -58,9 +58,7 @@ class ProjectDetailResponse(ProjectResponse):
     latest_reconstruction: LatestReconstructionResponse | None = Field(
         serialization_alias="latestReconstruction"
     )
-    latest_lego_model: LatestLegoModelResponse | None = Field(
-        serialization_alias="latestLegoModel"
-    )
+    latest_lego_model: LatestLegoModelResponse | None = Field(serialization_alias="latestLegoModel")
 
 
 def get_project_repository(session: DatabaseSession) -> ProjectRepository:

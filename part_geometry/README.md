@@ -16,6 +16,13 @@ deliberately continue to use their simple grid occupancy and slope prism represe
 | Part | LDraw source | Source SHA-256 | Generated asset SHA-256 |
 | --- | --- | --- | --- |
 | 3001 | `parts/3001.dat` | `70968cb5e4baa92dc6a1939aca7526b8566a17dbea49da9b91182aa864e412c4` | `544927f8d87678a76411b00a30b50a154463f0e926e774a7a72faf5d6f38238b` |
+| 3002 | `parts/3002.dat` | `043f21edd7a26840d496c082243e96e95f4c6537330ee7281604fc550d32cbdb` | `b90cd82a355ecb930a1f412beeadd8eeeb41510dc394165a96aa834c9f2f3177` |
+| 3003 | `parts/3003.dat` | `487e154fb8ce31d228fd681722d3bf9a9088e2cc0c4d489a41e78dff2b684a5e` | `fc6ff83c7fa5959ba93a7f8cd5a051111d420b001dc262cfca00efcfde00ab4d` |
+| 3010 | `parts/3010.dat` | `49b66a245c8c235164b233cf5da8adc78efe3061f531de917cf3993bff5f175a` | `1d4bd7c857c02fd88336df3e05f77235cac23b2f1583ba25e265a5112eb90481` |
+| 3020 | `parts/3020.dat` | `253a6a94857e6f4ebfffb4dff6d28be88dea01a22fe00a4124e23254ca4677a2` | `ff091d4d6503c31a5c62e702fbef2b541c96b31405d9875343f36762835e0ddb` |
+| 3021 | `parts/3021.dat` | `4e4507e4e1eaf42007fb062a0972ddd4e227fdd0fc9510fdf2ab6419e56e63d4` | `69ee5ab7802472d02891dfbdd877b5755f211cf438c9c9ed7ca4a86786abaa89` |
+| 3022 | `parts/3022.dat` | `5d9182e2eb332c19c20aed9f3728aad121a7ef2281a3f21da78ad374776b5121` | `2e87f48650766380d19721c606e93ec6fd768dfc4fe508f8a868ca6c892d5446` |
+| 3023 | `parts/3023b.dat` | `4d26eb1e8f7432fc4df3a24b935f78a8c14529d110860d7463adb786317f539d` | `3f320bdc9b45c0f24cf15947814cef917fa453a499c47e50795cbf86e6005764` |
 | 4286 | `parts/4286.dat` | `ce0b8fe0d83dd527625b773a26725ec927d462bc4216a8f3912fc72862016539` | `57e23c4b794d5c89e0edb5ac4ee5f966c061db2e666cc90be4be7ae0ab6848f7` |
 | 15068 | `parts/15068.dat` | `511c620c73d116a9564248a4adb0f564b90f12f1428a4a9276b4bae4f9bd7e4c` | `2d23f0315c53d994895ccdab55ed6542f6d20bfe800b614ec7e78fa454a3949a` |
 | 41769 | `parts/41769a.dat` | `0b069ab042f2cc8297a52e76b49a06e504cd4e9a51f02d6aea8c63f686c28ff8` | `a0e9fad37353af27f0e33b67db62a205f6ba4c6e4410089987ce576596e707cc` |
@@ -36,8 +43,43 @@ vertical plate. Each asset's configured long LDraw axis becomes local `x`; the
 other horizontal axis becomes local `y`, LDraw `y` (down) becomes local `z` (up),
 and the resulting bounds are translated to start at `(0, 0, 0)`.
 
-`ldraw_source/` contains only the files used by these two part hierarchies, so
-the generated assets can be recreated without downloading the full library.
+`ldraw_source/` contains the checked-in dependency closures needed to regenerate
+the assets. Root DAT files retain their LDraw author and license statements.
+V8.2 generated its seven additional rectangular meshes directly from the
+[checked-in calibration corpus](../docs/architecture/mechanical-calibration-source-corpus.md).
+Run this command from `backend/` to reproduce them offline.
+
+```cmd
+uv run --offline --no-sync python ..\scripts\import_ldraw_geometry.py ..\part_geometry\ldraw_source app\conversion\part_geometry_assets --part-ids 3002 3003 3010 3020 3021 3022 3023
+```
+
+V8.2's rectangular catalogue still lacks checked-in meshes for 3004, 3005, 3024,
+3622, 3623 and 3710. It uses labelled nominal body proxies for those IDs.
+
+### V8.3 rectangular preview meshes
+
+V8.3 adds CC BY 4.0 meshes for those six parts. The root files credit James
+Jessiman and the referenced files carry their own author statements. The
+source was the [official LDraw complete archive](https://library.ldraw.org/library/updates/complete.zip)
+retrieved on 2026-11-24 with SHA-256
+`023083918da2d3697c794fb4267975509584f3611b993095874206a803fa610f`.
+The merged local source closure preserves the earlier primitives and produces
+the same six JSON files byte for byte as the downloaded archive.
+
+| Part | Root DAT SHA-256 | Generated JSON SHA-256 |
+| --- | --- | --- |
+| 3004 | `e1caee3b32175393c9d6ea176a47f8869173a01d03a451e1cfe10d09167c0203` | `dc9ca833dfc10be6b4992d9c78f656e4e222a110cdc3e645de0bcee801e1cf91` |
+| 3005 | `f86e5f3aed432cab8f5dffcf2e41a9f2ee8c3bd4dcad1732da9630837849a4f8` | `078adc8070f45e913a7187b2d2345a184ebbc757e54fba74ed2d372dbf07c824` |
+| 3024 | `e053af4f232374b0c8da2dc0f9620bedf0576ca43d7c3ceebc6676050ae61da8` | `f28b4baaea1eaaf0cadee11499f7030df36343c93c8486cc8efdc8252d4a71ed` |
+| 3622 | `9317bcec4fbcddbd38ed3972d25ea95d685101904f3ed86c7e769a9f356245d8` | `7adaf6c890cc69873b8e05cf5e4ae2e5b771cb8e88cce84301f96482c72b10c3` |
+| 3623 | `08f74845fceb4b39976d8ba56c0d59970483b8956cc59eb08e9f01ca579467e2` | `f5c8f5b6354376bf38662a6e6cf4fdb6b51ce4898ff84e76fa40d4be1a16ca38` |
+| 3710 | `1a2d17e3e35750ccf02a54c7aee0cf7485c1c8596492746fc798d341399a3a6e` | `dae6c2d3f9dbf081b6c5e80b069e036bdf0b80d77b2d0aa0d3cef9491940ecb6` |
+
+Regenerate from `backend\`.
+
+```cmd
+uv run --offline --no-sync python ..\scripts\import_ldraw_geometry.py ..\part_geometry\ldraw_source app\conversion\part_geometry_assets --part-ids 3004 3005 3024 3622 3623 3710
+```
 
 To add a part, add its source file and long-axis entry to `PARTS`, generate its
 JSON, record its hashes here, and add its `geometry_asset`/`ldraw_id` metadata to
@@ -123,3 +165,26 @@ manufacturing CAD or a connector claim; it requires its own deterministic fit-ge
 Part `15068` is source-foundation only. It is present in the catalogue and has a generated visual
 asset, but is deliberately not fitter-enabled and is not used by `surface-grid-v4`, buildability,
 instructions, or insertion analysis.
+
+## V8.4 slope and curved-cap visual assets
+
+The new assets were imported from the official LDraw library. The source files
+carry CC BY 4.0 notices. 11477 credits Owen Burgoyne, and 3040b credits James
+Jessiman. The subparts credit Owen Burgoyne and Orion Pobursky respectively.
+The checked-in dependency files preserve their original attribution.
+
+| Part | Root source SHA-256 | Generated JSON SHA-256 |
+| --- | --- | --- |
+| [11477](https://library.ldraw.org/library/official/parts/11477.dat) | `fed74af9f56bcb149a7f67af4b427c261b41d24d15ed7a3466e24170377a0ba6` | `ac7288e99a05fc3aba1cf24fecfcd3ab0d2e00b788b771a239d8b5506cd03a4d` |
+| [3040b](https://library.ldraw.org/library/official/parts/3040b.dat) | `47a73c42c206e34c11f6d54a48ee186e53a5a941d56923b5221bd244f7926fed` | `09f1a32765626d13364a133dbd3013d8df7dca4776b431c3cb67f2a7fe360eee` |
+
+Regenerate from the repository root with the locked backend Python environment.
+
+```cmd
+backend\.venv\Scripts\python.exe scripts\import_ldraw_geometry.py part_geometry\ldraw_source backend\app\conversion\part_geometry_assets --part-ids 11477 3040b
+```
+
+V8.4 reuses the existing 15068 asset and admits its independently documented
+low-row receiver pair. All three V8.4 contracts are scoped to upright grid
+placement. See the [V8.4 evaluation](../docs/testing/geometry-first-v84-results.md)
+for receiver provenance, supported orientations and colour evidence.

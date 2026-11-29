@@ -651,9 +651,7 @@ async def run_worker(settings: Settings) -> None:
                                     max_processing_duration=timedelta(seconds=60),
                                     process=schedule_recovery,
                                     logger=logger,
-                                    job_description=(
-                                        f"conversion lease recovery job {job_id}"
-                                    ),
+                                    job_description=(f"conversion lease recovery job {job_id}"),
                                 )
                                 continue
                             await process_received_message(

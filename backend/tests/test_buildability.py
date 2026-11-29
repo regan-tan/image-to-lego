@@ -507,9 +507,7 @@ def test_instruction_steps_continue_an_active_local_branch_before_a_deferred_bra
     brick = catalogue_part(family="brick", width=2, length=4)
     plate = catalogue_part(family="plate", width=1, length=1)
     base = placement(brick)
-    branch_bases = tuple(
-        placement(plate, x=index % 4, y=index // 4, z=3) for index in range(7)
-    )
+    branch_bases = tuple(placement(plate, x=index % 4, y=index // 4, z=3) for index in range(7))
     branch_extension = placement(plate, z=4)
 
     steps = generate_instruction_steps((base, *branch_bases, branch_extension))
@@ -522,9 +520,7 @@ def test_instruction_steps_continue_an_active_local_branch_before_a_deferred_bra
 def test_instruction_steps_finish_a_connected_component_before_starting_another() -> None:
     brick = catalogue_part(family="brick", width=2, length=4)
     plate = catalogue_part(family="plate", width=1, length=1)
-    first_component_bases = tuple(
-        placement(plate, x=index % 4, y=index // 4) for index in range(6)
-    )
+    first_component_bases = tuple(placement(plate, x=index % 4, y=index // 4) for index in range(6))
     first_component_top = placement(brick, z=1)
     second_component = placement(brick, x=20)
 
