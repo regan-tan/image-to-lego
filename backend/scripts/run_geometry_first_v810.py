@@ -1035,7 +1035,36 @@ def manifest(output: Path) -> None:
     )
 
 
+def _linux_peak_working_set(status_path: Path = Path("/proc/self/status")) -> int | None:
+    """Return this process image's Linux peak RSS from procfs, in bytes."""
+    try:
+        status = status_path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+    for line in status.splitlines():
+        name, separator, value = line.partition(":")
+        if name != "VmHWM" or not separator:
+            continue
+        fields = value.split()
+        if len(fields) != 2 or fields[1] != "kB":
+            return None
+        try:
+            kilobytes = int(fields[0])
+        except ValueError:
+            return None
+        return kilobytes * 1024 if kilobytes >= 0 else None
+    return None
+
+
 def _working_set() -> int | None:
+    """Return a process-lifetime peak working set in bytes when available."""
+    if sys.platform == "linux":
+        # Procfs reports the current process image's high-water RSS. If it is
+        # unavailable, retain the normalized getrusage fallback used elsewhere.
+        procfs_peak = _linux_peak_working_set()
+        if procfs_peak is not None:
+            return procfs_peak
     if sys.platform != "win32":
         import resource
 

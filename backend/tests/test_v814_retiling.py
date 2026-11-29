@@ -1,8 +1,11 @@
 """Offline whole-owner construction, connector lookahead and rollback regressions."""
 
+import ctypes
+import sys
 from argparse import Namespace
 from multiprocessing import get_context
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -15,12 +18,14 @@ from app.conversion.v83_mechanics import AssemblyIndex
 from app.conversion.v85_foundation import build_foundation, validate_foundation
 from app.conversion.v813_coverage import center_occupancy, missing_classes, recover, stock_shapes
 from app.conversion.v814_retiling import neighborhood, regional_search
-from scripts import run_geometry_first_v812
+from scripts import run_geometry_first_v810, run_geometry_first_v812
 from scripts.run_geometry_first_v88 import _json, _write
 from scripts.run_geometry_first_v810 import ROOT
 from scripts.run_geometry_first_v813 import export_candidate
 from scripts.run_geometry_first_v814 import compare
 from scripts.v89_principal import _ground_interfaces
+
+CHILD_PROCESS_TIMEOUT_SECONDS = 30
 
 
 def _v814_diagnostic_assembly():
@@ -49,6 +54,10 @@ def _export_v814_diagnostic(path: str) -> None:
     )
 
 
+def _report_child_working_set(queue) -> None:
+    queue.put(run_geometry_first_v810._working_set())
+
+
 def stock(part_id):
     return next(p for p in stock_shapes() if p.part.part_id == part_id and p.angle == 0)
 
@@ -63,6 +72,82 @@ def test_memory_guard_rejects_a_lifetime_peak_above_its_limit(
     )
     with pytest.raises(ResourceExhausted, match="Stage peak working set"):
         run_geometry_first_v812.check_memory()
+
+
+def test_linux_vmhwm_parser_converts_kilobytes_to_bytes(tmp_path: Path) -> None:
+    status = tmp_path / "status"
+    status.write_text("Name:\tpython\nVmHWM:\t1536000 kB\n", encoding="utf-8")
+    assert run_geometry_first_v810._linux_peak_working_set(status) == 1_572_864_000
+
+
+@pytest.mark.parametrize(
+    "contents",
+    (
+        "Name:\tpython\n",
+        "VmHWM:\tnot-a-number kB\n",
+        "VmHWM:\t1536000 KB\n",
+        "VmHWM:\t1536000\n",
+        "VmHWM:\t-1 kB\n",
+    ),
+)
+def test_linux_vmhwm_parser_returns_none_for_malformed_data(tmp_path: Path, contents: str) -> None:
+    status = tmp_path / "status"
+    status.write_text(contents, encoding="utf-8")
+    assert run_geometry_first_v810._linux_peak_working_set(status) is None
+
+
+def test_linux_vmhwm_parser_returns_none_when_procfs_is_unavailable(tmp_path: Path) -> None:
+    assert run_geometry_first_v810._linux_peak_working_set(tmp_path / "missing") is None
+
+
+def test_working_set_uses_resource_fallback_when_linux_procfs_is_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fallback_peak_kib = 10_000
+    resource = SimpleNamespace(
+        RUSAGE_SELF=object(),
+        getrusage=lambda _who: SimpleNamespace(ru_maxrss=fallback_peak_kib),
+    )
+    monkeypatch.setattr(run_geometry_first_v810.sys, "platform", "linux")
+    monkeypatch.setattr(run_geometry_first_v810, "_linux_peak_working_set", lambda: None)
+    monkeypatch.setitem(sys.modules, "resource", resource)
+    assert run_geometry_first_v810._working_set() == fallback_peak_kib * 1024
+
+
+def test_windows_working_set_uses_peak_working_set_size(monkeypatch: pytest.MonkeyPatch) -> None:
+    expected = 123_456_789
+
+    def get_process_memory_info(_handle, pointer, _size) -> int:
+        pointer._obj.peak = expected
+        return 1
+
+    monkeypatch.setattr(run_geometry_first_v810.sys, "platform", "win32")
+    monkeypatch.setattr(
+        ctypes,
+        "windll",
+        SimpleNamespace(psapi=SimpleNamespace(GetProcessMemoryInfo=get_process_memory_info)),
+        raising=False,
+    )
+    assert run_geometry_first_v810._working_set() == expected
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="requires Linux procfs")
+def test_linux_spawned_child_uses_its_own_procfs_peak() -> None:
+    context = get_context("spawn")
+    queue = context.Queue()
+    child = context.Process(target=_report_child_working_set, args=(queue,))
+    child.start()
+    child.join(CHILD_PROCESS_TIMEOUT_SECONDS)
+    try:
+        assert child.exitcode == 0
+        peak = queue.get(timeout=1)
+    finally:
+        if child.is_alive():
+            child.terminate()
+            child.join()
+        queue.close()
+    assert peak is not None
+    assert peak <= run_geometry_first_v812.PEAK_MEMORY_LIMIT
 
 
 def test_neighborhood_expands_to_include_a_whole_part_crossing_the_window():
@@ -221,13 +306,20 @@ def test_comparison_preserves_verified_checkpoint_over_regression_and_failed_exp
 
 
 def test_v814_diagnostic_export_agrees_on_poses_inventory_and_authored_glb(tmp_path):
-    # The V8 guard deliberately reads the process lifetime peak. Run this small
-    # export in a fresh process so unrelated pytest allocations cannot be counted
-    # as its benchmark-stage memory.
+    # Export in a fresh process so its peak only covers the diagnostic work.
     export = get_context("spawn").Process(target=_export_v814_diagnostic, args=(str(tmp_path),))
     export.start()
-    export.join()
-    assert export.exitcode == 0
+    export.join(CHILD_PROCESS_TIMEOUT_SECONDS)
+    try:
+        if export.is_alive():
+            export.terminate()
+            export.join()
+            pytest.fail("V8.14 diagnostic export exceeded the child-process timeout.")
+        assert export.exitcode == 0
+    finally:
+        if export.is_alive():
+            export.terminate()
+            export.join()
     audit = _json(tmp_path / "export-audit.json")
     _, final, _ = _v814_diagnostic_assembly()
     assert audit["parts"] == len(final)
