@@ -182,6 +182,8 @@ The catalogue distinguishes **part identity**, **render/shape geometry**, **allo
 
 [Milestone 6A.1](docs/testing/expanded-lego-catalogue-milestone-6a1.md) adds an explicit mixed-stock option for reviewed retained **3040b and 4286** bodies, including bounded whole-owner replacement. It preserves M5A defaults and the scoring objective. Authored visual measurements are reported separately from conservative-body scores; curved historical stock and specialised-to-specialised mating remain blocked.
 
+[Milestone 6A.C](docs/testing/expanded-lego-catalogue-milestone-6ac.md) extends the offline mixed/indexed adapters to retained **11477** stock with a source-reviewed continuous body and scoped low-row receiver. Curved-owner removal, 15068/50950 compatibility and specialised-to-specialised mating remain blocked. Historical fitting, scoring, assets and production admission are unchanged. The real-model pilot is prepared, not executed.
+
 `stud-connectivity-v1` measures selected **vertical stud-to-underside contacts** for evaluated rectangular parts. `vertical-insertion-v1` analyzes a restricted straight-down insertion condition; `build-guide-v2` derives ordered steps and reports unresolved cases. These diagnostics do **not** establish clutch strength, gravity stability, collision-free hand assembly, accessibility from every direction, or official LEGO instruction quality. Slopes and other unevaluated shapes must not be silently counted as mechanically verified.
 
 ### What the fidelity metrics mean

@@ -27,6 +27,14 @@ the separate opt-in indexed iterative adapter. The bounded
 records its matched optimisation experiments. M6A.3 ranking work remains outside
 this scope; no production or historical eligibility is changed.
 
+[M6A.C](../testing/expanded-lego-catalogue-milestone-6ac.md) qualifies retained
+11477 stock in the explicit mixed/indexed adapters using a separate decimal-source
+continuous body and the independently corroborated historical low-row receiver.
+Historical scoring geometry remains unchanged. Curved-owner removal, raised
+receivers and specialised-to-specialised mating remain blocked. 15068 and 50950
+remain excluded after bounded evidence review. No new candidate or production
+admission is granted; a real-model diagnostic protocol is prepared but not run.
+
 Milestone 1 only. Audited 2026-11-30 on `feature/expanded-lego-catalog`.
 This is a proposal, not an accepted change to conversion behavior or a promotion decision.
 Production routing, algorithms, catalogue flags, historical results and assets are unchanged.

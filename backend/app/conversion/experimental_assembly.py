@@ -30,9 +30,11 @@ from app.conversion.v83_mechanics import components, envelope
 from app.conversion.v83_palette import REFINEMENT_COLORS_BY_KEY, verified
 from app.conversion.v84_reconstruction import MAX_REMOVED_PARTS
 
-REVIEWED_IDS = legacy.COUNTERPART_IDS | m.HISTORICAL_IDS | frozenset(legacy.EXPERIMENTAL_IDS)
+REVIEWED_IDS = (
+    legacy.COUNTERPART_IDS | m.COMPATIBLE_HISTORICAL_IDS | frozenset(legacy.EXPERIMENTAL_IDS)
+)
 # A process-local cache cannot outlive these imported qualification definitions.
-CONTRACT = "M4A-continuous-prisms+M6A1-mixed-vertical-v1"
+CONTRACT = "M4A-continuous-prisms+M6AC-curved-vertical-v1"
 BUCKET_MM = (16.0, 16.0, 9.6)  # two studs by two studs by three plates
 Bounds = tuple[tuple[float, float, float], tuple[float, float, float]]
 Edge = tuple[int, int]  # lower, upper
@@ -134,7 +136,7 @@ def geometry(placement: BrickPlacement) -> Geometry:
         c for c in m.qualification_connectors(placement) if c.interface_kind == Kind.STUD_RECEIVER
     )
     positive_volume = coverage
-    if placement.brick_type.part_id in m.HISTORICAL_IDS:
+    if placement.brick_type.part_id in m.COMPATIBLE_HISTORICAL_IDS:
         unit_box = (
             q.QualifiedBody(
                 "coverage", PartLocalFrame(1, 1, 1), ((0.0, 1.0, 1.0, 1.0, 0.0),)
@@ -142,6 +144,9 @@ def geometry(placement: BrickPlacement) -> Geometry:
             * q.MM_SCALE
             / 4
         )
+        if placement.brick_type.part_id in m.CURVED_IDS:
+            # Include the authored decimal roof overshoot above nominal height.
+            coverage = coverage | m.curved_permission_cells(placement)
         positive_volume = frozenset(
             cell
             for cell in coverage
@@ -404,6 +409,12 @@ def permissions(
         s.start < 0 or s.stop > n for s, n in zip(envelope(placement), allowed.shape, strict=True)
     ):
         raise ValueError("bounds")
+    if placement.brick_type.part_id in m.CURVED_IDS and any(
+        high > count * unit
+        for high, count, unit in zip(shape.bounds[1], allowed.shape, q.MM_SCALE, strict=True)
+    ):
+        # The authored decimal roof fringe can exceed the nominal envelope.
+        raise ValueError("bounds")
     colour = REFINEMENT_COLORS_BY_KEY.get(placement.color)
     if (
         colour is None
@@ -529,7 +540,7 @@ class Assembly:
         ):
             raise ValueError("foundation or removal limit")
         if any(
-            self.placements[i].brick_type.part_id in m.HISTORICAL_IDS
+            self.placements[i].brick_type.part_id in m.COMPATIBLE_HISTORICAL_IDS
             and (
                 not added
                 or not all(
@@ -540,6 +551,8 @@ class Assembly:
             for i in removed
         ):
             raise ValueError("partial historical owner removal")
+        if any(self.placements[i].brick_type.part_id in m.CURVED_IDS for i in removed):
+            raise ValueError("curved historical owner removal unreviewed")
         if len(self.placements) - len(removed) + len(added) > min(cap, work.limits.assembly_parts):
             raise ValueError("part budget")
         cache = self.cache.fork()

@@ -320,7 +320,8 @@ def reconstruct(
                         if removed and not any(removed <= group for group in state.groups):
                             raise ValueError("disconnected removed owners")
                         if any(
-                            state.placements[i].brick_type.part_id in mixed.HISTORICAL_IDS
+                            state.placements[i].brick_type.part_id
+                            in mixed.COMPATIBLE_HISTORICAL_IDS
                             and not all(
                                 a.start <= b.start and b.stop <= a.stop
                                 for a, b in zip(
@@ -330,6 +331,11 @@ def reconstruct(
                             for i in removed
                         ):
                             raise ValueError("partial historical owner removal")
+                        if any(
+                            state.placements[i].brick_type.part_id in mixed.CURVED_IDS
+                            for i in removed
+                        ):
+                            raise ValueError("curved historical owner removal unreviewed")
                         repacked = repack(state, p, removed, colour)
                         if repacked is None:
                             raise ValueError("repack limit")

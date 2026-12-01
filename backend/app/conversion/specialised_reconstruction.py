@@ -288,7 +288,7 @@ def validate_trial(
 ) -> tuple[str | None, list[str]]:
     """Ordered hard gates, followed by independent complete assembly validation."""
     geometry = mixed if mixed_stock else q
-    historical = mixed.HISTORICAL_IDS if mixed_stock else frozenset()
+    historical = mixed.COMPATIBLE_HISTORICAL_IDS if mixed_stock else frozenset()
     passed: list[str] = []
     trial = retained + added
     if any(
@@ -320,6 +320,8 @@ def validate_trial(
     for p in added:
         if p.brick_type.part_id in EXPERIMENTAL_IDS:
             cells.update(q.world_occupancy(p, positive_volume=True))
+        elif mixed_stock and p.brick_type.part_id in mixed.CURVED_IDS:
+            cells.update(mixed.curved_permission_cells(p))
         else:
             sx, sy, sz = envelope(p)
             cells.update(
@@ -378,6 +380,8 @@ def validate_trial(
             return "support unreachable", passed
     passed.append("support reachable")
     removed = tuple(p for p in baseline if p not in retained)
+    if any(p.brick_type.part_id in mixed.CURVED_IDS for p in removed):
+        return "curved historical owner removal unreviewed", passed
     for p in retained:
         for old in removed:
             for lower, upper, direction in ((old, p, True), (p, old, False)):
@@ -439,7 +443,7 @@ def reconstruct(
 ) -> Result:
     """Return a new assembly or the exact original baseline; never mutate index."""
     geometry = mixed if mixed_stock else q
-    historical = mixed.HISTORICAL_IDS if mixed_stock else frozenset()
+    historical = mixed.COMPATIBLE_HISTORICAL_IDS if mixed_stock else frozenset()
     started = monotonic()
     baseline = tuple(index.placements.values())
     result = Result(baseline)

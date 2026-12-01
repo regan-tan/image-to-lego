@@ -159,7 +159,7 @@ def test_complete_trial_retained_collisions_protection_and_dependencies() -> Non
     assert failure == "retained dependency" and "support reachable" in passed
 
 
-@pytest.mark.parametrize("key", ("11477", "15068", "50950", "41769"))
+@pytest.mark.parametrize("key", ("15068", "50950", "41769"))
 def test_unknown_or_unreviewed_stock_fails_closed(key: str) -> None:
     with pytest.raises(ValueError):
         m.validate_fixture((stock(key),))

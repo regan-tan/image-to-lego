@@ -110,7 +110,7 @@ def test_continuous_subcell_overlap_not_lost_by_discovery() -> None:
     assert any(a.overlap(p, q, work) for p in one.bodies for q in shifted.bodies)
 
 
-@pytest.mark.parametrize("key", ("50950", "11477", "15068", "41769", "41770"))
+@pytest.mark.parametrize("key", ("50950", "15068", "41769", "41770"))
 def test_excluded_stock_fails_closed(key: str) -> None:
     with pytest.raises(ValueError, match="unevaluated"):
         build((stock(key),))

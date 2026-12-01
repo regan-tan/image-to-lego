@@ -1,0 +1,161 @@
+{
+  "milestone": "6A.C",
+  "retrieved": "2026-12-01",
+  "scope": "Offline nominal upright compatibility; no physical buildability claim",
+  "independentEvidence": {
+    "commit": "9b1131fb1991f8c0bfc072325e4e12f6271aba35",
+    "licence": "CC BY-SA 4.0",
+    "attribution": "LDCad Shadow Library; Roland Melkert",
+    "records": {
+      "parts/11477.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/11477.dat",
+        "error": "HTTP Error 404: Not Found"
+      },
+      "parts/s/11477s01.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/s/11477s01.dat",
+        "sha256": "ac2415ff177638a101aa4eda9c54bb9dc1a75a5b4167a8284e6bd615935a29a5",
+        "retrieved": "2026-12-01"
+      },
+      "parts/15068.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/15068.dat",
+        "error": "HTTP Error 404: Not Found"
+      },
+      "parts/s/15068s01.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/s/15068s01.dat",
+        "sha256": "db77bb86169de14458cc93430a9db907767198b4045748795147244a0339fc9a",
+        "retrieved": "2026-12-01"
+      },
+      "parts/50950.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/50950.dat",
+        "sha256": "23788775a3be79b0f4983e02390da066eddaae72a7586b2bd8109a4c0bf99559",
+        "retrieved": "2026-12-01"
+      },
+      "p/stud.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/p/stud.dat",
+        "sha256": "17a10054a52c05af7322cbad4fea65f1031a9c4289ef21c2cb53550a6e14757b",
+        "retrieved": "2026-12-01"
+      },
+      "LICENSE.md": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/LICENSE.md",
+        "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
+        "retrieved": "2026-12-01"
+      }
+    }
+  },
+  "syntaxEvidence": {
+    "current-head": {
+      "url": "https://api.github.com/repos/RolandMelkert/LDCadShadowLibrary/commits/main",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1010)>"
+    },
+    "syntax": {
+      "url": "https://www.melkert.net/LDCad/tech/meta",
+      "retrieved": "2026-12-01",
+      "sha256": "b1992faa7a186acd07616a657b0b7450a29a24129e23c8ec00ab2e802fa60f8f"
+    },
+    "50950-current": {
+      "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/main/parts/50950.dat",
+      "retrieved": "2026-12-01",
+      "sha256": "23788775a3be79b0f4983e02390da066eddaae72a7586b2bd8109a4c0bf99559"
+    }
+  },
+  "parts": {
+    "11477": {
+      "sourceFrame": {
+        "part_id": "11477",
+        "ldraw_id": "11477",
+        "long_axis": "z",
+        "ldraw_origin_in_part_local": [
+          1.0,
+          0.5,
+          0.0
+        ]
+      },
+      "sha256": {
+        "part_geometry/ldraw_source/parts/11477.dat": "fed74af9f56bcb149a7f67af4b427c261b41d24d15ed7a3466e24170377a0ba6",
+        "part_geometry/ldraw_source/parts/s/11477s01.dat": "bc00e46f3d79f0569d3952eb20b91ae2402121d483945fce7e51f3322fdaea21",
+        "backend/app/conversion/part_geometry_assets/11477.json": "ac7288e99a05fc3aba1cf24fecfcd3ab0d2e00b788b771a239d8b5506cd03a4d"
+      },
+      "status": "scoped_retained_compatibility",
+      "body": "authored decimal roof facets; filled cavities; bottom 0 for x<1, 1 for x>=1; 2e-6 plate roof pad",
+      "receiverCoordinates": [
+        [
+          0.5,
+          0.5,
+          0
+        ]
+      ],
+      "evidenceReceiverEntryLdu": [
+        [
+          0,
+          0,
+          -10
+        ]
+      ],
+      "raisedReceiverDeferred": true,
+      "upperStuds": false,
+      "historicalOwnerRemoval": false,
+      "newFittingAdmission": false,
+      "productionAdmission": false,
+      "mouldColourScope": "Exact checked-in source variant only; identity-level colour subsets unchanged; no exact mould/colour equivalence claim."
+    },
+    "15068": {
+      "sourceFrame": {
+        "part_id": "15068",
+        "ldraw_id": "15068",
+        "long_axis": "x",
+        "ldraw_origin_in_part_local": [
+          1.0,
+          1.0,
+          2.0
+        ]
+      },
+      "sha256": {
+        "part_geometry/ldraw_source/parts/15068.dat": "511c620c73d116a9564248a4adb0f564b90f12f1428a4a9276b4bae4f9bd7e4c",
+        "part_geometry/ldraw_source/parts/s/15068s01.dat": "41456734d1b26b9b448eb2fde7f0d4df463c1e2085b79ca9731a0a35554b3c58",
+        "backend/app/conversion/part_geometry_assets/15068.json": "2d23f0315c53d994895ccdab55ed6542f6d20bfe800b614ec7e78fa454a3949a"
+      },
+      "status": "deferred",
+      "canonicalProfileAxis": "Y",
+      "conflict": "General physical proxy varies along X; historical V8.4 body varies along Y. Both historical consumers unchanged.",
+      "blocker": "Independent female records use S (square), while standard stud is R. Syntax does not independently establish cross-section mating or revised mould equivalence. No S-to-R contract added.",
+      "bodyDecision": "Source direction resolved; no compatible continuous body admitted without supported nominal receivers."
+    },
+    "50950": {
+      "sourceFrame": {
+        "part_id": "50950",
+        "ldraw_id": "50950",
+        "long_axis": "z",
+        "ldraw_origin_in_part_local": [
+          1.5,
+          0.5,
+          3.0
+        ]
+      },
+      "sha256": {
+        "part_geometry/ldraw_source/parts/50950.dat": "95ce8c0315699aa02e600e36a9fed48f991e95974c536ede259caa5c12c7dd9d",
+        "part_geometry/ldraw_source/parts/s/50950s01.dat": "60849823f4bdc411b403c5e28c515e7e114bfd3bd5c456bf50892255d99efad4",
+        "backend/app/conversion/part_geometry_assets/50950.json": "7dbc18a2f2bb5e507d08d176635e68b8bd0ffe5c4c59e1d43d367cbdd510fe43"
+      },
+      "status": "deferred",
+      "blocker": "Current fetched main record hash equals pinned 2014 receiver record; S-to-R mating and 2026 ridges/clearance not independently established. No automatic fitting admission.",
+      "evidenceOnlyCoordinates": [
+        [
+          0.5,
+          0.5,
+          0
+        ],
+        [
+          1.5,
+          0.5,
+          0
+        ],
+        [
+          2.5,
+          0.5,
+          1
+        ]
+      ],
+      "bodyDecision": "Unchanged M4A stepped body only; no new receiver qualification."
+    }
+  }
+}
