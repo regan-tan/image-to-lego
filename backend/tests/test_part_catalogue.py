@@ -3,7 +3,8 @@ from app.conversion.part_geometry import load_part_geometry
 
 
 def test_all_parts_load_and_can_be_looked_up_by_canonical_id() -> None:
-    assert len(ALL_PARTS) == 18
+    assert len(ALL_PARTS) == 20
+    assert len(PART_BY_ID) == len(ALL_PARTS)
     assert PART_BY_ID["3001"].name == "Brick 2 x 4"
     assert PART_BY_ID["4286"].bricklink_id == "4286"
     assert PART_BY_ID["15068"].name == "Slope Brick Curved 2 x 2 x 0.667"

@@ -1,12 +1,24 @@
 # LEGO catalogue
 
 `parts.json` is the small, human-maintained source for verified LEGO part metadata.
-Each part's `verifiedColorIds` contains only canonical LDraw colour IDs for combinations
+The original entries' `verifiedColorIds` contain only canonical LDraw colour IDs for combinations
 verified as manufactured in the BrickLink reference catalogue's **Known Colors** view.
 The snapshot was checked on 2026-10-15 against the part pages identified by each record's
 `bricklinkId`; part `15068` was added from the same **Known Colors** view on 2026-10-16 and
 the 41769/41770 wedge pair was checked on 2026-10-17.
 The supported colour IDs are defined in `backend/app/conversion/colors.py`.
+
+Milestone 2 consolidates existing experimental identities `11477` and `3040b` into this
+catalogue: **20 central entries, 15 fitter-enabled**, with the fitter order unchanged.
+Their records preserve the narrower reviewed [V8.4 colour subsets](../docs/testing/geometry-first-v84-results.md),
+rather than asserting a complete Known Colors intersection: `11477` has `ldraw:0,15,19,70,71`
+and `3040b` has `ldraw:0,15,19,71` (each value has the `ldraw:` prefix).
+The existing supplemental element-photo pairs remain scoped to `v83_palette.py`:
+11477 Dark Tan/Medium Nougat and 3040b Medium Nougat. They are not added to the central palette.
+Both parts remain `fitterEnabled: false`. V8.4 resolves their identities here but retains its
+own reviewed geometry, occupancy, support and connector rules; these do not become generic
+mechanical evidence. `3040b` explicitly maps to BrickLink `3040` and LDraw `3040b`.
+See the [Milestone 2 verification and remaining evidence gaps](../docs/testing/expanded-lego-catalogue-milestone-2.md).
 
 For `15068`, the retrieved record was BrickLink's
 [Slope, Curved 2 x 2 x 2/3](https://www.bricklink.com/v2/catalog/catalogitem.page?P=15068)

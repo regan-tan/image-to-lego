@@ -23,37 +23,9 @@ CURVES = ("11477", "15068")
 REGULAR_SLOPE = "3040b"
 EXTRA_PART_IDS = (*CURVES, REGULAR_SLOPE)
 
-# The additional stock is visible to V8.4 only. Manufacture evidence and the
-# source transformations are recorded in the V8.4 report.
-EXTRA_PARTS = {
-    "11477": LegoPart(
-        "11477",
-        "Slope Brick Curved 2 x 1",
-        "curved_slope",
-        1,
-        2,
-        2,
-        shape="curved_slope_2x1",
-        geometry_asset="11477",
-        ldraw_id="11477",
-        bricklink_id="11477",
-        verified_color_ids=frozenset(("ldraw:0", "ldraw:15", "ldraw:19", "ldraw:70", "ldraw:71")),
-    ),
-    "15068": PART_BY_ID["15068"],
-    "3040b": LegoPart(
-        "3040b",
-        "Slope Brick 45 2 x 1",
-        "slope_45",
-        1,
-        2,
-        3,
-        shape="slope_45_2x1",
-        geometry_asset="3040b",
-        ldraw_id="3040b",
-        bricklink_id="3040",
-        verified_color_ids=frozenset(("ldraw:0", "ldraw:15", "ldraw:19", "ldraw:71")),
-    ),
-}
+# Identity is central; admission, body profiles and vertical interfaces remain
+# scoped to this experiment. Catalogue membership does not enable these parts.
+EXTRA_PARTS = {part_id: PART_BY_ID[part_id] for part_id in EXTRA_PART_IDS}
 
 
 @cache

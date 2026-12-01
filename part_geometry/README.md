@@ -81,9 +81,11 @@ Regenerate from `backend\`.
 uv run --offline --no-sync python ..\scripts\import_ldraw_geometry.py ..\part_geometry\ldraw_source app\conversion\part_geometry_assets --part-ids 3004 3005 3024 3622 3623 3710
 ```
 
-To add a part, add its source file and long-axis entry to `PARTS`, generate its
-JSON, record its hashes here, and add its `geometry_asset`/`ldraw_id` metadata to
-the catalogue. No viewer-specific renderer is required.
+To add a part, pin its source closure and explicit frame in `part_coordinates.py`,
+generate its JSON with `--part-ids`, and record its hashes here. Catalogue metadata
+and browser registration require a separate compatibility review: the current
+browser registry imports only 3001 and 4286. A backend asset alone does not make
+the browser display authored geometry.
 
 ## Parts 41769 and 41770 source foundation
 
@@ -167,6 +169,14 @@ asset, but is deliberately not fitter-enabled and is not used by `surface-grid-v
 instructions, or insertion analysis.
 
 ## V8.4 slope and curved-cap visual assets
+
+Milestone 2 reuses these exact assets and sources for disabled central records
+11477 and 3040b. No geometry or primitive was regenerated or edited. Their selected
+frames remain `z` long axis, with LDraw origins at local `(1, .5, 0)` and
+`(1.5, .5, 3)` respectively. The 15068 historical visual/export convention and
+its distinct V8 body profile are preserved. These source frames do not qualify
+new connectors. See the [consolidation report](../docs/testing/expanded-lego-catalogue-milestone-2.md)
+for the complete metadata audit and deferred production rendering changes.
 
 The new assets were imported from the official LDraw library. The source files
 carry CC BY 4.0 notices. 11477 credits Owen Burgoyne, and 3040b credits James
