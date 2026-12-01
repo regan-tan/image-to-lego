@@ -178,6 +178,8 @@ The UI offers **Simple (100)**, **Balanced (300)** and **Detailed (600)** as *pr
 
 The catalogue distinguishes **part identity**, **render/shape geometry**, **allowed orientations**, **manufactured colour combinations**, and **fitter eligibility**. Rectangular bricks/plates and the supported 4286 slope are active in the fitting paths. Geometry research also covers parts **41769/41770** (wedge plates) and **15068** (curved slope), but catalogue membership or rendering support **does not mean** those parts are generally eligible for production fitting. See [catalogue policy](lego_catalogue/README.md), [geometry assets](part_geometry/README.md), and [mechanical connector contract](docs/architecture/mechanical-connector-metadata.md).
 
+[Catalogue Milestone 5A](docs/testing/expanded-lego-catalogue-milestone-5a.md) adds a separate, default-disabled offline local reconstruction adapter for **54200, 3039 and 3298**, with controlled installations under reviewed nominal mechanical contracts. **50950 remains blocked**. Production routing and historical fitter eligibility are unchanged; exact mould/colour mechanics and principal-model fidelity remain unverified.
+
 `stud-connectivity-v1` measures selected **vertical stud-to-underside contacts** for evaluated rectangular parts. `vertical-insertion-v1` analyzes a restricted straight-down insertion condition; `build-guide-v2` derives ordered steps and reports unresolved cases. These diagnostics do **not** establish clutch strength, gravity stability, collision-free hand assembly, accessibility from every direction, or official LEGO instruction quality. Slopes and other unevaluated shapes must not be silently counted as mechanically verified.
 
 ### What the fidelity metrics mean
