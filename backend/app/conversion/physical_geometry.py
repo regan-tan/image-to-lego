@@ -91,6 +91,8 @@ def local_physical_geometry(part: LegoPart) -> PhysicalGeometry:
     by the production fitter.  The proxy is intentionally not presented as an
     authoritative solid model of the hollow moulding.
     """
+    if part.shape == "visual_only":
+        raise ValueError(f"Part {part.part_id} has no qualified physical body geometry.")
     cells = frozenset(
         (x, y, z)
         for z in range(part.height_plates * SUBDIVISIONS_PER_PLATE)

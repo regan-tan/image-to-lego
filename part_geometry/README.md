@@ -198,3 +198,51 @@ V8.4 reuses the existing 15068 asset and admits its independently documented
 low-row receiver pair. All three V8.4 contracts are scoped to upright grid
 placement. See the [V8.4 evaluation](../docs/testing/geometry-first-v84-results.md)
 for receiver provenance, supported orientations and colour evidence.
+
+## Milestone 3A specialised visual geometry
+
+Four additional visual assets bring the inventory to **24**. The exact unprinted
+sources are `parts/54200.dat`, `parts/3039.dat`, `parts/3298.dat` and `parts/50950.dat`.
+All are direct official roots, without a moved-to redirect in the acquired archive.
+The complete official archive was retrieved on 2026-12-01 from
+https://library.ldraw.org/library/updates/complete.zip with SHA-256
+`5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241`.
+This is a new pinned retrieval; earlier pinned archive bytes were not available in
+this workspace. LDConfig declares 2026-11-09; per-file official updates are retained.
+The full archive and raw catalogue pages remain local ignored inspection artifacts.
+Only the 14 missing source files were added to the portable source tree.
+
+All prior source and asset bytes are preserved. Existing shared files differ from
+the archive in newline conventions; `p/stug-1x2.dat` also lacks the archive's Author
+and HISTORY comments. Every non-comment record is identical. Its historical bytes
+were retained, and the archive's Steffen attribution is preserved in the provenance
+snapshot. Imports from the unmodified archive closure and merged local closure
+produce the same new asset bytes. No incompatible primitive version was required.
+
+The source files retain CC BY 4.0 notices and original author statements. Root
+credits are Orion Pobursky (54200, 50950) and James Jessiman (3039, 3298); body
+subparts credit Orion Pobursky, Willy Tschager, Mark Kennedy and Rene Rechthaler
+respectively. Each dependency's own attribution, official update, exact URL, archive
+hash and retained-byte hash is recorded in
+[milestone-3a-provenance.json](milestone-3a-provenance.json).
+
+Regenerate entirely offline from the repository root:
+
+```powershell
+uv run --offline --no-sync --project backend python scripts/import_ldraw_geometry.py part_geometry/ldraw_source backend/app/conversion/part_geometry_assets --part-ids 54200 3039 3298 50950
+```
+
+All four use explicit source Z -> local X, source X -> local Y, source -Y ->
+local up Z, with 20 LDU/stud and 8 LDU/plate. Their anchors are in the existing
+`part_coordinates.py` registry. These anchors agree with the importer's visual
+minimum rebasing for this batch; this does not alter historical frame conventions.
+The roofs rise toward +local X, including the square-footprint parts. The cheese
+slope retains its authored 1.95-plate visual height within a nominal two-plate
+envelope. The 3039/3298 bounds include half-plate studs; 50950 is studless with a
+stepped underside. None of this qualifies a receiver, solid collision body, fitting
+profile or mechanical connection. No frontend authored-asset registration was added.
+
+See the [Milestone 3A report](../docs/testing/expanded-lego-catalogue-milestone-3a.md)
+for per-part source/asset hashes, dimensions, aliases, orientation landmarks and
+inspection paths. Local sheets show actual imported triangles from front, end,
+top, underside and all four isometric quarter turns, with world coordinate axes.

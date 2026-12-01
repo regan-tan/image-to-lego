@@ -109,6 +109,24 @@ def test_catalogue_generation_is_byte_deterministic(tmp_path: Path) -> None:
             ).update({"verifiedColorIds": ["ldraw:999"]}),
             "Part 41769: verifiedColorIds references unknown colors: ldraw:999.",
         ),
+        (
+            lambda records: next(record for record in records if record["partId"] == "3298").update(
+                {"fitterEnabled": True, "fitterOrder": 15}
+            ),
+            "Part 3298: visual_only parts cannot enable fitting or a slopeProfile.",
+        ),
+        (
+            lambda records: next(record for record in records if record["partId"] == "3298").update(
+                {"slopeProfile": "rise_33_3"}
+            ),
+            "Part 3298: visual_only parts cannot enable fitting or a slopeProfile.",
+        ),
+        (
+            lambda records: next(record for record in records if record["partId"] == "54200").pop(
+                "geometryAsset"
+            ),
+            "Part 54200: visual_only parts require geometry and external identities.",
+        ),
     ],
 )
 def test_invalid_catalogue_source_fails_with_a_useful_message(

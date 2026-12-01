@@ -60,6 +60,10 @@ _LDRAW_SOURCE_FRAMES = (
     LDrawSourceFrame("15068", "15068", "x", (1.0, 1.0, 2.0)),
     LDrawSourceFrame("41769", "41769a", "z", (2.0, 1.0, 1.0)),
     LDrawSourceFrame("41770", "41770a", "z", (2.0, 1.0, 1.0)),
+    LDrawSourceFrame("54200", "54200", "z", (0.5, 0.5, 0.0)),
+    LDrawSourceFrame("3039", "3039", "z", (1.5, 1.0, 3.0)),
+    LDrawSourceFrame("3298", "3298", "z", (2.5, 1.0, 3.0)),
+    LDrawSourceFrame("50950", "50950", "z", (1.5, 0.5, 3.0)),
 )
 
 LDRAW_SOURCE_FRAME_BY_PART_ID = MappingProxyType(

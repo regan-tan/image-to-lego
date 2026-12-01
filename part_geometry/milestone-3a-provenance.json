@@ -1,0 +1,1706 @@
+{
+  "archiveSha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241",
+  "archiveUrl": "https://library.ldraw.org/library/updates/complete.zip",
+  "parts": {
+    "3039": {
+      "archiveGeometryParity": true,
+      "assetSha256": "4c99ff69f3a347ed1a20827b6c34b4987f0da10f4589632b726e98c2ecf145c5",
+      "bricklinkUrl": "https://www.bricklink.com/v2/catalog/catalogitem.page?P=3039",
+      "htmlSha256": "f46f015d87401ab3bcc934b8fe9973ed3ba68181b6325b59086c387b20056fde",
+      "knownColors": [
+        {
+          "bricklinkColorId": 11,
+          "name": "Black"
+        },
+        {
+          "bricklinkColorId": 5,
+          "name": "Red"
+        },
+        {
+          "bricklinkColorId": 1,
+          "name": "White"
+        },
+        {
+          "bricklinkColorId": 85,
+          "name": "Dark Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 86,
+          "name": "Light Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 12,
+          "name": "Trans-Clear"
+        },
+        {
+          "bricklinkColorId": 7,
+          "name": "Blue"
+        },
+        {
+          "bricklinkColorId": 3,
+          "name": "Yellow"
+        },
+        {
+          "bricklinkColorId": 88,
+          "name": "Reddish Brown"
+        },
+        {
+          "bricklinkColorId": 2,
+          "name": "Tan"
+        },
+        {
+          "bricklinkColorId": 6,
+          "name": "Green"
+        },
+        {
+          "bricklinkColorId": 9,
+          "name": "Light Gray"
+        },
+        {
+          "bricklinkColorId": 63,
+          "name": "Dark Blue"
+        },
+        {
+          "bricklinkColorId": 4,
+          "name": "Orange"
+        },
+        {
+          "bricklinkColorId": 14,
+          "name": "Trans-Dark Blue"
+        },
+        {
+          "bricklinkColorId": 59,
+          "name": "Dark Red"
+        },
+        {
+          "bricklinkColorId": 10,
+          "name": "Dark Gray"
+        },
+        {
+          "bricklinkColorId": 69,
+          "name": "Dark Tan"
+        },
+        {
+          "bricklinkColorId": 34,
+          "name": "Lime"
+        },
+        {
+          "bricklinkColorId": 110,
+          "name": "Bright Light Orange"
+        },
+        {
+          "bricklinkColorId": 15,
+          "name": "Trans-Light Blue"
+        },
+        {
+          "bricklinkColorId": 68,
+          "name": "Dark Orange"
+        },
+        {
+          "bricklinkColorId": 156,
+          "name": "Medium Azure"
+        },
+        {
+          "bricklinkColorId": 39,
+          "name": "Dark Turquoise"
+        },
+        {
+          "bricklinkColorId": 71,
+          "name": "Magenta"
+        },
+        {
+          "bricklinkColorId": 48,
+          "name": "Sand Green"
+        },
+        {
+          "bricklinkColorId": 80,
+          "name": "Dark Green"
+        },
+        {
+          "bricklinkColorId": 89,
+          "name": "Dark Purple"
+        },
+        {
+          "bricklinkColorId": 154,
+          "name": "Lavender"
+        },
+        {
+          "bricklinkColorId": 157,
+          "name": "Medium Lavender"
+        },
+        {
+          "bricklinkColorId": 16,
+          "name": "Trans-Neon Green"
+        },
+        {
+          "bricklinkColorId": 17,
+          "name": "Trans-Red"
+        },
+        {
+          "bricklinkColorId": 8,
+          "name": "Brown"
+        },
+        {
+          "bricklinkColorId": 42,
+          "name": "Medium Blue"
+        },
+        {
+          "bricklinkColorId": 150,
+          "name": "Medium Nougat"
+        },
+        {
+          "bricklinkColorId": 155,
+          "name": "Olive Green"
+        },
+        {
+          "bricklinkColorId": 152,
+          "name": "Light Aqua"
+        },
+        {
+          "bricklinkColorId": 24,
+          "name": "Purple"
+        },
+        {
+          "bricklinkColorId": 13,
+          "name": "Trans-Brown"
+        },
+        {
+          "bricklinkColorId": 51,
+          "name": "Trans-Purple"
+        },
+        {
+          "bricklinkColorId": 105,
+          "name": "Bright Light Blue"
+        },
+        {
+          "bricklinkColorId": 20,
+          "name": "Trans-Green"
+        },
+        {
+          "bricklinkColorId": 18,
+          "name": "Trans-Neon Orange"
+        },
+        {
+          "bricklinkColorId": 19,
+          "name": "Trans-Yellow"
+        },
+        {
+          "bricklinkColorId": 104,
+          "name": "Bright Pink"
+        },
+        {
+          "bricklinkColorId": 153,
+          "name": "Dark Azure"
+        },
+        {
+          "bricklinkColorId": 72,
+          "name": "Maersk Blue"
+        },
+        {
+          "bricklinkColorId": 55,
+          "name": "Sand Blue"
+        },
+        {
+          "bricklinkColorId": 90,
+          "name": "Light Nougat"
+        },
+        {
+          "bricklinkColorId": 93,
+          "name": "Light Purple"
+        },
+        {
+          "bricklinkColorId": 58,
+          "name": "Sand Red"
+        },
+        {
+          "bricklinkColorId": 50,
+          "name": "Trans-Dark Pink"
+        },
+        {
+          "bricklinkColorId": 115,
+          "name": "Pearl Gold"
+        },
+        {
+          "bricklinkColorId": 67,
+          "name": "Metallic Silver"
+        }
+      ],
+      "sources": {
+        "p/1-4cyls.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621",
+          "url": "https://library.ldraw.org/library/official/p/1-4cyls.dat"
+        },
+        "p/2-4chrd.dat": {
+          "archiveAttribution": [
+            "0 Author: Philippe Hurbain [Philo]",
+            "0 !LDRAW_ORG Primitive UPDATE 2014-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f",
+          "attribution": [
+            "0 Author: Philippe Hurbain [Philo]",
+            "0 !LDRAW_ORG Primitive UPDATE 2014-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f",
+          "url": "https://library.ldraw.org/library/official/p/2-4chrd.dat"
+        },
+        "p/2-4cyli.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6",
+          "url": "https://library.ldraw.org/library/official/p/2-4cyli.dat"
+        },
+        "p/2-4edge.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+          "url": "https://library.ldraw.org/library/official/p/2-4edge.dat"
+        },
+        "p/2-4ndis.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925",
+          "url": "https://library.ldraw.org/library/official/p/2-4ndis.dat"
+        },
+        "p/4-4cyli.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+          "url": "https://library.ldraw.org/library/official/p/4-4cyli.dat"
+        },
+        "p/4-4disc.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2002-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "a00b5547776f61a7389d303616987c76b3c4de86ad8ec32f22857e1bd5e5e40f",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2002-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "8853bc34639ef69cdaf1e2c0b090597415cec2fefe56eb93f7915e48b5782dcf",
+          "url": "https://library.ldraw.org/library/official/p/4-4disc.dat"
+        },
+        "p/4-4edge.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+          "url": "https://library.ldraw.org/library/official/p/4-4edge.dat"
+        },
+        "p/4-4ring3.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+          "url": "https://library.ldraw.org/library/official/p/4-4ring3.dat"
+        },
+        "p/box3u4a.dat": {
+          "archiveAttribution": [
+            "0 Author: Niels Karsdorp [nielsk]",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "15463f41f9947dd75486dc7af3231b1037704f1b654c2555e3ba705817a2db75",
+          "attribution": [
+            "0 Author: Niels Karsdorp [nielsk]",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "15463f41f9947dd75486dc7af3231b1037704f1b654c2555e3ba705817a2db75",
+          "url": "https://library.ldraw.org/library/official/p/box3u4a.dat"
+        },
+        "p/box4-4a.dat": {
+          "archiveAttribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "58c69e00462c0a74c1bd6d75d757d826ae13e98bd3928b0e685209003bfbee54",
+          "attribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "58c69e00462c0a74c1bd6d75d757d826ae13e98bd3928b0e685209003bfbee54",
+          "url": "https://library.ldraw.org/library/official/p/box4-4a.dat"
+        },
+        "p/rect.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "ffeb2dd3d9b83c38841f18f1f74800fbba9e90c5fb6badfff2a795f08a96cb71",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "ba5d3fe77207c29c4994e353b5a01cc2e9cec840b023bbe49838f436a7f0086c",
+          "url": "https://library.ldraw.org/library/official/p/rect.dat"
+        },
+        "p/stud.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "db037d518d7c08bcdc1f0e7497f4f98e97d99850531dd62d602965520f3bf8f4",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "67c0b504502e97e2f61879ca0f740d101264474b4b95702176ee4685dd1a592a",
+          "url": "https://library.ldraw.org/library/official/p/stud.dat"
+        },
+        "p/stud4a.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+          "url": "https://library.ldraw.org/library/official/p/stud4a.dat"
+        },
+        "p/stug-1x2.dat": {
+          "archiveAttribution": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2011-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "5842fa1baf6ea7f18fe4e355238cd733ff9bdbdc3d722be5cf8988f1c5fce414",
+          "attribution": [
+            "0 !LDRAW_ORG Primitive UPDATE 2011-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "12efa01553af9ad7dc8a6063da288ea8196b9adcd69a75bcc697597d4e1e0492",
+          "url": "https://library.ldraw.org/library/official/p/stug-1x2.dat"
+        },
+        "parts/3039.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Part UPDATE 2003-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "301b762e26166a9629c143c83611619e1a12f5530f912cb3759973ab4f6c983d",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Part UPDATE 2003-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "301b762e26166a9629c143c83611619e1a12f5530f912cb3759973ab4f6c983d",
+          "url": "https://library.ldraw.org/library/official/parts/3039.dat"
+        },
+        "parts/s/3039s01.dat": {
+          "archiveAttribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Subpart UPDATE 2024-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "febe4e468e966574084aac811cbf5321670d940736fe3ab748276fa585ac9962",
+          "attribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Subpart UPDATE 2024-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "febe4e468e966574084aac811cbf5321670d940736fe3ab748276fa585ac9962",
+          "url": "https://library.ldraw.org/library/official/parts/s/3039s01.dat"
+        }
+      },
+      "triangles": 352,
+      "verifiedColorIds": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:71",
+        "ldraw:72",
+        "ldraw:4",
+        "ldraw:320",
+        "ldraw:25",
+        "ldraw:14",
+        "ldraw:19",
+        "ldraw:70",
+        "ldraw:2",
+        "ldraw:288",
+        "ldraw:27",
+        "ldraw:1",
+        "ldraw:272"
+      ],
+      "visualBounds": {
+        "maximum": [
+          2.0,
+          2.0,
+          3.5
+        ],
+        "minimum": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "3298": {
+      "archiveGeometryParity": true,
+      "assetSha256": "d67db5ee6159bd039f5d614a013becc939494f0040f175658c6215d708a6c466",
+      "bricklinkUrl": "https://www.bricklink.com/v2/catalog/catalogitem.page?P=3298",
+      "htmlSha256": "b7d221b6b82ddd19a576c40f50d93ab601ed6949fc0e189a0b613a0f756dd134",
+      "knownColors": [
+        {
+          "bricklinkColorId": 11,
+          "name": "Black"
+        },
+        {
+          "bricklinkColorId": 5,
+          "name": "Red"
+        },
+        {
+          "bricklinkColorId": 1,
+          "name": "White"
+        },
+        {
+          "bricklinkColorId": 85,
+          "name": "Dark Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 7,
+          "name": "Blue"
+        },
+        {
+          "bricklinkColorId": 86,
+          "name": "Light Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 3,
+          "name": "Yellow"
+        },
+        {
+          "bricklinkColorId": 88,
+          "name": "Reddish Brown"
+        },
+        {
+          "bricklinkColorId": 9,
+          "name": "Light Gray"
+        },
+        {
+          "bricklinkColorId": 63,
+          "name": "Dark Blue"
+        },
+        {
+          "bricklinkColorId": 4,
+          "name": "Orange"
+        },
+        {
+          "bricklinkColorId": 6,
+          "name": "Green"
+        },
+        {
+          "bricklinkColorId": 2,
+          "name": "Tan"
+        },
+        {
+          "bricklinkColorId": 10,
+          "name": "Dark Gray"
+        },
+        {
+          "bricklinkColorId": 59,
+          "name": "Dark Red"
+        },
+        {
+          "bricklinkColorId": 71,
+          "name": "Magenta"
+        },
+        {
+          "bricklinkColorId": 153,
+          "name": "Dark Azure"
+        },
+        {
+          "bricklinkColorId": 150,
+          "name": "Medium Nougat"
+        },
+        {
+          "bricklinkColorId": 89,
+          "name": "Dark Purple"
+        },
+        {
+          "bricklinkColorId": 39,
+          "name": "Dark Turquoise"
+        },
+        {
+          "bricklinkColorId": 55,
+          "name": "Sand Blue"
+        },
+        {
+          "bricklinkColorId": 8,
+          "name": "Brown"
+        },
+        {
+          "bricklinkColorId": 69,
+          "name": "Dark Tan"
+        },
+        {
+          "bricklinkColorId": 42,
+          "name": "Medium Blue"
+        },
+        {
+          "bricklinkColorId": 68,
+          "name": "Dark Orange"
+        },
+        {
+          "bricklinkColorId": 48,
+          "name": "Sand Green"
+        },
+        {
+          "bricklinkColorId": 110,
+          "name": "Bright Light Orange"
+        },
+        {
+          "bricklinkColorId": 34,
+          "name": "Lime"
+        },
+        {
+          "bricklinkColorId": 155,
+          "name": "Olive Green"
+        },
+        {
+          "bricklinkColorId": 175,
+          "name": "Warm Pink"
+        },
+        {
+          "bricklinkColorId": 12,
+          "name": "Trans-Clear"
+        },
+        {
+          "bricklinkColorId": 152,
+          "name": "Light Aqua"
+        },
+        {
+          "bricklinkColorId": 157,
+          "name": "Medium Lavender"
+        },
+        {
+          "bricklinkColorId": 167,
+          "name": "Reddish Orange"
+        },
+        {
+          "bricklinkColorId": 97,
+          "name": "Royal Blue"
+        },
+        {
+          "bricklinkColorId": 58,
+          "name": "Sand Red"
+        },
+        {
+          "bricklinkColorId": 43,
+          "name": "Violet"
+        }
+      ],
+      "sources": {
+        "p/1-4cyls.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621",
+          "url": "https://library.ldraw.org/library/official/p/1-4cyls.dat"
+        },
+        "p/2-4cyli.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6",
+          "url": "https://library.ldraw.org/library/official/p/2-4cyli.dat"
+        },
+        "p/2-4edge.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+          "url": "https://library.ldraw.org/library/official/p/2-4edge.dat"
+        },
+        "p/4-4cyli.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+          "url": "https://library.ldraw.org/library/official/p/4-4cyli.dat"
+        },
+        "p/4-4cyls.dat": {
+          "archiveAttribution": [
+            "0 Author: Donald Sutter [technog]",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "eb26a554261899f82fda150ee70827a010b7d29206b5b577b2ee5831851d8f29",
+          "attribution": [
+            "0 Author: Donald Sutter [technog]",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "c826552096a03c1cf48d531f99204dc73581b8fe00b711b1de88ead3b8a3be46",
+          "url": "https://library.ldraw.org/library/official/p/4-4cyls.dat"
+        },
+        "p/4-4disc.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2002-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "a00b5547776f61a7389d303616987c76b3c4de86ad8ec32f22857e1bd5e5e40f",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2002-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "8853bc34639ef69cdaf1e2c0b090597415cec2fefe56eb93f7915e48b5782dcf",
+          "url": "https://library.ldraw.org/library/official/p/4-4disc.dat"
+        },
+        "p/4-4edge.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+          "url": "https://library.ldraw.org/library/official/p/4-4edge.dat"
+        },
+        "p/4-4ring3.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+          "url": "https://library.ldraw.org/library/official/p/4-4ring3.dat"
+        },
+        "p/box2-5.dat": {
+          "archiveAttribution": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2003-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "8f297b754f87da1dbe19eec8704a5ce03a23b794ccd7cd015508e3758a206174",
+          "attribution": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2003-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "6ce3937a30798c2812e512d827c581869ce731fca1e6eb350082bc7918a57eb5",
+          "url": "https://library.ldraw.org/library/official/p/box2-5.dat"
+        },
+        "p/box2-7.dat": {
+          "archiveAttribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "e0474c5ad7fb9ff77b67883a5b1e327d028e3eb4e59921a626b4215632dd9f00",
+          "attribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "844ac50c732cfcb2f67a1bdc21e0581738574f070caa9cfb0fa6b3c4d5783be5",
+          "url": "https://library.ldraw.org/library/official/p/box2-7.dat"
+        },
+        "p/rect.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "ffeb2dd3d9b83c38841f18f1f74800fbba9e90c5fb6badfff2a795f08a96cb71",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "ba5d3fe77207c29c4994e353b5a01cc2e9cec840b023bbe49838f436a7f0086c",
+          "url": "https://library.ldraw.org/library/official/p/rect.dat"
+        },
+        "p/stud.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "db037d518d7c08bcdc1f0e7497f4f98e97d99850531dd62d602965520f3bf8f4",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "67c0b504502e97e2f61879ca0f740d101264474b4b95702176ee4685dd1a592a",
+          "url": "https://library.ldraw.org/library/official/p/stud.dat"
+        },
+        "p/stud4a.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+          "url": "https://library.ldraw.org/library/official/p/stud4a.dat"
+        },
+        "p/stud4s.dat": {
+          "archiveAttribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "4cdb054167ab5b860990b20c84f7245b60b64b809a002fe909cc8e946a6708dc",
+          "attribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "4cdb054167ab5b860990b20c84f7245b60b64b809a002fe909cc8e946a6708dc",
+          "url": "https://library.ldraw.org/library/official/p/stud4s.dat"
+        },
+        "parts/3298.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Part UPDATE 2004-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "d362317a6a7aa9dcb4d84e014acc5d64fecd4ef19a54f5f22ebe3f13a01e1216",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Part UPDATE 2004-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "d362317a6a7aa9dcb4d84e014acc5d64fecd4ef19a54f5f22ebe3f13a01e1216",
+          "url": "https://library.ldraw.org/library/official/parts/3298.dat"
+        },
+        "parts/s/3298s01.dat": {
+          "archiveAttribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Subpart UPDATE 2025-09",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "6f034691077dfe42a89713261283b27066560bac70001532442172c26cc622db",
+          "attribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Subpart UPDATE 2025-09",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "6f034691077dfe42a89713261283b27066560bac70001532442172c26cc622db",
+          "url": "https://library.ldraw.org/library/official/parts/s/3298s01.dat"
+        }
+      },
+      "triangles": 512,
+      "verifiedColorIds": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:71",
+        "ldraw:72",
+        "ldraw:4",
+        "ldraw:320",
+        "ldraw:25",
+        "ldraw:14",
+        "ldraw:19",
+        "ldraw:70",
+        "ldraw:2",
+        "ldraw:27",
+        "ldraw:1",
+        "ldraw:272"
+      ],
+      "visualBounds": {
+        "maximum": [
+          3.0,
+          2.0,
+          3.5
+        ],
+        "minimum": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "50950": {
+      "archiveGeometryParity": true,
+      "assetSha256": "7dbc18a2f2bb5e507d08d176635e68b8bd0ffe5c4c59e1d43d367cbdd510fe43",
+      "bricklinkUrl": "https://www.bricklink.com/v2/catalog/catalogitem.page?P=50950",
+      "htmlSha256": "461ac3e0dcc133c99f1220b272db43233e0fccbb89f0047eb117c780b01c51f4",
+      "knownColors": [
+        {
+          "bricklinkColorId": 11,
+          "name": "Black"
+        },
+        {
+          "bricklinkColorId": 1,
+          "name": "White"
+        },
+        {
+          "bricklinkColorId": 85,
+          "name": "Dark Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 5,
+          "name": "Red"
+        },
+        {
+          "bricklinkColorId": 86,
+          "name": "Light Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 3,
+          "name": "Yellow"
+        },
+        {
+          "bricklinkColorId": 63,
+          "name": "Dark Blue"
+        },
+        {
+          "bricklinkColorId": 59,
+          "name": "Dark Red"
+        },
+        {
+          "bricklinkColorId": 2,
+          "name": "Tan"
+        },
+        {
+          "bricklinkColorId": 4,
+          "name": "Orange"
+        },
+        {
+          "bricklinkColorId": 7,
+          "name": "Blue"
+        },
+        {
+          "bricklinkColorId": 34,
+          "name": "Lime"
+        },
+        {
+          "bricklinkColorId": 80,
+          "name": "Dark Green"
+        },
+        {
+          "bricklinkColorId": 89,
+          "name": "Dark Purple"
+        },
+        {
+          "bricklinkColorId": 110,
+          "name": "Bright Light Orange"
+        },
+        {
+          "bricklinkColorId": 156,
+          "name": "Medium Azure"
+        },
+        {
+          "bricklinkColorId": 120,
+          "name": "Dark Brown"
+        },
+        {
+          "bricklinkColorId": 71,
+          "name": "Magenta"
+        },
+        {
+          "bricklinkColorId": 88,
+          "name": "Reddish Brown"
+        },
+        {
+          "bricklinkColorId": 6,
+          "name": "Green"
+        },
+        {
+          "bricklinkColorId": 153,
+          "name": "Dark Azure"
+        },
+        {
+          "bricklinkColorId": 104,
+          "name": "Bright Pink"
+        },
+        {
+          "bricklinkColorId": 157,
+          "name": "Medium Lavender"
+        },
+        {
+          "bricklinkColorId": 69,
+          "name": "Dark Tan"
+        },
+        {
+          "bricklinkColorId": 39,
+          "name": "Dark Turquoise"
+        },
+        {
+          "bricklinkColorId": 48,
+          "name": "Sand Green"
+        },
+        {
+          "bricklinkColorId": 115,
+          "name": "Pearl Gold"
+        },
+        {
+          "bricklinkColorId": 105,
+          "name": "Bright Light Blue"
+        },
+        {
+          "bricklinkColorId": 150,
+          "name": "Medium Nougat"
+        },
+        {
+          "bricklinkColorId": 158,
+          "name": "Yellowish Green"
+        },
+        {
+          "bricklinkColorId": 36,
+          "name": "Bright Green"
+        },
+        {
+          "bricklinkColorId": 154,
+          "name": "Lavender"
+        },
+        {
+          "bricklinkColorId": 152,
+          "name": "Light Aqua"
+        },
+        {
+          "bricklinkColorId": 65,
+          "name": "Metallic Gold"
+        },
+        {
+          "bricklinkColorId": 90,
+          "name": "Light Nougat"
+        },
+        {
+          "bricklinkColorId": 42,
+          "name": "Medium Blue"
+        },
+        {
+          "bricklinkColorId": 67,
+          "name": "Metallic Silver"
+        },
+        {
+          "bricklinkColorId": 47,
+          "name": "Dark Pink"
+        },
+        {
+          "bricklinkColorId": 174,
+          "name": "Blue Violet"
+        },
+        {
+          "bricklinkColorId": 103,
+          "name": "Bright Light Yellow"
+        },
+        {
+          "bricklinkColorId": 220,
+          "name": "Coral"
+        }
+      ],
+      "sources": {
+        "p/48/1-8chrd.dat": {
+          "archiveAttribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426",
+          "attribution": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426",
+          "url": "https://library.ldraw.org/library/official/p/48/1-8chrd.dat"
+        },
+        "p/48/1-8cyli.dat": {
+          "archiveAttribution": [
+            "0 Author: Steve Bliss [sbliss]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2004-04",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "494069ca353e41885bf8f5b6b3ddc9b62aabeca3eedfe6aa5597ac8f12ca12b9",
+          "attribution": [
+            "0 Author: Steve Bliss [sbliss]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2004-04",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "494069ca353e41885bf8f5b6b3ddc9b62aabeca3eedfe6aa5597ac8f12ca12b9",
+          "url": "https://library.ldraw.org/library/official/p/48/1-8cyli.dat"
+        },
+        "p/48/1-8edge.dat": {
+          "archiveAttribution": [
+            "0 Author: [PTadmin]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "eec30153f06bac336ca71ae16b31c5d0c7ae432acb5e91befe37fdb7b6bb1c8e",
+          "attribution": [
+            "0 Author: [PTadmin]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "eec30153f06bac336ca71ae16b31c5d0c7ae432acb5e91befe37fdb7b6bb1c8e",
+          "url": "https://library.ldraw.org/library/official/p/48/1-8edge.dat"
+        },
+        "p/box2-5.dat": {
+          "archiveAttribution": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2003-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "8f297b754f87da1dbe19eec8704a5ce03a23b794ccd7cd015508e3758a206174",
+          "attribution": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2003-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "6ce3937a30798c2812e512d827c581869ce731fca1e6eb350082bc7918a57eb5",
+          "url": "https://library.ldraw.org/library/official/p/box2-5.dat"
+        },
+        "p/box2-9.dat": {
+          "archiveAttribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "4ebaa1a0a59a2e219b61d376e86cad06dbd36845a3c15bcde3e3d44cd3be473d",
+          "attribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "4ebaa1a0a59a2e219b61d376e86cad06dbd36845a3c15bcde3e3d44cd3be473d",
+          "url": "https://library.ldraw.org/library/official/p/box2-9.dat"
+        },
+        "p/box3u6a.dat": {
+          "archiveAttribution": [
+            "0 Author: Massimo Maso [Sirio]",
+            "0 !LDRAW_ORG Primitive UPDATE 2022-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "11f6175e76c3bd1e857a216f80b7e7d81288ec130a33d9b242d1fa3d448cb873",
+          "attribution": [
+            "0 Author: Massimo Maso [Sirio]",
+            "0 !LDRAW_ORG Primitive UPDATE 2022-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "11f6175e76c3bd1e857a216f80b7e7d81288ec130a33d9b242d1fa3d448cb873",
+          "url": "https://library.ldraw.org/library/official/p/box3u6a.dat"
+        },
+        "p/rect2p.dat": {
+          "archiveAttribution": [
+            "0 Author: Donald Sutter [technog]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc",
+          "attribution": [
+            "0 Author: Donald Sutter [technog]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc",
+          "url": "https://library.ldraw.org/library/official/p/rect2p.dat"
+        },
+        "p/rect3.dat": {
+          "archiveAttribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+          "attribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+          "url": "https://library.ldraw.org/library/official/p/rect3.dat"
+        },
+        "p/recte3.dat": {
+          "archiveAttribution": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2011-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "e7f5ccbb040191aaa4cd469a25b086299cba4a3eaa8d3b0fbf71240e3de0359a",
+          "attribution": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2011-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "d767ca10b43d839c2b4839d9bd7777734c79ddef7c4984d48bd7bdc25cd9fa42",
+          "url": "https://library.ldraw.org/library/official/p/recte3.dat"
+        },
+        "p/ridgea.dat": {
+          "archiveAttribution": [
+            "0 Author: Philippe Hurbain [Philo]",
+            "0 !LDRAW_ORG Primitive UPDATE 2023-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "7f8b2df1724dff7edf8619fb4a77fb38ac298475e0136b15d9e254f1a9de74ca",
+          "attribution": [
+            "0 Author: Philippe Hurbain [Philo]",
+            "0 !LDRAW_ORG Primitive UPDATE 2023-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "7f8b2df1724dff7edf8619fb4a77fb38ac298475e0136b15d9e254f1a9de74ca",
+          "url": "https://library.ldraw.org/library/official/p/ridgea.dat"
+        },
+        "p/ridges.dat": {
+          "archiveAttribution": [
+            "0 Author: Vincent Messenet [Cheenzo]",
+            "0 !LDRAW_ORG Primitive UPDATE 2023-06",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "d9e1a7e71997c20d0467d0a1f9ec00049d204c133b3d25eebf6fdc7260493cb9",
+          "attribution": [
+            "0 Author: Vincent Messenet [Cheenzo]",
+            "0 !LDRAW_ORG Primitive UPDATE 2023-06",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "d9e1a7e71997c20d0467d0a1f9ec00049d204c133b3d25eebf6fdc7260493cb9",
+          "url": "https://library.ldraw.org/library/official/p/ridges.dat"
+        },
+        "parts/50950.dat": {
+          "archiveAttribution": [
+            "0 Author: Orion Pobursky [OrionP]",
+            "0 !LDRAW_ORG Part UPDATE 2026-06",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "95ce8c0315699aa02e600e36a9fed48f991e95974c536ede259caa5c12c7dd9d",
+          "attribution": [
+            "0 Author: Orion Pobursky [OrionP]",
+            "0 !LDRAW_ORG Part UPDATE 2026-06",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "95ce8c0315699aa02e600e36a9fed48f991e95974c536ede259caa5c12c7dd9d",
+          "url": "https://library.ldraw.org/library/official/parts/50950.dat"
+        },
+        "parts/s/50950s01.dat": {
+          "archiveAttribution": [
+            "0 Author: Rene Rechthaler [Blechtaler]",
+            "0 !LDRAW_ORG Subpart UPDATE 2026-06",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "60849823f4bdc411b403c5e28c515e7e114bfd3bd5c456bf50892255d99efad4",
+          "attribution": [
+            "0 Author: Rene Rechthaler [Blechtaler]",
+            "0 !LDRAW_ORG Subpart UPDATE 2026-06",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "60849823f4bdc411b403c5e28c515e7e114bfd3bd5c456bf50892255d99efad4",
+          "url": "https://library.ldraw.org/library/official/parts/s/50950s01.dat"
+        }
+      },
+      "triangles": 172,
+      "verifiedColorIds": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:71",
+        "ldraw:72",
+        "ldraw:4",
+        "ldraw:320",
+        "ldraw:25",
+        "ldraw:14",
+        "ldraw:19",
+        "ldraw:70",
+        "ldraw:308",
+        "ldraw:2",
+        "ldraw:288",
+        "ldraw:27",
+        "ldraw:1",
+        "ldraw:272"
+      ],
+      "visualBounds": {
+        "maximum": [
+          3.0,
+          1.0,
+          3.0
+        ],
+        "minimum": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "54200": {
+      "archiveGeometryParity": true,
+      "assetSha256": "d08754563bfaee60f682ce69f342ea3c666b36a94440954d9da2653db2fdec06",
+      "bricklinkUrl": "https://www.bricklink.com/v2/catalog/catalogitem.page?P=54200",
+      "htmlSha256": "8588919f1be76a2ac663cc861ac40d28b2f29dc41072bdb52f2c0583ab299f22",
+      "knownColors": [
+        {
+          "bricklinkColorId": 11,
+          "name": "Black"
+        },
+        {
+          "bricklinkColorId": 1,
+          "name": "White"
+        },
+        {
+          "bricklinkColorId": 86,
+          "name": "Light Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 85,
+          "name": "Dark Bluish Gray"
+        },
+        {
+          "bricklinkColorId": 5,
+          "name": "Red"
+        },
+        {
+          "bricklinkColorId": 12,
+          "name": "Trans-Clear"
+        },
+        {
+          "bricklinkColorId": 88,
+          "name": "Reddish Brown"
+        },
+        {
+          "bricklinkColorId": 17,
+          "name": "Trans-Red"
+        },
+        {
+          "bricklinkColorId": 3,
+          "name": "Yellow"
+        },
+        {
+          "bricklinkColorId": 2,
+          "name": "Tan"
+        },
+        {
+          "bricklinkColorId": 98,
+          "name": "Trans-Orange"
+        },
+        {
+          "bricklinkColorId": 13,
+          "name": "Trans-Brown"
+        },
+        {
+          "bricklinkColorId": 7,
+          "name": "Blue"
+        },
+        {
+          "bricklinkColorId": 19,
+          "name": "Trans-Yellow"
+        },
+        {
+          "bricklinkColorId": 15,
+          "name": "Trans-Light Blue"
+        },
+        {
+          "bricklinkColorId": 4,
+          "name": "Orange"
+        },
+        {
+          "bricklinkColorId": 63,
+          "name": "Dark Blue"
+        },
+        {
+          "bricklinkColorId": 6,
+          "name": "Green"
+        },
+        {
+          "bricklinkColorId": 69,
+          "name": "Dark Tan"
+        },
+        {
+          "bricklinkColorId": 14,
+          "name": "Trans-Dark Blue"
+        },
+        {
+          "bricklinkColorId": 59,
+          "name": "Dark Red"
+        },
+        {
+          "bricklinkColorId": 80,
+          "name": "Dark Green"
+        },
+        {
+          "bricklinkColorId": 34,
+          "name": "Lime"
+        },
+        {
+          "bricklinkColorId": 110,
+          "name": "Bright Light Orange"
+        },
+        {
+          "bricklinkColorId": 89,
+          "name": "Dark Purple"
+        },
+        {
+          "bricklinkColorId": 156,
+          "name": "Medium Azure"
+        },
+        {
+          "bricklinkColorId": 150,
+          "name": "Medium Nougat"
+        },
+        {
+          "bricklinkColorId": 68,
+          "name": "Dark Orange"
+        },
+        {
+          "bricklinkColorId": 47,
+          "name": "Dark Pink"
+        },
+        {
+          "bricklinkColorId": 155,
+          "name": "Olive Green"
+        },
+        {
+          "bricklinkColorId": 48,
+          "name": "Sand Green"
+        },
+        {
+          "bricklinkColorId": 120,
+          "name": "Dark Brown"
+        },
+        {
+          "bricklinkColorId": 20,
+          "name": "Trans-Green"
+        },
+        {
+          "bricklinkColorId": 104,
+          "name": "Bright Pink"
+        },
+        {
+          "bricklinkColorId": 115,
+          "name": "Pearl Gold"
+        },
+        {
+          "bricklinkColorId": 39,
+          "name": "Dark Turquoise"
+        },
+        {
+          "bricklinkColorId": 153,
+          "name": "Dark Azure"
+        },
+        {
+          "bricklinkColorId": 55,
+          "name": "Sand Blue"
+        },
+        {
+          "bricklinkColorId": 71,
+          "name": "Magenta"
+        },
+        {
+          "bricklinkColorId": 42,
+          "name": "Medium Blue"
+        },
+        {
+          "bricklinkColorId": 103,
+          "name": "Bright Light Yellow"
+        },
+        {
+          "bricklinkColorId": 65,
+          "name": "Metallic Gold"
+        },
+        {
+          "bricklinkColorId": 105,
+          "name": "Bright Light Blue"
+        },
+        {
+          "bricklinkColorId": 220,
+          "name": "Coral"
+        },
+        {
+          "bricklinkColorId": 74,
+          "name": "Trans-Medium Blue"
+        },
+        {
+          "bricklinkColorId": 152,
+          "name": "Light Aqua"
+        },
+        {
+          "bricklinkColorId": 108,
+          "name": "Trans-Bright Green"
+        },
+        {
+          "bricklinkColorId": 50,
+          "name": "Trans-Dark Pink"
+        },
+        {
+          "bricklinkColorId": 16,
+          "name": "Trans-Neon Green"
+        },
+        {
+          "bricklinkColorId": 90,
+          "name": "Light Nougat"
+        },
+        {
+          "bricklinkColorId": 51,
+          "name": "Trans-Purple"
+        },
+        {
+          "bricklinkColorId": 36,
+          "name": "Bright Green"
+        },
+        {
+          "bricklinkColorId": 157,
+          "name": "Medium Lavender"
+        },
+        {
+          "bricklinkColorId": 167,
+          "name": "Reddish Orange"
+        },
+        {
+          "bricklinkColorId": 158,
+          "name": "Yellowish Green"
+        },
+        {
+          "bricklinkColorId": 67,
+          "name": "Metallic Silver"
+        },
+        {
+          "bricklinkColorId": 236,
+          "name": "Neon Yellow"
+        },
+        {
+          "bricklinkColorId": 95,
+          "name": "Flat Silver"
+        },
+        {
+          "bricklinkColorId": 118,
+          "name": "Glow In Dark Trans"
+        },
+        {
+          "bricklinkColorId": 154,
+          "name": "Lavender"
+        },
+        {
+          "bricklinkColorId": 241,
+          "name": "Medium Tan"
+        }
+      ],
+      "sources": {
+        "p/box4.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "2cbfcf075ef5c87c6a5f543f837972a78d43274ac7771b92229b5fe5da797c1e",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "2cbfcf075ef5c87c6a5f543f837972a78d43274ac7771b92229b5fe5da797c1e",
+          "url": "https://library.ldraw.org/library/official/p/box4.dat"
+        },
+        "p/rect.dat": {
+          "archiveAttribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "ffeb2dd3d9b83c38841f18f1f74800fbba9e90c5fb6badfff2a795f08a96cb71",
+          "attribution": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "ba5d3fe77207c29c4994e353b5a01cc2e9cec840b023bbe49838f436a7f0086c",
+          "url": "https://library.ldraw.org/library/official/p/rect.dat"
+        },
+        "p/rect3.dat": {
+          "archiveAttribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+          "attribution": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+          "url": "https://library.ldraw.org/library/official/p/rect3.dat"
+        },
+        "parts/54200.dat": {
+          "archiveAttribution": [
+            "0 Author: Orion Pobursky [OrionP]",
+            "0 !LDRAW_ORG Part UPDATE 2022-04",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "3f0c25da3dac0600209a032c53c040b8668e617374997546d5449528eb7099c9",
+          "attribution": [
+            "0 Author: Orion Pobursky [OrionP]",
+            "0 !LDRAW_ORG Part UPDATE 2022-04",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "3f0c25da3dac0600209a032c53c040b8668e617374997546d5449528eb7099c9",
+          "url": "https://library.ldraw.org/library/official/parts/54200.dat"
+        },
+        "parts/s/54200s01.dat": {
+          "archiveAttribution": [
+            "0 Author: Orion Pobursky [OrionP]",
+            "0 !LDRAW_ORG Subpart UPDATE 2022-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "archiveSha256": "cf96613781f9e09ef1e12bf1be127a99b1a8f18a5e8ee9af434ef4e757696cc7",
+          "attribution": [
+            "0 Author: Orion Pobursky [OrionP]",
+            "0 !LDRAW_ORG Subpart UPDATE 2022-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ],
+          "sha256": "cf96613781f9e09ef1e12bf1be127a99b1a8f18a5e8ee9af434ef4e757696cc7",
+          "url": "https://library.ldraw.org/library/official/parts/s/54200s01.dat"
+        }
+      },
+      "triangles": 79,
+      "verifiedColorIds": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:71",
+        "ldraw:72",
+        "ldraw:4",
+        "ldraw:320",
+        "ldraw:25",
+        "ldraw:14",
+        "ldraw:19",
+        "ldraw:70",
+        "ldraw:308",
+        "ldraw:2",
+        "ldraw:288",
+        "ldraw:27",
+        "ldraw:1",
+        "ldraw:272"
+      ],
+      "visualBounds": {
+        "maximum": [
+          1.0,
+          1.0,
+          1.95
+        ],
+        "minimum": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "retrieved": "2026-12-01",
+  "sharedDependencyPolicy": "Historical files kept byte-identical. Archive CRLF differences ignored only for comparison. stug-1x2.dat also differs in Author/HISTORY comments only; all non-comment records match.",
+  "sourceVersion": "Official complete archive retrieved 2026-12-01; per-file !LDRAW_ORG updates pinned below; LDConfig 2026-11-09"
+}

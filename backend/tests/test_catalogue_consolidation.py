@@ -31,10 +31,14 @@ ROOT = Path(__file__).resolve().parents[2]
 BEFORE = json.loads(
     (Path(__file__).parent / "fixtures/catalogue_milestone_2_before.json").read_text()
 )
+PRE_3A = json.loads(
+    (Path(__file__).parent / "fixtures/catalogue_milestone_3a_before.json").read_text()
+)
 
 
 def test_existing_records_and_colour_subsets_are_unchanged() -> None:
     current = {part.part_id: asdict(part) for part in ALL_PARTS}
+    current = {key: value for key, value in current.items() if key in PRE_3A["frames"]}
     # JSON normalization only converts immutable sets/tuples to snapshot arrays.
     current = json.loads(json.dumps(current, default=sorted))
     for previous in BEFORE["allParts"]:
@@ -66,7 +70,9 @@ def test_experimental_admission_and_colour_evidence_remain_scoped() -> None:
 def test_source_variants_and_coordinate_frames_are_unchanged() -> None:
     assert (
         json.loads(
-            json.dumps({key: asdict(frame) for key, frame in LDRAW_SOURCE_FRAME_BY_PART_ID.items()})
+            json.dumps(
+                {key: asdict(LDRAW_SOURCE_FRAME_BY_PART_ID[key]) for key in BEFORE["frames"]}
+            )
         )
         == BEFORE["frames"]
     )
@@ -79,11 +85,12 @@ def test_source_variants_and_coordinate_frames_are_unchanged() -> None:
 
 def test_all_existing_geometry_assets_and_source_primitives_are_unchanged() -> None:
     assert {
-        path.name: sha256(path.read_bytes()).hexdigest() for path in ASSET_DIRECTORY.glob("*.json")
+        name: sha256((ASSET_DIRECTORY / name).read_bytes()).hexdigest() for name in BEFORE["assets"]
     } == BEFORE["assets"]
     sources = {
-        path.relative_to(ROOT).as_posix(): sha256(path.read_bytes()).hexdigest()
-        for path in (ROOT / "part_geometry/ldraw_source").rglob("*.dat")
+        name: sha256((ROOT / name).read_bytes()).hexdigest()
+        for name in PRE_3A["hashes"]
+        if name.startswith("part_geometry/ldraw_source/") and name.endswith(".dat")
     }
     assert (
         sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()

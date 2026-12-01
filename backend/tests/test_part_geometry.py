@@ -48,7 +48,19 @@ def test_real_part_geometry_is_valid_and_reproducible(
 def test_catalogue_geometry_references_resolve() -> None:
     supported = {part.part_id: part for part in ALL_PARTS if part.geometry_asset is not None}
 
-    assert set(supported) == {"3001", "4286", "15068", "41769", "41770", "11477", "3040b"}
+    assert set(supported) == {
+        "3001",
+        "4286",
+        "15068",
+        "41769",
+        "41770",
+        "11477",
+        "3040b",
+        "54200",
+        "3039",
+        "3298",
+        "50950",
+    }
     for part_id, part in supported.items():
         assert load_part_geometry(part.geometry_asset) is not None
         if part_id in {"41769", "41770"}:

@@ -12,12 +12,17 @@ from typing import Never, cast
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE_PATH = REPOSITORY_ROOT / "lego_catalogue" / "parts.json"
-DEFAULT_OUTPUT_PATH = REPOSITORY_ROOT / "backend" / "app" / "conversion" / "generated_part_catalogue.json"
-DEFAULT_ASSET_DIRECTORY = REPOSITORY_ROOT / "backend" / "app" / "conversion" / "part_geometry_assets"
+DEFAULT_OUTPUT_PATH = (
+    REPOSITORY_ROOT / "backend" / "app" / "conversion" / "generated_part_catalogue.json"
+)
+DEFAULT_ASSET_DIRECTORY = (
+    REPOSITORY_ROOT / "backend" / "app" / "conversion" / "part_geometry_assets"
+)
 SLOPE_33_FAMILY = "slope_33"
 SLOPE_33_PROFILE = "rise_33_3"
 SLOPE_33_LENGTH_STUDS = 3
 SLOPE_33_HEIGHT_PLATES = 3
+
 
 class CatalogueValidationError(ValueError):
     """The human-maintained catalogue source is not safe to generate."""
@@ -132,28 +137,41 @@ def validate_records(
             if ldraw_id in ldraw_ids:
                 _error(f"Duplicate ldrawId: {ldraw_id}.")
             ldraw_ids.add(ldraw_id)
-        if geometry_asset is not None and not (asset_directory / f"{geometry_asset}.json").is_file():
+        if (
+            geometry_asset is not None
+            and not (asset_directory / f"{geometry_asset}.json").is_file()
+        ):
             _error(f"Part {part_id}: geometry asset {geometry_asset}.json does not exist.")
-        if family == SLOPE_33_FAMILY:
+        if family == SLOPE_33_FAMILY and shape != "visual_only":
             if slope_profile != SLOPE_33_PROFILE:
                 _error(f"Part {part_id}: slope_33 parts must use {SLOPE_33_PROFILE}.")
-            if (
-                length_studs != SLOPE_33_LENGTH_STUDS
-                or height_plates != SLOPE_33_HEIGHT_PLATES
-            ):
+            if length_studs != SLOPE_33_LENGTH_STUDS or height_plates != SLOPE_33_HEIGHT_PLATES:
                 _error(
                     f"Part {part_id}: {SLOPE_33_PROFILE} requires "
                     f"{SLOPE_33_LENGTH_STUDS} studs by {SLOPE_33_HEIGHT_PLATES} plates."
                 )
-        elif slope_profile is not None:
+        elif slope_profile is not None and shape != "visual_only":
             _error(f"Part {part_id}: only slope families may define slopeProfile.")
 
         fitter_enabled = record.get("fitterEnabled")
         if not isinstance(fitter_enabled, bool):
             _error(f"Part {part_id}: fitterEnabled must be true or false.")
+        if shape == "visual_only":
+            if fitter_enabled or slope_profile is not None:
+                _error(
+                    f"Part {part_id}: visual_only parts cannot enable fitting or a slopeProfile."
+                )
+            if geometry_asset is None or ldraw_id is None or bricklink_id is None:
+                _error(
+                    f"Part {part_id}: visual_only parts require geometry and external identities."
+                )
         fitter_order = record.get("fitterOrder")
         if fitter_enabled:
-            if isinstance(fitter_order, bool) or not isinstance(fitter_order, int) or fitter_order < 0:
+            if (
+                isinstance(fitter_order, bool)
+                or not isinstance(fitter_order, int)
+                or fitter_order < 0
+            ):
                 _error(f"Part {part_id}: fitterOrder must be a non-negative integer when enabled.")
             if fitter_order in fitter_orders:
                 _error(f"Duplicate fitterOrder: {fitter_order}.")

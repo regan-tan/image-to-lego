@@ -67,3 +67,36 @@ uv run --project backend python scripts/build_lego_catalogue.py
 ```
 
 The generated runtime file is `backend/app/conversion/generated_part_catalogue.json`; application code reads that file, not this source file. The builder rejects unknown or duplicate `verifiedColorIds`, and fitter-enabled parts with no verified colours. `fitterEnabled` controls whether the current converter may place a part. Catalogue membership does not imply fitter support or current marketplace stock. LDraw and BrickLink IDs identify different external ecosystems and must not be assumed equal.
+
+## Milestone 3A visual-only batch
+
+The current inventory is **24 central identities, 24 visual assets, and the same 15
+fitter-enabled identities**. Parts `54200`, `3039`, `3298` and `50950` are registered
+with `shape: "visual_only"`, `fitterEnabled: false` and no slope profile or fitter order.
+This shape value means authored visual geometry exists but a physical body has not
+been qualified. The builder rejects enabling it, adding a fitting profile, or omitting
+its geometry/external mappings. Physical geometry requests fail explicitly instead
+of receiving the generic box fallback. This uses the existing string field; no new
+catalogue, identity registry, dependency or public transport field was introduced.
+In particular, `3298` does not inherit `4286`'s `rise_33_3` contract.
+
+On 2026-12-01 each exact BrickLink catalogue page's **Known Colors** section was
+reviewed separately from its All and Popular menus and Lots For Sale. The HTML
+`data-tab="Known"` entries agree with the labelled Known Colors section and link
+to catalogue appearances (`catalogItemIn.asp?...&in=A`), rather than seller lots.
+Only the intersection with `colors.py`'s existing explicit BrickLink mappings is stored.
+
+| Canonical / BrickLink / LDraw ID | Supported canonical subset |
+| --- | --- |
+| 54200 / 54200 / 54200 | All 16 existing palette colours |
+| 3039 / 3039 / 3039 | Existing palette except Dark Brown (`ldraw:308`) |
+| 3298 / 3298 / 3298 | Existing palette except Dark Brown (`ldraw:308`) and Dark Green (`ldraw:288`) |
+| 50950 / 50950 / 50950 | All 16 existing palette colours |
+
+These are catalogue-identity colour claims, not proof of each underside mould in every
+colour. Non-palette manufactured colours stay outside the catalogue; missing pairs
+remain unsupported. The precise Known Colors names/external IDs, source URLs,
+retrieval date and raw HTML hashes are retained in
+[the provenance snapshot](../part_geometry/milestone-3a-provenance.json).
+See [qualification and validation](../docs/testing/expanded-lego-catalogue-milestone-3a.md)
+for geometry, variant caveats, hashes and the separate physical/mechanical blockers.

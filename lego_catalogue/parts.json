@@ -275,5 +275,61 @@
     "geometryAsset": "41770",
     "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
     "fitterEnabled": false
+  },
+  {
+    "partId": "54200",
+    "name": "Slope 30 1 x 1 x 2/3",
+    "family": "slope_31",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 1,
+    "heightPlates": 2,
+    "ldrawId": "54200",
+    "bricklinkId": "54200",
+    "geometryAsset": "54200",
+    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3039",
+    "name": "Slope 45 2 x 2",
+    "family": "slope_45",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 2,
+    "heightPlates": 3,
+    "ldrawId": "3039",
+    "bricklinkId": "3039",
+    "geometryAsset": "3039",
+    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3298",
+    "name": "Slope 33 3 x 2",
+    "family": "slope_33",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 3,
+    "heightPlates": 3,
+    "ldrawId": "3298",
+    "bricklinkId": "3298",
+    "geometryAsset": "3298",
+    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "50950",
+    "name": "Slope, Curved 3 x 1",
+    "family": "curved_slope",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 3,
+    "heightPlates": 3,
+    "ldrawId": "50950",
+    "bricklinkId": "50950",
+    "geometryAsset": "50950",
+    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "fitterEnabled": false
   }
 ]
