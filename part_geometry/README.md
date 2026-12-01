@@ -1,5 +1,17 @@
 # LDraw-derived part geometry
 
+Milestone 4A adds separate, explicitly callable offline qualification for the four
+Milestone 3A source variants. See
+[the qualification records](milestone-4a-qualification.json) and
+[review report](../docs/testing/expanded-lego-catalogue-milestone-4a.md).
+Conservative body envelopes, positive-volume coverage and continuous collision
+checks are available for 54200/3039/3298/50950; nominal vertical interfaces are
+reviewed only for 54200/3039/3298. 50950's old shadow receivers remain unevaluated
+against its corrected 2026-06 underside. All 24 visual assets and 126 DAT sources
+retain their exact bytes; this work adds no fitting admission or manufactured
+colour combination. The earlier visual-only milestone statements below describe
+their original qualification scope, not a change to the preserved visual assets.
+
 `backend/app/conversion/part_geometry_assets/` holds the small, generated visual
 meshes used by both the backend loader and frontend viewer. This directory keeps
 their provenance and minimal LDraw source evidence. Fitting and `silhouette-v1`

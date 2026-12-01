@@ -1,5 +1,13 @@
 # Expanded LEGO catalogue: audit and implementation plan
 
+Current milestone status: Milestones 2 and 3A have separate implementation reports.
+[Milestone 4A](../testing/expanded-lego-catalogue-milestone-4a.md) now adds explicit
+offline conservative bodies for 54200/3039/3298/50950 and scoped nominal interfaces
+for the first three. 50950 receivers remain unevaluated. All four stay
+`visual_only`, with no new production or experimental fitting admission.
+The original audit/roadmap below is retained as historical planning, not a claim
+that candidate integration or later promotion has occurred.
+
 Milestone 1 only. Audited 2026-11-30 on `feature/expanded-lego-catalog`.
 This is a proposal, not an accepted change to conversion behavior or a promotion decision.
 Production routing, algorithms, catalogue flags, historical results and assets are unchanged.

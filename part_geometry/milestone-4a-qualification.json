@@ -1,0 +1,645 @@
+{
+  "milestone": "4A",
+  "scope": "offline nominal bodies and vertical fixture contacts; no fitting admission",
+  "date": "2026-12-01",
+  "units": {
+    "horizontalStudMm": 8,
+    "verticalPlateMm": 3.2
+  },
+  "evidenceAttribution": "LDCad Shadow Library; Roland Melkert; CC BY-SA 4.0. Raw records and licence retained as local ignored evidence; factual curated coordinates below. LDraw source notices remain untouched.",
+  "independentEvidence": {
+    "repository": "https://github.com/RolandMelkert/LDCadShadowLibrary",
+    "commit": "9b1131fb1991f8c0bfc072325e4e12f6271aba35",
+    "retrieved": "2026-12-01",
+    "records": {
+      "parts/s/54200s01.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/s/54200s01.dat",
+        "sha256": "5e529728095306339673a8182947a5fdc471051cc97aadb457849a1632133ef4"
+      },
+      "parts/s/3039s01.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/s/3039s01.dat",
+        "sha256": "622bafa4b62c2d45d2b0c27baef200ea6e52435e84fe19cf8e28291e44d0d2a2"
+      },
+      "parts/s/3298s01.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/s/3298s01.dat",
+        "sha256": "50296775fe101c58771b729764e46ae7de2137859bb52d7712a8554df1e99138"
+      },
+      "parts/50950.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/parts/50950.dat",
+        "sha256": "23788775a3be79b0f4983e02390da066eddaae72a7586b2bd8109a4c0bf99559"
+      },
+      "p/stud.dat": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/p/stud.dat",
+        "sha256": "17a10054a52c05af7322cbad4fea65f1031a9c4289ef21c2cb53550a6e14757b"
+      },
+      "LICENSE.md": {
+        "url": "https://raw.githubusercontent.com/RolandMelkert/LDCadShadowLibrary/9b1131fb1991f8c0bfc072325e4e12f6271aba35/LICENSE.md",
+        "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2"
+      }
+    },
+    "syntaxReference": "https://www.melkert.net/LDCad/tech/meta",
+    "syntaxReview": "Female cylinders run inward along source -Y; position is the entry plane. Identity orientation applies; C 2 1 20 0 places source X at -10,+10. R 6 4 is the calibrated standard stud counterpart. No tube-centre inference."
+  },
+  "parts": {
+    "54200": {
+      "canonicalPartId": "54200",
+      "exactLDrawRoot": "parts/54200.dat",
+      "bodySubpart": "parts/s/54200s01.dat",
+      "sourceHashes": {
+        "parts/54200.dat": "3f0c25da3dac0600209a032c53c040b8668e617374997546d5449528eb7099c9",
+        "parts/s/54200s01.dat": "cf96613781f9e09ef1e12bf1be127a99b1a8f18a5e8ee9af434ef4e757696cc7"
+      },
+      "assetSha256": "d08754563bfaee60f682ce69f342ea3c666b36a94440954d9da2653db2fdec06",
+      "sourceFrame": {
+        "part_id": "54200",
+        "ldraw_id": "54200",
+        "long_axis": "z",
+        "ldraw_origin_in_part_local": [
+          0.5,
+          0.5,
+          0.0
+        ]
+      },
+      "nominalDimensions": [
+        1,
+        1,
+        2
+      ],
+      "bodyStatus": "qualified_conservative_envelope",
+      "bodyRepresentation": "union of closed non-overlapping longitudinal convex prisms; studs separate; hollow cavities filled",
+      "profileFacets": [
+        [
+          0.0,
+          0.8,
+          0.5,
+          1.7,
+          0.0
+        ],
+        [
+          0.8,
+          0.966665,
+          1.7,
+          1.95,
+          0.0
+        ],
+        [
+          0.966665,
+          1.0,
+          1.95,
+          1.95,
+          0.0
+        ]
+      ],
+      "nominalEnvelopeVolumeMm3": 255.82937600000002,
+      "centreMicrocells": 80,
+      "positiveVolumeMicrocells": 96,
+      "occupancyStatus": "qualified_for_nominal_envelope",
+      "collisionStatus": "continuous_convex_SAT_for_nominal_body; stud clearance boxes in fixtures",
+      "bodyLimitations": "Rounded transverse corners are filled by the projected roof envelope. Hollow rectangular underside stays occupied except nominal stud engagement; aliases not qualified.",
+      "shadowRecord": "parts/s/54200s01.dat",
+      "shadowEntryPlanesLdu": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "connectorStatus": "qualified_scoped_nominal_vertical",
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        }
+      ],
+      "permittedCounterpartPartIds": [
+        "3001",
+        "3002",
+        "3003",
+        "3010",
+        "3622",
+        "3020",
+        "3021",
+        "3004",
+        "3022",
+        "3710",
+        "3005",
+        "3623",
+        "3023",
+        "3024"
+      ],
+      "permittedCounterpartTypes": [
+        "verified_rectangular_brick",
+        "verified_rectangular_plate"
+      ],
+      "counterpartRestrictions": "male_stud +Z to stud_receiver -Z only, exact mating-plane equality; one specialised part per pair; any unpaired stud intrusion rejected; no arbitrary/inverted/sideways pose",
+      "supportedQuarterTurns": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "mouldColourScope": "Identity-level manufactured subsets unchanged. No assertion that the exact authored underside mould exists in every colour; fixtures are colour-neutral nominal contracts.",
+      "experimentalCandidateReadiness": "ready_for_separate_scoped_candidate_design_review",
+      "experimentalAdmission": false,
+      "productionAdmission": false,
+      "unresolvedEvidence": [
+        "Mould/colour equivalence; measured clutch, strength, stability and insertion feasibility unverified"
+      ]
+    },
+    "3039": {
+      "canonicalPartId": "3039",
+      "exactLDrawRoot": "parts/3039.dat",
+      "bodySubpart": "parts/s/3039s01.dat",
+      "sourceHashes": {
+        "parts/3039.dat": "301b762e26166a9629c143c83611619e1a12f5530f912cb3759973ab4f6c983d",
+        "parts/s/3039s01.dat": "febe4e468e966574084aac811cbf5321670d940736fe3ab748276fa585ac9962"
+      },
+      "assetSha256": "4c99ff69f3a347ed1a20827b6c34b4987f0da10f4589632b726e98c2ecf145c5",
+      "sourceFrame": {
+        "part_id": "3039",
+        "ldraw_id": "3039",
+        "long_axis": "z",
+        "ldraw_origin_in_part_local": [
+          1.5,
+          1.0,
+          3.0
+        ]
+      },
+      "nominalDimensions": [
+        2,
+        2,
+        3
+      ],
+      "bodyStatus": "qualified_conservative_envelope",
+      "bodyRepresentation": "union of closed non-overlapping longitudinal convex prisms; studs separate; hollow cavities filled",
+      "profileFacets": [
+        [
+          0.0,
+          1.0,
+          0.5,
+          3.0,
+          0.0
+        ],
+        [
+          1.0,
+          2.0,
+          3.0,
+          3.0,
+          0.0
+        ]
+      ],
+      "nominalEnvelopeVolumeMm3": 1945.6000000000001,
+      "centreMicrocells": 608,
+      "positiveVolumeMicrocells": 656,
+      "occupancyStatus": "qualified_for_nominal_envelope",
+      "collisionStatus": "continuous_convex_SAT_for_nominal_body; stud clearance boxes in fixtures",
+      "bodyLimitations": "Hollow underside/tube recesses filled; selected s/3039s01 2024-02 only. Shadow evidence predates rewrite: nominal footprint/entry planes independently cross-checked against retained source cavity, not a claim of full mould equivalence.",
+      "shadowRecord": "parts/s/3039s01.dat",
+      "shadowEntryPlanesLdu": [
+        [
+          -10,
+          24,
+          -20
+        ],
+        [
+          10,
+          24,
+          -20
+        ],
+        [
+          -10,
+          24,
+          0
+        ],
+        [
+          10,
+          24,
+          0
+        ]
+      ],
+      "connectorStatus": "qualified_scoped_nominal_vertical",
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "source_backed"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "source_backed"
+        }
+      ],
+      "permittedCounterpartPartIds": [
+        "3001",
+        "3002",
+        "3003",
+        "3010",
+        "3622",
+        "3020",
+        "3021",
+        "3004",
+        "3022",
+        "3710",
+        "3005",
+        "3623",
+        "3023",
+        "3024"
+      ],
+      "permittedCounterpartTypes": [
+        "verified_rectangular_brick",
+        "verified_rectangular_plate"
+      ],
+      "counterpartRestrictions": "male_stud +Z to stud_receiver -Z only, exact mating-plane equality; one specialised part per pair; any unpaired stud intrusion rejected; no arbitrary/inverted/sideways pose",
+      "supportedQuarterTurns": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "mouldColourScope": "Identity-level manufactured subsets unchanged. No assertion that the exact authored underside mould exists in every colour; fixtures are colour-neutral nominal contracts.",
+      "experimentalCandidateReadiness": "ready_for_separate_scoped_candidate_design_review",
+      "experimentalAdmission": false,
+      "productionAdmission": false,
+      "unresolvedEvidence": [
+        "Mould/colour equivalence; measured clutch, strength, stability and insertion feasibility unverified"
+      ]
+    },
+    "3298": {
+      "canonicalPartId": "3298",
+      "exactLDrawRoot": "parts/3298.dat",
+      "bodySubpart": "parts/s/3298s01.dat",
+      "sourceHashes": {
+        "parts/3298.dat": "d362317a6a7aa9dcb4d84e014acc5d64fecd4ef19a54f5f22ebe3f13a01e1216",
+        "parts/s/3298s01.dat": "6f034691077dfe42a89713261283b27066560bac70001532442172c26cc622db"
+      },
+      "assetSha256": "d67db5ee6159bd039f5d614a013becc939494f0040f175658c6215d708a6c466",
+      "sourceFrame": {
+        "part_id": "3298",
+        "ldraw_id": "3298",
+        "long_axis": "z",
+        "ldraw_origin_in_part_local": [
+          2.5,
+          1.0,
+          3.0
+        ]
+      },
+      "nominalDimensions": [
+        3,
+        2,
+        3
+      ],
+      "bodyStatus": "qualified_conservative_envelope",
+      "bodyRepresentation": "union of closed non-overlapping longitudinal convex prisms; studs separate; hollow cavities filled",
+      "profileFacets": [
+        [
+          0.0,
+          2.0,
+          0.5,
+          3.0,
+          0.0
+        ],
+        [
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          0.0
+        ]
+      ],
+      "nominalEnvelopeVolumeMm3": 2662.4,
+      "centreMicrocells": 832,
+      "positiveVolumeMicrocells": 896,
+      "occupancyStatus": "qualified_for_nominal_envelope",
+      "collisionStatus": "continuous_convex_SAT_for_nominal_body; stud clearance boxes in fixtures",
+      "bodyLimitations": "Hollow underside/tube recesses filled; selected s/3298s01 2025-09 split-tube depiction only. No inference from 4286/rise_33_3 or alternate 30474.",
+      "shadowRecord": "parts/s/3298s01.dat",
+      "shadowEntryPlanesLdu": [
+        [
+          -10,
+          24,
+          -40
+        ],
+        [
+          10,
+          24,
+          -40
+        ],
+        [
+          -10,
+          24,
+          -20
+        ],
+        [
+          10,
+          24,
+          -20
+        ],
+        [
+          -10,
+          24,
+          0
+        ],
+        [
+          10,
+          24,
+          0
+        ]
+      ],
+      "connectorStatus": "qualified_scoped_nominal_vertical",
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "source_backed"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "source_backed"
+        }
+      ],
+      "permittedCounterpartPartIds": [
+        "3001",
+        "3002",
+        "3003",
+        "3010",
+        "3622",
+        "3020",
+        "3021",
+        "3004",
+        "3022",
+        "3710",
+        "3005",
+        "3623",
+        "3023",
+        "3024"
+      ],
+      "permittedCounterpartTypes": [
+        "verified_rectangular_brick",
+        "verified_rectangular_plate"
+      ],
+      "counterpartRestrictions": "male_stud +Z to stud_receiver -Z only, exact mating-plane equality; one specialised part per pair; any unpaired stud intrusion rejected; no arbitrary/inverted/sideways pose",
+      "supportedQuarterTurns": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "mouldColourScope": "Identity-level manufactured subsets unchanged. No assertion that the exact authored underside mould exists in every colour; fixtures are colour-neutral nominal contracts.",
+      "experimentalCandidateReadiness": "ready_for_separate_scoped_candidate_design_review",
+      "experimentalAdmission": false,
+      "productionAdmission": false,
+      "unresolvedEvidence": [
+        "Mould/colour equivalence; measured clutch, strength, stability and insertion feasibility unverified"
+      ]
+    },
+    "50950": {
+      "canonicalPartId": "50950",
+      "exactLDrawRoot": "parts/50950.dat",
+      "bodySubpart": "parts/s/50950s01.dat",
+      "sourceHashes": {
+        "parts/50950.dat": "95ce8c0315699aa02e600e36a9fed48f991e95974c536ede259caa5c12c7dd9d",
+        "parts/s/50950s01.dat": "60849823f4bdc411b403c5e28c515e7e114bfd3bd5c456bf50892255d99efad4"
+      },
+      "assetSha256": "7dbc18a2f2bb5e507d08d176635e68b8bd0ffe5c4c59e1d43d367cbdd510fe43",
+      "sourceFrame": {
+        "part_id": "50950",
+        "ldraw_id": "50950",
+        "long_axis": "z",
+        "ldraw_origin_in_part_local": [
+          1.5,
+          0.5,
+          3.0
+        ]
+      },
+      "nominalDimensions": [
+        3,
+        1,
+        3
+      ],
+      "bodyStatus": "qualified_conservative_envelope",
+      "bodyRepresentation": "union of closed non-overlapping longitudinal convex prisms; studs separate; hollow cavities filled",
+      "profileFacets": [
+        [
+          0.0,
+          0.417056,
+          0.500002,
+          1.2365986900000001,
+          0.0
+        ],
+        [
+          0.417056,
+          0.87866,
+          1.2365986900000001,
+          1.8562651000000001,
+          0.0
+        ],
+        [
+          0.87866,
+          1.376326,
+          1.8562651000000001,
+          2.350461865,
+          0.0
+        ],
+        [
+          1.376326,
+          1.901994,
+          2.350461865,
+          2.7089465649999998,
+          0.0
+        ],
+        [
+          1.901994,
+          2.0,
+          2.7089465649999998,
+          2.748134025609899,
+          0.0
+        ],
+        [
+          2.0,
+          2.44633,
+          2.748134025609899,
+          2.9265979899999994,
+          1.0
+        ],
+        [
+          2.44633,
+          3.0,
+          2.9265979899999994,
+          3.0,
+          1.0
+        ]
+      ],
+      "nominalEnvelopeVolumeMm3": 1152.4158890646027,
+      "centreMicrocells": 360,
+      "positiveVolumeMicrocells": 392,
+      "occupancyStatus": "qualified_for_nominal_envelope",
+      "collisionStatus": "continuous_convex_SAT_for_nominal_body; stud clearance boxes in fixtures",
+      "bodyLimitations": "2026-06 decimal curvature facets and X=2..3 bottom Z=1 retained. Internal cavity, reinforcement/ridges filled. Roof quantisation pad 0.0000064 mm and tiny primitive-to-toe gap conservatively filled. No flat roof or studs.",
+      "shadowRecord": "parts/50950.dat",
+      "shadowEntryPlanesLdu": [
+        [
+          0,
+          24,
+          -20
+        ],
+        [
+          0,
+          24,
+          0
+        ],
+        [
+          0,
+          16,
+          20
+        ]
+      ],
+      "connectorStatus": "unevaluated",
+      "connectors": [],
+      "permittedCounterpartPartIds": [],
+      "permittedCounterpartTypes": [],
+      "counterpartRestrictions": "male_stud +Z to stud_receiver -Z only, exact mating-plane equality; one specialised part per pair; any unpaired stud intrusion rejected; no arbitrary/inverted/sideways pose",
+      "supportedQuarterTurns": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "mouldColourScope": "Identity-level manufactured subsets unchanged. No assertion that the exact authored underside mould exists in every colour; fixtures are colour-neutral nominal contracts.",
+      "experimentalCandidateReadiness": "blocked_receiver_requalification",
+      "experimentalAdmission": false,
+      "productionAdmission": false,
+      "unresolvedEvidence": [
+        "Mould/colour equivalence; measured clutch, strength, stability and insertion feasibility unverified",
+        "2014 shadow S-section receivers predate corrected 2026-06 curvature/ridges; no independently reviewed clearance/mould compatibility for selected source, so no receivers promoted"
+      ]
+    }
+  }
+}

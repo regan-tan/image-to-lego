@@ -1,5 +1,16 @@
 # Mechanical connector metadata
 
+Current qualification note (Milestone 4A): the explicit offline seam
+`specialised_qualification.py` reviews nominal receivers for 54200/3039/3298 and
+plateau studs for 3039/3298, using existing connector types and the matcher.
+50950 receivers remain unevaluated. This does not add these parts to the ordinary
+resolver, production buildability, insertion, or any fitter. Their central
+`visual_only` guards remain active. Conservative continuous bodies and fixture
+stud-clearance checks are separate from contact metadata. See the
+[Milestone 4A report](../testing/expanded-lego-catalogue-milestone-4a.md) for exact
+source variants, independent evidence, coordinates, stock counterpart restrictions
+and mould/colour limitations. No historical connector contract below is changed.
+
 Status: implemented. It backs production direct support-edge construction and
 surface-grid-v4 fitting for `stud-connectivity-v1`; it does **not** alter
 vertical insertion, API, or the frontend.

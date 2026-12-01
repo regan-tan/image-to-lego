@@ -1,0 +1,2559 @@
+{
+  "allParts": [
+    {
+      "bricklink_id": "11477",
+      "family": "curved_slope",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "11477",
+      "height_plates": 2,
+      "ldraw_id": "11477",
+      "length_studs": 2,
+      "name": "Slope Brick Curved 2 x 1",
+      "part_id": "11477",
+      "shape": "curved_slope_2x1",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:70",
+        "ldraw:71"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "15068",
+      "family": "curved_slope",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "15068",
+      "height_plates": 2,
+      "ldraw_id": "15068",
+      "length_studs": 2,
+      "name": "Slope Brick Curved 2 x 2 x 0.667",
+      "part_id": "15068",
+      "shape": "curved_slope_2x2",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3001",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 0,
+      "geometry_asset": "3001",
+      "height_plates": 3,
+      "ldraw_id": "3001",
+      "length_studs": 4,
+      "name": "Brick 2 x 4",
+      "part_id": "3001",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3002",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 1,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": "3002",
+      "length_studs": 3,
+      "name": "Brick 2 x 3",
+      "part_id": "3002",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3003",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 2,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": "3003",
+      "length_studs": 2,
+      "name": "Brick 2 x 2",
+      "part_id": "3003",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3004",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 7,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": null,
+      "length_studs": 2,
+      "name": "Brick 1 x 2",
+      "part_id": "3004",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3005",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 10,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": null,
+      "length_studs": 1,
+      "name": "Brick 1 x 1",
+      "part_id": "3005",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3010",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 3,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": "3010",
+      "length_studs": 4,
+      "name": "Brick 1 x 4",
+      "part_id": "3010",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3020",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 5,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3020",
+      "length_studs": 4,
+      "name": "Plate 2 x 4",
+      "part_id": "3020",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3021",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 6,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3021",
+      "length_studs": 3,
+      "name": "Plate 2 x 3",
+      "part_id": "3021",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3022",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 8,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3022",
+      "length_studs": 2,
+      "name": "Plate 2 x 2",
+      "part_id": "3022",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3023",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 12,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3023b",
+      "length_studs": 2,
+      "name": "Plate 1 x 2",
+      "part_id": "3023",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3024",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 13,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": null,
+      "length_studs": 1,
+      "name": "Plate 1 x 1",
+      "part_id": "3024",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3039",
+      "family": "slope_45",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "3039",
+      "height_plates": 3,
+      "ldraw_id": "3039",
+      "length_studs": 2,
+      "name": "Slope 45 2 x 2",
+      "part_id": "3039",
+      "shape": "visual_only",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3040",
+      "family": "slope_45",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "3040b",
+      "height_plates": 3,
+      "ldraw_id": "3040b",
+      "length_studs": 2,
+      "name": "Slope Brick 45 2 x 1",
+      "part_id": "3040b",
+      "shape": "slope_45_2x1",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:71"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3298",
+      "family": "slope_33",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "3298",
+      "height_plates": 3,
+      "ldraw_id": "3298",
+      "length_studs": 3,
+      "name": "Slope 33 3 x 2",
+      "part_id": "3298",
+      "shape": "visual_only",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3622",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 4,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": null,
+      "length_studs": 3,
+      "name": "Brick 1 x 3",
+      "part_id": "3622",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3623",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 11,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": null,
+      "length_studs": 3,
+      "name": "Plate 1 x 3",
+      "part_id": "3623",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3710",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 9,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": null,
+      "length_studs": 4,
+      "name": "Plate 1 x 4",
+      "part_id": "3710",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "41769",
+      "family": "wedge_plate",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "41769",
+      "height_plates": 1,
+      "ldraw_id": "41769a",
+      "length_studs": 4,
+      "name": "Wedge, Plate 4 x 2 Right",
+      "part_id": "41769",
+      "shape": "wedge_plate_4x2_right",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "41770",
+      "family": "wedge_plate",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "41770",
+      "height_plates": 1,
+      "ldraw_id": "41770a",
+      "length_studs": 4,
+      "name": "Wedge, Plate 4 x 2 Left",
+      "part_id": "41770",
+      "shape": "wedge_plate_4x2_left",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "4286",
+      "family": "slope_33",
+      "fitter_enabled": true,
+      "fitter_order": 14,
+      "geometry_asset": "4286",
+      "height_plates": 3,
+      "ldraw_id": "4286",
+      "length_studs": 3,
+      "name": "Slope 33 3 x 1",
+      "part_id": "4286",
+      "shape": "slope_33_3x1",
+      "slope_profile": "rise_33_3",
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "50950",
+      "family": "curved_slope",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "50950",
+      "height_plates": 3,
+      "ldraw_id": "50950",
+      "length_studs": 3,
+      "name": "Slope, Curved 3 x 1",
+      "part_id": "50950",
+      "shape": "visual_only",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "54200",
+      "family": "slope_31",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "54200",
+      "height_plates": 2,
+      "ldraw_id": "54200",
+      "length_studs": 1,
+      "name": "Slope 30 1 x 1 x 2/3",
+      "part_id": "54200",
+      "shape": "visual_only",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    }
+  ],
+  "eligible": {
+    "False": [
+      "3001",
+      "3002",
+      "3003",
+      "3010",
+      "3622",
+      "3020",
+      "3021",
+      "3004",
+      "3022",
+      "3710",
+      "3005",
+      "3623",
+      "3023",
+      "3024",
+      "4286"
+    ],
+    "True": [
+      "3001",
+      "3002",
+      "3003",
+      "3010",
+      "3622",
+      "3020",
+      "3021",
+      "3004",
+      "3022",
+      "3710",
+      "3005",
+      "3623",
+      "3023",
+      "3024",
+      "4286",
+      "11477",
+      "15068",
+      "3040b"
+    ]
+  },
+  "fitterIds": [
+    "3001",
+    "3002",
+    "3003",
+    "3010",
+    "3622",
+    "3020",
+    "3021",
+    "3004",
+    "3022",
+    "3710",
+    "3005",
+    "3623",
+    "3023",
+    "3024",
+    "4286"
+  ],
+  "frames": {
+    "11477": {
+      "ldraw_id": "11477",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "long_axis": "z",
+      "part_id": "11477"
+    },
+    "15068": {
+      "ldraw_id": "15068",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "long_axis": "x",
+      "part_id": "15068"
+    },
+    "3001": {
+      "ldraw_id": "3001",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3001"
+    },
+    "3002": {
+      "ldraw_id": "3002",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        1.0,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3002"
+    },
+    "3003": {
+      "ldraw_id": "3003",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        1.0,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3003"
+    },
+    "3004": {
+      "ldraw_id": "3004",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3004"
+    },
+    "3005": {
+      "ldraw_id": "3005",
+      "ldraw_origin_in_part_local": [
+        0.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3005"
+    },
+    "3010": {
+      "ldraw_id": "3010",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3010"
+    },
+    "3020": {
+      "ldraw_id": "3020",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3020"
+    },
+    "3021": {
+      "ldraw_id": "3021",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        1.0,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3021"
+    },
+    "3022": {
+      "ldraw_id": "3022",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3022"
+    },
+    "3023": {
+      "ldraw_id": "3023b",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3023"
+    },
+    "3024": {
+      "ldraw_id": "3024",
+      "ldraw_origin_in_part_local": [
+        0.5,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3024"
+    },
+    "3039": {
+      "ldraw_id": "3039",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        1.0,
+        3.0
+      ],
+      "long_axis": "z",
+      "part_id": "3039"
+    },
+    "3040b": {
+      "ldraw_id": "3040b",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "z",
+      "part_id": "3040b"
+    },
+    "3298": {
+      "ldraw_id": "3298",
+      "ldraw_origin_in_part_local": [
+        2.5,
+        1.0,
+        3.0
+      ],
+      "long_axis": "z",
+      "part_id": "3298"
+    },
+    "3622": {
+      "ldraw_id": "3622",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3622"
+    },
+    "3623": {
+      "ldraw_id": "3623",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3623"
+    },
+    "3710": {
+      "ldraw_id": "3710",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3710"
+    },
+    "41769": {
+      "ldraw_id": "41769a",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "z",
+      "part_id": "41769"
+    },
+    "41770": {
+      "ldraw_id": "41770a",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "z",
+      "part_id": "41770"
+    },
+    "4286": {
+      "ldraw_id": "4286",
+      "ldraw_origin_in_part_local": [
+        2.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "z",
+      "part_id": "4286"
+    },
+    "50950": {
+      "ldraw_id": "50950",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "z",
+      "part_id": "50950"
+    },
+    "54200": {
+      "ldraw_id": "54200",
+      "ldraw_origin_in_part_local": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "long_axis": "z",
+      "part_id": "54200"
+    }
+  },
+  "hashes": {
+    "backend/app/conversion/part_geometry_assets/11477.json": "ac7288e99a05fc3aba1cf24fecfcd3ab0d2e00b788b771a239d8b5506cd03a4d",
+    "backend/app/conversion/part_geometry_assets/15068.json": "2d23f0315c53d994895ccdab55ed6542f6d20bfe800b614ec7e78fa454a3949a",
+    "backend/app/conversion/part_geometry_assets/3001.json": "544927f8d87678a76411b00a30b50a154463f0e926e774a7a72faf5d6f38238b",
+    "backend/app/conversion/part_geometry_assets/3002.json": "b90cd82a355ecb930a1f412beeadd8eeeb41510dc394165a96aa834c9f2f3177",
+    "backend/app/conversion/part_geometry_assets/3003.json": "fc6ff83c7fa5959ba93a7f8cd5a051111d420b001dc262cfca00efcfde00ab4d",
+    "backend/app/conversion/part_geometry_assets/3004.json": "dc9ca833dfc10be6b4992d9c78f656e4e222a110cdc3e645de0bcee801e1cf91",
+    "backend/app/conversion/part_geometry_assets/3005.json": "078adc8070f45e913a7187b2d2345a184ebbc757e54fba74ed2d372dbf07c824",
+    "backend/app/conversion/part_geometry_assets/3010.json": "1d4bd7c857c02fd88336df3e05f77235cac23b2f1583ba25e265a5112eb90481",
+    "backend/app/conversion/part_geometry_assets/3020.json": "ff091d4d6503c31a5c62e702fbef2b541c96b31405d9875343f36762835e0ddb",
+    "backend/app/conversion/part_geometry_assets/3021.json": "69ee5ab7802472d02891dfbdd877b5755f211cf438c9c9ed7ca4a86786abaa89",
+    "backend/app/conversion/part_geometry_assets/3022.json": "2e87f48650766380d19721c606e93ec6fd768dfc4fe508f8a868ca6c892d5446",
+    "backend/app/conversion/part_geometry_assets/3023.json": "3f320bdc9b45c0f24cf15947814cef917fa453a499c47e50795cbf86e6005764",
+    "backend/app/conversion/part_geometry_assets/3024.json": "f28b4baaea1eaaf0cadee11499f7030df36343c93c8486cc8efdc8252d4a71ed",
+    "backend/app/conversion/part_geometry_assets/3039.json": "4c99ff69f3a347ed1a20827b6c34b4987f0da10f4589632b726e98c2ecf145c5",
+    "backend/app/conversion/part_geometry_assets/3040b.json": "09f1a32765626d13364a133dbd3013d8df7dca4776b431c3cb67f2a7fe360eee",
+    "backend/app/conversion/part_geometry_assets/3298.json": "d67db5ee6159bd039f5d614a013becc939494f0040f175658c6215d708a6c466",
+    "backend/app/conversion/part_geometry_assets/3622.json": "7adaf6c890cc69873b8e05cf5e4ae2e5b771cb8e88cce84301f96482c72b10c3",
+    "backend/app/conversion/part_geometry_assets/3623.json": "f5c8f5b6354376bf38662a6e6cf4fdb6b51ce4898ff84e76fa40d4be1a16ca38",
+    "backend/app/conversion/part_geometry_assets/3710.json": "dae6c2d3f9dbf081b6c5e80b069e036bdf0b80d77b2d0aa0d3cef9491940ecb6",
+    "backend/app/conversion/part_geometry_assets/41769.json": "a0e9fad37353af27f0e33b67db62a205f6ba4c6e4410089987ce576596e707cc",
+    "backend/app/conversion/part_geometry_assets/41770.json": "5f11777e9edc341498c0b523afe131d192e6afcfe3f63716a560a1fd1100b1ac",
+    "backend/app/conversion/part_geometry_assets/4286.json": "57e23c4b794d5c89e0edb5ac4ee5f966c061db2e666cc90be4be7ae0ab6848f7",
+    "backend/app/conversion/part_geometry_assets/50950.json": "7dbc18a2f2bb5e507d08d176635e68b8bd0ffe5c4c59e1d43d367cbdd510fe43",
+    "backend/app/conversion/part_geometry_assets/54200.json": "d08754563bfaee60f682ce69f342ea3c666b36a94440954d9da2653db2fdec06",
+    "part_geometry/ldraw_source/p/1-16chrd.dat": "e429dd760eb6f0cf460a74e6ebf52c023bedbdea82de7801efa1694b5a1a82e8",
+    "part_geometry/ldraw_source/p/1-16cyli.dat": "b60f031d9dfd0995c1741992a5695ee3789419886e8189dead961d05f75f7bfc",
+    "part_geometry/ldraw_source/p/1-16cylo.dat": "6cef884c4f96ec15f5bd1428264af2efba4443cb1e47ead116a8a094febefc67",
+    "part_geometry/ldraw_source/p/1-16edge.dat": "42fc4d69af1281b71cb2eb9546e99e8bca2fc231d05a0379e71d4e1c9a60c95c",
+    "part_geometry/ldraw_source/p/1-16tndis.dat": "98bf2c3ef480d10f1fb8aac9af0240a0a0704b395b9fb61373c719648ae782d2",
+    "part_geometry/ldraw_source/p/1-4cyli.dat": "5a7168952a5a3570327873b9a5802fa7b3be40967ab78c03b6a2bfd4419a1f10",
+    "part_geometry/ldraw_source/p/1-4cylo.dat": "792a01362608c3f385dd7f01a1bd7d19cf9ed8a40f793266345cc86d1d98f3af",
+    "part_geometry/ldraw_source/p/1-4cyls.dat": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621",
+    "part_geometry/ldraw_source/p/1-4cyls2.dat": "77a3bf3859fa972a5d047721ef18603694f1a6f83543f955240990be9c9ee9bd",
+    "part_geometry/ldraw_source/p/1-4edge.dat": "9ce2de7e67bbac575d52cfdc771b9d00856efc9b88002d97db8e665e50f4d467",
+    "part_geometry/ldraw_source/p/1-4ring3.dat": "4048b121d53509363cfaa7422648dd29b2eeb93074279feb0bcc7a45bbb7c2e1",
+    "part_geometry/ldraw_source/p/1-4stud4.dat": "cc27fe29307676a8f46d25ad35304ce2e576f3c8bee81c20cb461c401512b58e",
+    "part_geometry/ldraw_source/p/1-8chrd.dat": "7694157b725563188a6efd69b3f558b00533b375b8a4e82f469497a03e471e74",
+    "part_geometry/ldraw_source/p/1-8cyli.dat": "46def63dc8293ad9a2dd1d1a5cb720b9ba883850e65d3280d2093c664a6140c4",
+    "part_geometry/ldraw_source/p/1-8cylo.dat": "870bbbf6052e075598de7dce7efe7a139ea5189820e7a296442fe2b3318c18bf",
+    "part_geometry/ldraw_source/p/1-8edge.dat": "50436a0bce461198c342dccbccb658a1bffae13e44b7c48689b158c946c2c2ab",
+    "part_geometry/ldraw_source/p/1-8ring3.dat": "641f3ae7395e7d38e57ab918928ac19209ed72e8474fd1646e2d70f223c4a0ce",
+    "part_geometry/ldraw_source/p/1-8stud4.dat": "9395515b1e38008dab61d9a971d9564e36ea6fbe4a32a244c789e8e5a2a58f6d",
+    "part_geometry/ldraw_source/p/1-8tndis.dat": "5e3bd48d2e7565fc97a8936255339d9682897b43a38f69da43571f42a4a2248e",
+    "part_geometry/ldraw_source/p/2-4chrd.dat": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f",
+    "part_geometry/ldraw_source/p/2-4cyli.dat": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6",
+    "part_geometry/ldraw_source/p/2-4cylo.dat": "4fa9f597d775c7f15e3fc66f60e20d914134d13004b485488b7dbff684776232",
+    "part_geometry/ldraw_source/p/2-4edge.dat": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+    "part_geometry/ldraw_source/p/2-4ndis.dat": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925",
+    "part_geometry/ldraw_source/p/2-4ring3.dat": "045613f5bb90e0c283211b1fa261cc66f8ee8ab968dc9763222e7e592cbf83fc",
+    "part_geometry/ldraw_source/p/2-4stud4.dat": "7afa4b4fd96a1fab9ecf90c1828968b5997d311ec6eb32021d1ac30334d36c7e",
+    "part_geometry/ldraw_source/p/3-16chrd.dat": "2bb493e8b5b56a5d63bfa7356a0ed5d6403a68e5e9a983e13a57541783ad19c1",
+    "part_geometry/ldraw_source/p/3-16cyli.dat": "f50d12a37a22ae4a5f37a017b8e39d1e729577b0a4aa376ca685b210806b49c8",
+    "part_geometry/ldraw_source/p/3-16cylo.dat": "a5c8370842299035a9cc14308301614c6fb169fb873a7950c888928cd8d9181c",
+    "part_geometry/ldraw_source/p/3-16cys2.dat": "705ec7384e735a8e7a864403831e55cb1e62f88ec09126a8b379b7e27288607a",
+    "part_geometry/ldraw_source/p/3-16edge.dat": "c08dd83bb7fe90b61f7cd0b10ebef0d9a9ba33b497676dedd2e2e968cb8248f9",
+    "part_geometry/ldraw_source/p/3-16ndis.dat": "abb7da370e72fe9e75faf5d10c637b476202dbd8ced9cb5b0f96433e1f72f529",
+    "part_geometry/ldraw_source/p/3-16ring3.dat": "3e0d8f9325ef96db0fa0a471240f810181a235736554c040a303f20d03294136",
+    "part_geometry/ldraw_source/p/3-16stud4.dat": "6dd3e7068ef5fe4ab07ae85e51eabfacef0886cdf0f38941618e5c36fa03e198",
+    "part_geometry/ldraw_source/p/4-4cyli.dat": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+    "part_geometry/ldraw_source/p/4-4cyls.dat": "c826552096a03c1cf48d531f99204dc73581b8fe00b711b1de88ead3b8a3be46",
+    "part_geometry/ldraw_source/p/4-4cylse.dat": "9627dc759a898fb317281c6b04530688f74bb21896e2651dd4dd2d2dc151eb87",
+    "part_geometry/ldraw_source/p/4-4disc.dat": "8853bc34639ef69cdaf1e2c0b090597415cec2fefe56eb93f7915e48b5782dcf",
+    "part_geometry/ldraw_source/p/4-4edge.dat": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+    "part_geometry/ldraw_source/p/4-4ring2.dat": "6fb38804b1f5e9bee8c0b80caf1397b09454fc58b048dc19045b6f37c8762ab0",
+    "part_geometry/ldraw_source/p/4-4ring3.dat": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+    "part_geometry/ldraw_source/p/48/1-8chrd.dat": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426",
+    "part_geometry/ldraw_source/p/48/1-8cyli.dat": "494069ca353e41885bf8f5b6b3ddc9b62aabeca3eedfe6aa5597ac8f12ca12b9",
+    "part_geometry/ldraw_source/p/48/1-8edge.dat": "eec30153f06bac336ca71ae16b31c5d0c7ae432acb5e91befe37fdb7b6bb1c8e",
+    "part_geometry/ldraw_source/p/box2-11.dat": "7f29fb8601b419207b5c855af8fad8abb55a967ec73f3d8be841d370c360b97c",
+    "part_geometry/ldraw_source/p/box2-5.dat": "6ce3937a30798c2812e512d827c581869ce731fca1e6eb350082bc7918a57eb5",
+    "part_geometry/ldraw_source/p/box2-7.dat": "844ac50c732cfcb2f67a1bdc21e0581738574f070caa9cfb0fa6b3c4d5783be5",
+    "part_geometry/ldraw_source/p/box2-9.dat": "4ebaa1a0a59a2e219b61d376e86cad06dbd36845a3c15bcde3e3d44cd3be473d",
+    "part_geometry/ldraw_source/p/box3u2p.dat": "eb3d043498e04f5404391d97fda0f1251dd675a334bb067080bc65c313771740",
+    "part_geometry/ldraw_source/p/box3u4a.dat": "15463f41f9947dd75486dc7af3231b1037704f1b654c2555e3ba705817a2db75",
+    "part_geometry/ldraw_source/p/box3u6.dat": "362b5deba42781b7ec9b0616c62c242fc46a051edb3ad3e9c7d800d1929bc22c",
+    "part_geometry/ldraw_source/p/box3u6a.dat": "11f6175e76c3bd1e857a216f80b7e7d81288ec130a33d9b242d1fa3d448cb873",
+    "part_geometry/ldraw_source/p/box4-1.dat": "2ed58df5da841827dfc5f9ac11c0bd7ffd8a455e46f166638e635f61a014b44d",
+    "part_geometry/ldraw_source/p/box4-2p.dat": "a4cb5395b3ec8bba18d81e36c32f43cb9349a55fe97729c367afaa5e1e8b7f0f",
+    "part_geometry/ldraw_source/p/box4-4a.dat": "58c69e00462c0a74c1bd6d75d757d826ae13e98bd3928b0e685209003bfbee54",
+    "part_geometry/ldraw_source/p/box4.dat": "2cbfcf075ef5c87c6a5f543f837972a78d43274ac7771b92229b5fe5da797c1e",
+    "part_geometry/ldraw_source/p/box4t.dat": "df7a6c8285f14ec1a8d747a3fb47572b5e1a6ddc97686bf5dcbcf8ede3d2f759",
+    "part_geometry/ldraw_source/p/box5.dat": "1f9b3c5e092c0fdcaa3f34aac48d8e3d25cd1f4bc42db2589390091162c949df",
+    "part_geometry/ldraw_source/p/empty.dat": "192c9b9ee2e425cfbc9e9b12ff61ee0f05ae1cb0c12dc37d5590adb6abb65128",
+    "part_geometry/ldraw_source/p/rect.dat": "ba5d3fe77207c29c4994e353b5a01cc2e9cec840b023bbe49838f436a7f0086c",
+    "part_geometry/ldraw_source/p/rect1.dat": "48fdcd3181587b4bdc89d356a5aee21268688f3f2fcdd4d6f5c1a3d49b1a1ceb",
+    "part_geometry/ldraw_source/p/rect2p.dat": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc",
+    "part_geometry/ldraw_source/p/rect3.dat": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+    "part_geometry/ldraw_source/p/recte3.dat": "d767ca10b43d839c2b4839d9bd7777734c79ddef7c4984d48bd7bdc25cd9fa42",
+    "part_geometry/ldraw_source/p/recte4.dat": "183b28b7586ffce3049e9248301668b4e16a84671b0f423efd792fb84a969dfe",
+    "part_geometry/ldraw_source/p/ridgea.dat": "7f8b2df1724dff7edf8619fb4a77fb38ac298475e0136b15d9e254f1a9de74ca",
+    "part_geometry/ldraw_source/p/ridges.dat": "d9e1a7e71997c20d0467d0a1f9ec00049d204c133b3d25eebf6fdc7260493cb9",
+    "part_geometry/ldraw_source/p/stud.dat": "67c0b504502e97e2f61879ca0f740d101264474b4b95702176ee4685dd1a592a",
+    "part_geometry/ldraw_source/p/stud2.dat": "5ed3702c7d7000bfac2906f12b74ae312c59194a8e3b504952820c826b51c810",
+    "part_geometry/ldraw_source/p/stud3.dat": "d29e9160faeaf85b2b72a098e89a81f41e0082517a82065d7b1f149b5fd2addd",
+    "part_geometry/ldraw_source/p/stud3a.dat": "96e359933be2487a577b8ae38807e46e1480d120726007d6d9e2269a96ed24ae",
+    "part_geometry/ldraw_source/p/stud4.dat": "4a2e3bbd0da208cbd15f5af14e2ddd28be4ac006657141b7be305a74e6dfc076",
+    "part_geometry/ldraw_source/p/stud4a.dat": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+    "part_geometry/ldraw_source/p/stud4s.dat": "4cdb054167ab5b860990b20c84f7245b60b64b809a002fe909cc8e946a6708dc",
+    "part_geometry/ldraw_source/p/stug-1x2.dat": "12efa01553af9ad7dc8a6063da288ea8196b9adcd69a75bcc697597d4e1e0492",
+    "part_geometry/ldraw_source/p/stug-1x3.dat": "f24de368545aa96580b811daa6c25e18f5bfdbaca1d4b11addcfa7cbb625f4c9",
+    "part_geometry/ldraw_source/p/stug-1x4.dat": "e88852b15ca37121e12f7052a234e4a90dc99a8c6d22d45e041f47103c2fb71c",
+    "part_geometry/ldraw_source/p/stug-2x2.dat": "787aae9583d9cf8b1e6820866915d556343cdbdd80cd6574964d6f55f7911f16",
+    "part_geometry/ldraw_source/p/stug3-1x2.dat": "e78926d1494fa67b984f390aa1c05d01c35eff99030209e9bbee4e15bfcc0ecb",
+    "part_geometry/ldraw_source/p/stug3-1x3.dat": "77112b68c5e3579952bf0f192f6e52e85067564d17f8d9dee429cdc7a07f7765",
+    "part_geometry/ldraw_source/parts/11477.dat": "fed74af9f56bcb149a7f67af4b427c261b41d24d15ed7a3466e24170377a0ba6",
+    "part_geometry/ldraw_source/parts/15068.dat": "511c620c73d116a9564248a4adb0f564b90f12f1428a4a9276b4bae4f9bd7e4c",
+    "part_geometry/ldraw_source/parts/15573.dat": "c6946965875a8275996c4559cd355ea13a20197e96f33585cd750bb1da89b56d",
+    "part_geometry/ldraw_source/parts/3001.dat": "70968cb5e4baa92dc6a1939aca7526b8566a17dbea49da9b91182aa864e412c4",
+    "part_geometry/ldraw_source/parts/3002.dat": "043f21edd7a26840d496c082243e96e95f4c6537330ee7281604fc550d32cbdb",
+    "part_geometry/ldraw_source/parts/3003.dat": "487e154fb8ce31d228fd681722d3bf9a9088e2cc0c4d489a41e78dff2b684a5e",
+    "part_geometry/ldraw_source/parts/3004.dat": "e1caee3b32175393c9d6ea176a47f8869173a01d03a451e1cfe10d09167c0203",
+    "part_geometry/ldraw_source/parts/3005.dat": "f86e5f3aed432cab8f5dffcf2e41a9f2ee8c3bd4dcad1732da9630837849a4f8",
+    "part_geometry/ldraw_source/parts/3010.dat": "49b66a245c8c235164b233cf5da8adc78efe3061f531de917cf3993bff5f175a",
+    "part_geometry/ldraw_source/parts/3020.dat": "253a6a94857e6f4ebfffb4dff6d28be88dea01a22fe00a4124e23254ca4677a2",
+    "part_geometry/ldraw_source/parts/3021.dat": "4e4507e4e1eaf42007fb062a0972ddd4e227fdd0fc9510fdf2ab6419e56e63d4",
+    "part_geometry/ldraw_source/parts/3022.dat": "5d9182e2eb332c19c20aed9f3728aad121a7ef2281a3f21da78ad374776b5121",
+    "part_geometry/ldraw_source/parts/3023b.dat": "4d26eb1e8f7432fc4df3a24b935f78a8c14529d110860d7463adb786317f539d",
+    "part_geometry/ldraw_source/parts/3024.dat": "e053af4f232374b0c8da2dc0f9620bedf0576ca43d7c3ceebc6676050ae61da8",
+    "part_geometry/ldraw_source/parts/3039.dat": "301b762e26166a9629c143c83611619e1a12f5530f912cb3759973ab4f6c983d",
+    "part_geometry/ldraw_source/parts/3040b.dat": "47a73c42c206e34c11f6d54a48ee186e53a5a941d56923b5221bd244f7926fed",
+    "part_geometry/ldraw_source/parts/3298.dat": "d362317a6a7aa9dcb4d84e014acc5d64fecd4ef19a54f5f22ebe3f13a01e1216",
+    "part_geometry/ldraw_source/parts/3622.dat": "9317bcec4fbcddbd38ed3972d25ea95d685101904f3ed86c7e769a9f356245d8",
+    "part_geometry/ldraw_source/parts/3623.dat": "08f74845fceb4b39976d8ba56c0d59970483b8956cc59eb08e9f01ca579467e2",
+    "part_geometry/ldraw_source/parts/3710.dat": "1a2d17e3e35750ccf02a54c7aee0cf7485c1c8596492746fc798d341399a3a6e",
+    "part_geometry/ldraw_source/parts/41769a.dat": "0b069ab042f2cc8297a52e76b49a06e504cd4e9a51f02d6aea8c63f686c28ff8",
+    "part_geometry/ldraw_source/parts/41770a.dat": "59648c2ca07a51d82fdc9aabf4edb65f4942760dc9df3b64946d13fd82b0303d",
+    "part_geometry/ldraw_source/parts/4286.dat": "ce0b8fe0d83dd527625b773a26725ec927d462bc4216a8f3912fc72862016539",
+    "part_geometry/ldraw_source/parts/50950.dat": "95ce8c0315699aa02e600e36a9fed48f991e95974c536ede259caa5c12c7dd9d",
+    "part_geometry/ldraw_source/parts/54200.dat": "3f0c25da3dac0600209a032c53c040b8668e617374997546d5449528eb7099c9",
+    "part_geometry/ldraw_source/parts/s/11477s01.dat": "bc00e46f3d79f0569d3952eb20b91ae2402121d483945fce7e51f3322fdaea21",
+    "part_geometry/ldraw_source/parts/s/15068s01.dat": "41456734d1b26b9b448eb2fde7f0d4df463c1e2085b79ca9731a0a35554b3c58",
+    "part_geometry/ldraw_source/parts/s/3001s01.dat": "1eadb49997c5ae51e7b9786c87c808da0e728c30765ae67f07719d0fa87f4027",
+    "part_geometry/ldraw_source/parts/s/3002s01.dat": "092327208339fb0c96930a540a7c33bb079aaf3c471c4defa5224266cb66ff24",
+    "part_geometry/ldraw_source/parts/s/3003s01.dat": "6bc017a60f4aa7c0431e4d9b1edd70f437ad757ceb56e223f36b39136cd8e335",
+    "part_geometry/ldraw_source/parts/s/3003s02.dat": "905bb9f453b5eb130e2148746096619779e37654090e682f8d30ed067d0429cc",
+    "part_geometry/ldraw_source/parts/s/3004s01.dat": "e05db7f7baead09713c4296b4e4e215b3fa5ccbf526e3431cb66a3ce19e321b5",
+    "part_geometry/ldraw_source/parts/s/3005s01.dat": "ed6218c566690622fed39b8fb3dac9ae9a36df66cac106e2e1d4b5862567841a",
+    "part_geometry/ldraw_source/parts/s/3010s01.dat": "da26509d4dc660c08de47900a4217009bdc3e2ab8dc4d0731f21016160a5b8a3",
+    "part_geometry/ldraw_source/parts/s/3023bs01.dat": "bbdc4474aaafc61020e05d552f2ed1fa20aea44740c47dcf0fd55c77912e0f14",
+    "part_geometry/ldraw_source/parts/s/3024s01.dat": "a706692e2c838f20f3b3e4bd5ff03c4ab6c5c0d5816b0944ac39d6100fd85275",
+    "part_geometry/ldraw_source/parts/s/3039s01.dat": "febe4e468e966574084aac811cbf5321670d940736fe3ab748276fa585ac9962",
+    "part_geometry/ldraw_source/parts/s/3040s01.dat": "e350abf28f7b7e91b9dfbc7f6780974f0841960a0c8d50b7abf5a9e8c9550bf5",
+    "part_geometry/ldraw_source/parts/s/3298s01.dat": "6f034691077dfe42a89713261283b27066560bac70001532442172c26cc622db",
+    "part_geometry/ldraw_source/parts/s/3622s01.dat": "bb4e34ea6d2c7b7f7591b6051d69fd09f18a52486c2495b27c5baed67ea616f7",
+    "part_geometry/ldraw_source/parts/s/3623s01.dat": "87c2404623acb5ab59cdebe1d0c4a16b471855380a1715ab831b8f1bb2e769f8",
+    "part_geometry/ldraw_source/parts/s/3710s01.dat": "57df307f7e3843f4c702311b82e93988bab6d688cbb8ab82bb4338184696780e",
+    "part_geometry/ldraw_source/parts/s/41770as01.dat": "8d88de31c2ec2050977671b63f6115ae47b72f2c01d9f863bd34ecc00760165d",
+    "part_geometry/ldraw_source/parts/s/4286s01.dat": "d1c982e4ac39b6f740a872f8be48458dac4abc0367db7d44f3c280686e10dfae",
+    "part_geometry/ldraw_source/parts/s/50950s01.dat": "60849823f4bdc411b403c5e28c515e7e114bfd3bd5c456bf50892255d99efad4",
+    "part_geometry/ldraw_source/parts/s/54200s01.dat": "cf96613781f9e09ef1e12bf1be127a99b1a8f18a5e8ee9af434ef4e757696cc7"
+  },
+  "mechanics": {
+    "11477": null,
+    "15068": null,
+    "3001": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3001",
+      "version": "vertical-stud-v1"
+    },
+    "3002": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3002",
+      "version": "vertical-stud-v1"
+    },
+    "3003": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3003",
+      "version": "vertical-stud-v1"
+    },
+    "3004": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3004",
+      "version": "vertical-stud-v1"
+    },
+    "3005": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3005",
+      "version": "vertical-stud-v1"
+    },
+    "3010": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3010",
+      "version": "vertical-stud-v1"
+    },
+    "3020": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3020",
+      "version": "vertical-stud-v1"
+    },
+    "3021": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3021",
+      "version": "vertical-stud-v1"
+    },
+    "3022": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            1.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3022",
+      "version": "vertical-stud-v1"
+    },
+    "3023": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3023",
+      "version": "vertical-stud-v1"
+    },
+    "3024": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3024",
+      "version": "vertical-stud-v1"
+    },
+    "3039": null,
+    "3040b": null,
+    "3298": null,
+    "3622": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3622",
+      "version": "vertical-stud-v1"
+    },
+    "3623": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3623",
+      "version": "vertical-stud-v1"
+    },
+    "3710": {
+      "connectors": [
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            1.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        },
+        {
+          "coordinate": [
+            3.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "trusted_family_rule"
+        }
+      ],
+      "part_id": "3710",
+      "version": "vertical-stud-v1"
+    },
+    "41769": null,
+    "41770": null,
+    "4286": {
+      "connectors": [
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            3.0
+          ],
+          "direction": "+Z",
+          "interface_kind": "male_stud",
+          "provenance": "source_backed"
+        },
+        {
+          "coordinate": [
+            0.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            1.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        },
+        {
+          "coordinate": [
+            2.5,
+            0.5,
+            0.0
+          ],
+          "direction": "-Z",
+          "interface_kind": "stud_receiver",
+          "provenance": "curated_verified"
+        }
+      ],
+      "part_id": "4286",
+      "version": "vertical-stud-v1"
+    },
+    "50950": null,
+    "54200": null
+  },
+  "physical": {
+    "11477": {
+      "fingerprint": "f1958e3e695939c9d4164727b43d8550db7e5b5faaddc75096fc080463739880",
+      "microcellCount": 256
+    },
+    "15068": {
+      "fingerprint": "e5698023fb8319ad9a9328630e24fc7a7efa53b7d080ef87b6118f64a6d49ba3",
+      "microcellCount": 416
+    },
+    "3001": {
+      "fingerprint": "7f0ed80ca17acc9f78108328d7383d5433632998e647135bafe4b50b42699760",
+      "microcellCount": 1536
+    },
+    "3002": {
+      "fingerprint": "359caceff0e0123fe5df898d594b70d24a566511bca809976e85d23fb4a6f1f8",
+      "microcellCount": 1152
+    },
+    "3003": {
+      "fingerprint": "c47d76ed8a6f88ccf3094d9e183e1b94f5ace01ee3642dd797771a5056b8b8b0",
+      "microcellCount": 768
+    },
+    "3004": {
+      "fingerprint": "8335e77d5a889f7403bfbc206f1694df815e546bbbcbea0968afbedd697d87b5",
+      "microcellCount": 384
+    },
+    "3005": {
+      "fingerprint": "c45d88cdaa9c2b1befe72afbe609514deae8f4271896534d3d61ace5cea921d5",
+      "microcellCount": 192
+    },
+    "3010": {
+      "fingerprint": "5351190e998e40625d377223c9294fc1cfe67bd831241d464c5139f3497dffdf",
+      "microcellCount": 768
+    },
+    "3020": {
+      "fingerprint": "5f4d07ac71eb7b99dcdd3ec161204d8a3b87caceb31fa344d5cb63393e7a5776",
+      "microcellCount": 512
+    },
+    "3021": {
+      "fingerprint": "981e677a58a278636706ddbbcf0e462923f270699a5586802b4f413813d16d6c",
+      "microcellCount": 384
+    },
+    "3022": {
+      "fingerprint": "608c1d5352198bee5d79b7e3129ac36d3cba835587f27da63739d131fb1fdb90",
+      "microcellCount": 256
+    },
+    "3023": {
+      "fingerprint": "93c70af74583099429c109e56ba2ca30c906ee23e178f81400db3a39ff44dc6b",
+      "microcellCount": 128
+    },
+    "3024": {
+      "fingerprint": "f483a56b05ad02d8c1d81ac407c48c85d00060f89bc5f6e4cb9445bfe66e5e77",
+      "microcellCount": 64
+    },
+    "3040b": {
+      "fingerprint": "1947d0c37e8ad18d3ab97626c74307d9539c54b8dba9a8cbc766560c96cf420f",
+      "microcellCount": 384
+    },
+    "3622": {
+      "fingerprint": "be9351ea295ac354ef7234b9dda4ad5c4327c6144b54463c75aa51c94c9d1642",
+      "microcellCount": 576
+    },
+    "3623": {
+      "fingerprint": "3cdae3e5ab125d15f517a69afc211a4fe76ab22c7e9396f63a3d93a284cbaf48",
+      "microcellCount": 192
+    },
+    "3710": {
+      "fingerprint": "17219b399818432d55538a6b2fd3bb23684b9e139d3ec55ff2f146f001171ac3",
+      "microcellCount": 256
+    },
+    "41769": {
+      "fingerprint": "9db15f9076e867b8d4de30c2df89339384df60c2db84429bb6af7908fb18dca1",
+      "microcellCount": 384
+    },
+    "41770": {
+      "fingerprint": "195382a4e7fb5537f0ddf9d7d4bf0219d90a9bc9f2f0b5114f60ec3a51a32d1c",
+      "microcellCount": 384
+    },
+    "4286": {
+      "fingerprint": "1fd153774cd16b20f2437103ed86657d41e79f919df2ee0fbc5bb0624c30436b",
+      "microcellCount": 356
+    }
+  }
+}
