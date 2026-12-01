@@ -1,0 +1,441 @@
+"""Explicit offline iterative adapter; no production converter imports this module."""
+
+import json
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+from itertools import islice, product
+from time import monotonic
+
+import numpy as np
+
+from app.conversion import mixed_stock_qualification as mixed
+from app.conversion import specialised_qualification as q
+from app.conversion import specialised_reconstruction as old
+from app.conversion.core import BrickPlacement, GridPosition
+from app.conversion.experimental_assembly import Assembly, Budgets, Work, WorkLimit
+from app.conversion.physical_geometry import MicroCell
+from app.conversion.v8_visuals import EDGE_TOLERANCE, Camera, Frame, rasterize
+from app.conversion.v83_mechanics import envelope
+from app.conversion.v83_refinement import (
+    MIN_CHANGED_RAYS,
+    MIN_GEOMETRY_RAY_GAIN_MM,
+    _loss,
+    ray_crop,
+)
+from app.conversion.v83_surface import View
+from app.conversion.v84_reconstruction import (
+    MAX_ADDED_PARTS,
+    MAX_REMOVED_PARTS,
+    RAY_DEPTH_NOISE_MM,
+    Cell,
+    _rectangular_shapes,
+    pose_record,
+)
+
+DEFAULT_BUDGETS = Budgets()
+
+
+def measured_raster(mesh: np.ndarray, camera: Camera, work: Work) -> Frame:
+    """Count the actual fragment candidates visited by the existing rasterizer.
+
+    This repeats its projection/bounding arithmetic, not its depth decision. The
+    count includes pixels later rejected by barycentric or clipping checks.
+    """
+    projected = (mesh - camera.center) @ camera.basis.T
+    if camera.distance is None:
+        inverse = np.ones(projected.shape[:2])
+        eligible = np.ones(len(mesh), bool)
+    else:
+        w = camera.distance - projected[..., 2]
+        eligible = (w > 0).all(axis=1)
+        inverse = camera.distance / np.where(w > 0, w, 1)
+    screen = projected[..., :2] * inverse[..., None]
+    screen *= (camera.pixels_per_mm, -camera.pixels_per_mm)
+    screen += (camera.size - 1) / 2
+    low = np.maximum(np.ceil(screen.min(axis=1)), 0).astype(int)
+    high = np.minimum(np.floor(screen.max(axis=1)), camera.size - 1).astype(int)
+    sides = high - low + 1
+    first, second = screen[:, 1] - screen[:, 0], screen[:, 2] - screen[:, 0]
+    determinant = first[:, 0] * second[:, 1] - first[:, 1] * second[:, 0]
+    eligible &= (sides > 0).all(axis=1) & (np.abs(determinant) > EDGE_TOLERANCE)
+    if camera.clip_mm is not None:
+        eligible &= (mesh.max(axis=1) >= camera.clip_mm[0]).all(axis=1)
+        eligible &= (mesh.min(axis=1) <= camera.clip_mm[1]).all(axis=1)
+    work.charge("raster triangles", len(mesh))
+    work.charge("raster pixels", camera.size**2)
+    work.charge("raster work", int(np.prod(sides[eligible], axis=1).sum()))
+    return rasterize(mesh, camera)
+
+
+def depth(triangles: list[np.ndarray], camera: Camera, work: Work) -> np.ndarray:
+    return measured_raster(np.concatenate(triangles), camera, work).depth
+
+
+def repack(
+    state: Assembly, primary: BrickPlacement, removed: set[int], colour: str
+) -> tuple[BrickPlacement, ...] | None:
+    # Same V8.4 envelope retiling and shape order, against current owner records.
+    def cells(p: BrickPlacement) -> set[Cell]:
+        sx, sy, sz = envelope(p)
+        return set(
+            product(range(sx.start, sx.stop), range(sy.start, sy.stop), range(sz.start, sz.stop))
+        )
+
+    remaining: set[Cell] = set().union(*(cells(state.placements[i]) for i in sorted(removed)))
+    remaining.difference_update(cells(primary))
+    added = [primary]
+    while remaining:
+        if len(added) >= MAX_ADDED_PARTS:
+            return None
+        x, y, z = min(remaining, key=lambda c: (c[2], c[1], c[0]))
+        for part, angle, dx, dy, dz in _rectangular_shapes():
+            occupied = set(product(range(x, x + dx), range(y, y + dy), range(z, z + dz)))
+            if occupied <= remaining:
+                added.append(BrickPlacement(part, GridPosition(x, y, z), angle, colour))
+                remaining.difference_update(occupied)
+                break
+        else:
+            raise ValueError("Verified 1x1 plate must tile stock remainder.")
+    return tuple(added)
+
+
+def render(parts: tuple[BrickPlacement, ...], view: View, work: Work) -> Frame:
+    mesh = np.concatenate([old.placement_triangles(p) for p in parts])
+    return measured_raster(mesh, view.camera, work)
+
+
+def refresh(
+    state: Assembly, frames: tuple[dict[str, View], ...], work: Work
+) -> tuple[tuple[dict[str, View], ...], float, tuple[dict[str, np.ndarray], ...]]:
+    parts = tuple(state.placements.values())
+    triangle_owners = np.concatenate(
+        [
+            np.full(len(old.placement_triangles(p)), i, dtype=np.int64)
+            for i, p in state.placements.items()
+        ]
+    )
+    refreshed = []
+    owners = []
+    loss = 0.0
+    for region in frames:
+        views = {}
+        owner_views = {}
+        for name, view in region.items():
+            frame = render(parts, view, work)
+            # Source cameras and depth evidence are fixed throughout the run.
+            views[name] = replace(view, assembly=frame)
+            visible_owners = np.full(frame.face.shape, -1, dtype=np.int64)
+            visible_owners[frame.visible] = triangle_owners[frame.face[frame.visible]]
+            visible_owners.setflags(write=False)
+            owner_views[name] = visible_owners
+            mask = frame.visible | view.source.visible
+            loss += float(_loss(view.source.depth[mask], frame.depth[mask]).sum())
+        refreshed.append(views)
+        owners.append(owner_views)
+    return tuple(refreshed), loss, tuple(owners)
+
+
+def patch_gain(
+    state: Assembly,
+    removed: set[int],
+    added: tuple[BrickPlacement, ...],
+    frames: tuple[dict[str, View], ...],
+    work: Work,
+) -> tuple[float, int, list[float]]:
+    """Unchanged V8.4 changed-ray objective, with multi-owner slab discovery."""
+    before = [old.placement_triangles(state.placements[i]) for i in sorted(removed)]
+    after = [old.placement_triangles(p) for p in added]
+    mesh = np.concatenate((*before, *after))
+    low = np.maximum(0, np.floor(mesh.min(axis=(0, 1)) / q.MM_SCALE).astype(int) - 1)
+    high = np.ceil(mesh.max(axis=(0, 1)) / q.MM_SCALE).astype(int) + 1
+    rays = 0
+    regional = []
+    for region in frames:
+        gain = 0.0
+        for view in region.values():
+            crop = ray_crop(mesh, view.camera)
+            if crop is None:
+                continue
+            window, camera = crop
+            axis = int(np.argmax(np.abs(camera.basis[2])))
+            # Discover every retained envelope in the ray slab, including bodies
+            # hidden behind removed stock. Do not use only currently visible IDs.
+            retained = []
+            for i, p in state.placements.items():
+                work.charge("ray owner visits")
+                if i not in removed and all(
+                    a == axis or s.start < high[a] and low[a] < s.stop
+                    for a, s in enumerate(envelope(p))
+                ):
+                    retained.append(old.placement_triangles(p))
+
+            base = depth(retained, camera, work) if retained else -np.inf
+            previous = (
+                np.maximum(base, depth(before, camera, work))
+                if before
+                else np.broadcast_to(base, (camera.size, camera.size))
+            )
+            following = np.maximum(base, depth(after, camera, work))
+            changed = ~np.isclose(previous, following, rtol=0, atol=RAY_DEPTH_NOISE_MM)
+            source = view.source.depth[window][changed]
+            gain += float(
+                (_loss(source, previous[changed]) - _loss(source, following[changed])).sum()
+            )
+            rays += int(changed.sum())
+        regional.append(gain)
+    return sum(regional) / max(1, rays), rays, regional
+
+
+@dataclass(slots=True)
+class Result:
+    placements: tuple[BrickPlacement, ...]
+    state: Assembly | None = None
+    evidence: tuple[dict[str, View], ...] = ()
+    ray_owners: tuple[dict[str, np.ndarray], ...] = ()
+    candidates: list[dict[str, object]] = field(default_factory=list)
+    transactions: list[dict[str, object]] = field(default_factory=list)
+    stop: str = "regions exhausted"
+    work: Counter[str] = field(default_factory=Counter)
+    timings: dict[str, float] = field(default_factory=dict)
+    nominal_loss: list[float] = field(default_factory=list)
+
+    def record(self) -> dict[str, object]:
+        return {
+            "stop": self.stop,
+            "work": dict(self.work),
+            "timings": self.timings,
+            "nominalLossSumMmRays": self.nominal_loss,
+            "transactions": self.transactions,
+            "candidates": self.candidates,
+            "finalPlacements": [pose_record(p) for p in self.placements],
+        }
+
+    def inspection(self, placement: BrickPlacement) -> dict[str, object]:
+        """Explicit detailed geometry export, kept out of candidate search logs."""
+        shape = (
+            q.body_prisms_mm(placement)
+            if placement.brick_type.part_id in old.EXPERIMENTAL_IDS
+            else mixed.body_prisms_mm(placement)
+        )
+        return {
+            **pose_record(placement),
+            "bodyPrismsMm": [p.tolist() for p in shape],
+            "interfaces": [
+                {"coordinate": c.coordinate, "kind": c.interface_kind.value}
+                for c in mixed.qualification_connectors(placement)
+            ],
+        }
+
+
+def reconstruct(
+    parts: tuple[BrickPlacement, ...],
+    allowed: np.ndarray,
+    regions: tuple[tuple[Cell, bool], ...],
+    evidence: tuple[dict[str, View], ...],
+    cap: int,
+    *,
+    admission: old.Admission = old.DISABLED,
+    protected: frozenset[MicroCell] = frozenset(),
+    colour: str = "black",
+    candidate_limits: old.Limits = old.DEFAULT_LIMITS,
+    budgets: Budgets = DEFAULT_BUDGETS,
+    single_transaction: bool = False,
+    before_commit: Callable[[Assembly], None] | None = None,
+) -> Result:
+    """Return only the last independently accepted snapshot, including on limits.
+
+    before_commit is a failure-injection seam. Unknown failures propagate; no
+    mutation of any prior snapshot occurs even if it raises after final audit.
+    """
+    result = Result(parts)
+    if not admission.part_ids:
+        result.stop = "admission disabled"
+        return result
+    work = Work(budgets)
+    result.work = work.counts
+    started = monotonic()
+    try:
+        if (
+            sum(v.source.depth.size for region in evidence for v in region.values())
+            > budgets.raster_pixels
+        ):
+            raise WorkLimit("input raster limit")
+        state = Assembly.build(parts, allowed, protected, cap, work)
+        frames, loss, ray_owners = refresh(state, evidence, work)
+        result.timings["baseline validation and initial rays"] = monotonic() - started
+        result.state, result.evidence, result.ray_owners = state, frames, ray_owners
+        result.nominal_loss.append(loss)
+        fingerprints = {frozenset(state.placements.values())}
+        transaction_limit = (
+            min(1, budgets.transactions) if single_transaction else budgets.transactions
+        )
+        while len(result.transactions) < transaction_limit:
+            accepted = False
+            seen: set[BrickPlacement] = set()
+            # Restart from fixed seeds on each new version. Candidate owners,
+            # support plans and source-ray state are recomputed from that version.
+            for region_id, (seed, missing) in enumerate(regions[: candidate_limits.regions]):
+                best: (
+                    tuple[float, Assembly, dict[str, object], set[int], tuple[BrickPlacement, ...]]
+                    | None
+                ) = None
+                options = old.candidates_near(seed, missing, admission, colour, candidate_limits)
+                for p in islice(options, candidate_limits.candidates_per_region):
+                    if work.counts["candidates"] >= budgets.candidates:
+                        raise WorkLimit("candidate limit")
+                    work.charge("candidates")
+                    summary: dict[str, object] = {
+                        **pose_record(p),
+                        "version": state.version,
+                        "region": region_id,
+                        "failure": None,
+                    }
+                    result.candidates.append(summary)
+                    if len(json.dumps(result.candidates)) > budgets.diagnostic_bytes:
+                        result.candidates.pop()
+                        raise WorkLimit("diagnostic byte limit")
+                    try:
+                        if p in seen:
+                            raise ValueError("duplicate")
+                        seen.add(p)
+                        if any(
+                            s.start < 0 or s.stop > n
+                            for s, n in zip(envelope(p), allowed.shape, strict=True)
+                        ):
+                            raise ValueError("bounds")
+                        removed = state.removed_by(p, work)
+                        summary["removedOwners"] = sorted(removed)
+                        if len(removed) > MAX_REMOVED_PARTS or any(
+                            state.placements[i].position.z == 0 for i in removed
+                        ):
+                            raise ValueError("foundation or removal limit")
+                        if removed and not any(removed <= group for group in state.groups):
+                            raise ValueError("disconnected removed owners")
+                        if any(
+                            state.placements[i].brick_type.part_id in mixed.HISTORICAL_IDS
+                            and not all(
+                                a.start <= b.start and b.stop <= a.stop
+                                for a, b in zip(
+                                    envelope(p), envelope(state.placements[i]), strict=True
+                                )
+                            )
+                            for i in removed
+                        ):
+                            raise ValueError("partial historical owner removal")
+                        repacked = repack(state, p, removed, colour)
+                        if repacked is None:
+                            raise ValueError("repack limit")
+                        # Existing support-plan order; restrict retained discovery
+                        # to the primary/column neighbourhood before transforming.
+                        low = tuple(
+                            max(0.0, v - candidate_limits.support_drop * unit)
+                            for v, unit in zip(
+                                np.asarray((p.position.x, p.position.y, p.position.z)) * q.MM_SCALE,
+                                q.MM_SCALE,
+                                strict=True,
+                            )
+                        )
+                        high = tuple(
+                            s.stop * unit for s, unit in zip(envelope(p), q.MM_SCALE, strict=True)
+                        )
+                        nearby = state.spatial.query((low, high), work)
+                        retained = tuple(state.placements[i] for i in nearby if i not in removed)
+                        plans = old.support_plans(
+                            p, retained + repacked[1:], candidate_limits, mixed_stock=True
+                        )
+                        failure = "support unreachable"
+                        for support in islice(plans, candidate_limits.support_plans):
+                            if work.counts["trials"] >= budgets.trials:
+                                raise WorkLimit("trial limit")
+                            work.charge("trials")
+                            added = repacked + tuple(replace(s, color=colour) for s in support)
+                            try:
+                                trial = state.propose(removed, added, cap, work, independent=False)
+                            except ValueError as error:
+                                failure = str(error)
+                                continue
+                            fingerprint = frozenset(trial.placements.values())
+                            if fingerprint in fingerprints:
+                                failure = "cycle or duplicate transaction"
+                                break
+                            mean, rays, regional = patch_gain(state, removed, added, frames, work)
+                            work.charge("scored candidates")
+                            summary.update({"meanGainMm": mean, "changedRays": rays})
+                            if (
+                                rays < MIN_CHANGED_RAYS
+                                or mean < MIN_GEOMETRY_RAY_GAIN_MM
+                                or not regional
+                                or min(regional) < -RAY_DEPTH_NOISE_MM
+                            ):
+                                failure = "existing selection policy"
+                                break
+                            if best is None or sum(regional) > best[0]:
+                                if best:
+                                    best[2]["failure"] = "better local arrangement"
+                                best = sum(regional), trial, summary, removed, added
+                                failure = "pending selection"
+                            else:
+                                failure = "better local arrangement"
+                            break
+                        summary["failure"] = failure
+                    except ValueError as error:
+                        summary["failure"] = str(error)
+                if best:
+                    _, prospective, selected, removed, added = best
+                    audit_started = monotonic()
+                    try:
+                        prospective.audit(cap, work)
+                    except ValueError as error:
+                        selected["failure"] = f"independent validation: {error}"
+                        work.charge("independent rejections")
+                        continue
+                    result.timings["independent validation"] = (
+                        result.timings.get("independent validation", 0.0)
+                        + monotonic()
+                        - audit_started
+                    )
+                    fresh_frames, fresh_loss, fresh_owners = refresh(prospective, frames, work)
+                    if fresh_loss > loss + RAY_DEPTH_NOISE_MM:
+                        selected["failure"] = "global fidelity regression"
+                        continue
+                    if before_commit:
+                        before_commit(prospective)
+                    transaction = {
+                        "version": prospective.version,
+                        "removedOwners": sorted(removed),
+                        "addedOwners": list(range(state.next_id, prospective.next_id)),
+                        "addedPlacements": [pose_record(p) for p in added],
+                        "removedEdges": sorted(state.edges - prospective.edges),
+                        "addedEdges": sorted(prospective.edges - state.edges),
+                        "globalNominalLossSumMmRays": fresh_loss,
+                    }
+                    # One publication point: all indexes, ID allocation, caches,
+                    # permissions, graph, lineage and rays advance together.
+                    state, frames, loss, ray_owners = (
+                        prospective,
+                        fresh_frames,
+                        fresh_loss,
+                        fresh_owners,
+                    )
+                    result.state, result.evidence, result.ray_owners = state, frames, ray_owners
+                    result.placements = tuple(state.placements.values())
+                    result.transactions.append(transaction)
+                    result.nominal_loss.append(loss)
+                    fingerprints.add(frozenset(result.placements))
+                    selected["failure"] = None
+                    selected["selected"] = True
+                    accepted = True
+                    break
+            if not accepted:
+                break
+        if len(result.transactions) == transaction_limit:
+            result.stop = (
+                "single transaction accepted"
+                if single_transaction and result.transactions
+                else "transaction limit"
+            )
+    except WorkLimit as error:
+        result.stop = str(error)
+    result.timings["total"] = monotonic() - started
+    return result
