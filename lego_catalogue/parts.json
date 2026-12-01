@@ -207,6 +207,34 @@
     "fitterOrder": 14
   },
   {
+    "partId": "11477",
+    "name": "Slope Brick Curved 2 x 1",
+    "family": "curved_slope",
+    "shape": "curved_slope_2x1",
+    "widthStuds": 1,
+    "lengthStuds": 2,
+    "heightPlates": 2,
+    "ldrawId": "11477",
+    "bricklinkId": "11477",
+    "geometryAsset": "11477",
+    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:19", "ldraw:70", "ldraw:71"],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3040b",
+    "name": "Slope Brick 45 2 x 1",
+    "family": "slope_45",
+    "shape": "slope_45_2x1",
+    "widthStuds": 1,
+    "lengthStuds": 2,
+    "heightPlates": 3,
+    "ldrawId": "3040b",
+    "bricklinkId": "3040",
+    "geometryAsset": "3040b",
+    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:19", "ldraw:71"],
+    "fitterEnabled": false
+  },
+  {
     "partId": "15068",
     "name": "Slope Brick Curved 2 x 2 x 0.667",
     "family": "curved_slope",

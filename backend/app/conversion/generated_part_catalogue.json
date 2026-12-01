@@ -1,5 +1,27 @@
 [
   {
+    "bricklinkId": "11477",
+    "family": "curved_slope",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "11477",
+    "heightPlates": 2,
+    "ldrawId": "11477",
+    "lengthStuds": 2,
+    "name": "Slope Brick Curved 2 x 1",
+    "partId": "11477",
+    "shape": "curved_slope_2x1",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:71"
+    ],
+    "widthStuds": 1
+  },
+  {
     "bricklinkId": "15068",
     "family": "curved_slope",
     "fitterEnabled": false,
@@ -390,6 +412,27 @@
       "ldraw:27",
       "ldraw:1",
       "ldraw:272"
+    ],
+    "widthStuds": 1
+  },
+  {
+    "bricklinkId": "3040",
+    "family": "slope_45",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3040b",
+    "heightPlates": 3,
+    "ldrawId": "3040b",
+    "lengthStuds": 2,
+    "name": "Slope Brick 45 2 x 1",
+    "partId": "3040b",
+    "shape": "slope_45_2x1",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:19",
+      "ldraw:71"
     ],
     "widthStuds": 1
   },

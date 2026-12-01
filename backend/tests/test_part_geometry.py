@@ -20,6 +20,8 @@ SOURCE_DIRECTORY = Path(__file__).resolve().parents[2] / "part_geometry" / "ldra
         ("15068", "15068.dat", (2.0, 2.0, 2.000008)),
         ("41769", "41769a.dat", (4.0, 2.0, 1.5)),
         ("41770", "41770a.dat", (4.0, 2.0, 1.5)),
+        ("11477", "11477.dat", (2.0, 1.0, 2.000008)),
+        ("3040b", "3040b.dat", (2.0, 1.0, 3.5)),
     ],
 )
 def test_real_part_geometry_is_valid_and_reproducible(
@@ -46,7 +48,7 @@ def test_real_part_geometry_is_valid_and_reproducible(
 def test_catalogue_geometry_references_resolve() -> None:
     supported = {part.part_id: part for part in ALL_PARTS if part.geometry_asset is not None}
 
-    assert set(supported) == {"3001", "4286", "15068", "41769", "41770"}
+    assert set(supported) == {"3001", "4286", "15068", "41769", "41770", "11477", "3040b"}
     for part_id, part in supported.items():
         assert load_part_geometry(part.geometry_asset) is not None
         if part_id in {"41769", "41770"}:

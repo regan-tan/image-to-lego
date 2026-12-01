@@ -7,6 +7,7 @@ import {
   rectangularStudRenderPositions,
 } from "./legoRenderGeometry";
 import { legoModelSchema, type LegoModel } from "./schemas/legoModels";
+import { aggregateLegoPlacements, createLegoPartsList, createPurchaseReadyPartsList } from "./legoPartsList";
 
 const model = {
   partCount: 1,
@@ -16,6 +17,47 @@ const model = {
 } satisfies LegoModel;
 
 describe("placementRenderGeometry", () => {
+  it.each([
+    ["11477", "curved_slope_2x1", 2, "11477"],
+    ["3040b", "slope_45_2x1", 3, "3040"],
+  ] as const)("preserves %s artifact, inventory and viewer fallback contracts", (partId, shape, heightPlates, bricklinkId) => {
+    const placement = {
+      brickType: partId === "11477" ? "curved_1x2" : "slope_1x2",
+      partId, shape, geometryAsset: partId,
+      dimensions: { lengthStuds: 2, widthStuds: 1, heightPlates },
+      position: { x: 0, y: 0, z: 0 }, orientationDegrees: 0 as const,
+      color: "light_bluish_gray", colorId: "ldraw:71",
+      externalIds: { bricklink: { partId: bricklinkId, colorId: 86 } },
+      partColorVerified: true,
+    };
+    const artifact = {
+      ...model, partCount: 1, placements: [placement],
+      metadata: { ...model.metadata, algorithmVersion: "geometry-first-v8.4" },
+    };
+    const parsed = legoModelSchema.parse(JSON.parse(JSON.stringify(artifact)));
+    expect(parsed).toEqual(artifact);
+    expect(createLegoPartsList(parsed)).toMatchObject({
+      valid: true, totalPartCount: 1,
+      parts: [expect.objectContaining({ partId, quantity: 1, externalIds: placement.externalIds })],
+    });
+    const sourcing = createPurchaseReadyPartsList(
+      aggregateLegoPlacements(parsed.placements), parsed.metadata.algorithmVersion, "catalogue-v1",
+    );
+    expect(sourcing.parts).toEqual([]);
+    expect(sourcing.unresolvedParts[0]?.reason).toBe("unsupported_algorithm_version");
+    // These assets were never registered in the browser. Consolidation must not
+    // silently replace the historical fallback or grant production sourcing.
+    expect(generatedPartRenderGeometry(parsed.placements[0], parsed)).toBeNull();
+    expect(placementRenderGeometry(parsed.placements[0], parsed).size).toEqual([
+      2, expect.closeTo(heightPlates * 0.4), 1,
+    ]);
+    // The historical curved_1x2 fallback adds two generic studs. Correcting that
+    // visual mismatch belongs with authored browser registration, not identity.
+    expect(rectangularStudRenderPositions(parsed.placements[0], parsed)).toHaveLength(
+      partId === "11477" ? 2 : 0,
+    );
+  });
+
   it("accepts legacy brick-height artifacts", () => {
     expect(legoModelSchema.parse(model)).toEqual(model);
   });

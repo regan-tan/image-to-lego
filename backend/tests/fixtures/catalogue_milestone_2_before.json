@@ -1,0 +1,2238 @@
+{
+  "allParts": [
+    {
+      "bricklink_id": "15068",
+      "family": "curved_slope",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "15068",
+      "height_plates": 2,
+      "ldraw_id": "15068",
+      "length_studs": 2,
+      "name": "Slope Brick Curved 2 x 2 x 0.667",
+      "part_id": "15068",
+      "shape": "curved_slope_2x2",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3001",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 0,
+      "geometry_asset": "3001",
+      "height_plates": 3,
+      "ldraw_id": "3001",
+      "length_studs": 4,
+      "name": "Brick 2 x 4",
+      "part_id": "3001",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3002",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 1,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": "3002",
+      "length_studs": 3,
+      "name": "Brick 2 x 3",
+      "part_id": "3002",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3003",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 2,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": "3003",
+      "length_studs": 2,
+      "name": "Brick 2 x 2",
+      "part_id": "3003",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3004",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 7,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": null,
+      "length_studs": 2,
+      "name": "Brick 1 x 2",
+      "part_id": "3004",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3005",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 10,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": null,
+      "length_studs": 1,
+      "name": "Brick 1 x 1",
+      "part_id": "3005",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3010",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 3,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": "3010",
+      "length_studs": 4,
+      "name": "Brick 1 x 4",
+      "part_id": "3010",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3020",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 5,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3020",
+      "length_studs": 4,
+      "name": "Plate 2 x 4",
+      "part_id": "3020",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3021",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 6,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3021",
+      "length_studs": 3,
+      "name": "Plate 2 x 3",
+      "part_id": "3021",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3022",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 8,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3022",
+      "length_studs": 2,
+      "name": "Plate 2 x 2",
+      "part_id": "3022",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "3023",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 12,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": "3023b",
+      "length_studs": 2,
+      "name": "Plate 1 x 2",
+      "part_id": "3023",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3024",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 13,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": null,
+      "length_studs": 1,
+      "name": "Plate 1 x 1",
+      "part_id": "3024",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3622",
+      "family": "brick",
+      "fitter_enabled": true,
+      "fitter_order": 4,
+      "geometry_asset": null,
+      "height_plates": 3,
+      "ldraw_id": null,
+      "length_studs": 3,
+      "name": "Brick 1 x 3",
+      "part_id": "3622",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3623",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 11,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": null,
+      "length_studs": 3,
+      "name": "Plate 1 x 3",
+      "part_id": "3623",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "3710",
+      "family": "plate",
+      "fitter_enabled": true,
+      "fitter_order": 9,
+      "geometry_asset": null,
+      "height_plates": 1,
+      "ldraw_id": null,
+      "length_studs": 4,
+      "name": "Plate 1 x 4",
+      "part_id": "3710",
+      "shape": "rectangular",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    },
+    {
+      "bricklink_id": "41769",
+      "family": "wedge_plate",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "41769",
+      "height_plates": 1,
+      "ldraw_id": "41769a",
+      "length_studs": 4,
+      "name": "Wedge, Plate 4 x 2 Right",
+      "part_id": "41769",
+      "shape": "wedge_plate_4x2_right",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "41770",
+      "family": "wedge_plate",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "41770",
+      "height_plates": 1,
+      "ldraw_id": "41770a",
+      "length_studs": 4,
+      "name": "Wedge, Plate 4 x 2 Left",
+      "part_id": "41770",
+      "shape": "wedge_plate_4x2_left",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    {
+      "bricklink_id": "4286",
+      "family": "slope_33",
+      "fitter_enabled": true,
+      "fitter_order": 14,
+      "geometry_asset": "4286",
+      "height_plates": 3,
+      "ldraw_id": "4286",
+      "length_studs": 3,
+      "name": "Slope 33 3 x 1",
+      "part_id": "4286",
+      "shape": "slope_33_3x1",
+      "slope_profile": "rise_33_3",
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 1
+    }
+  ],
+  "assets": {
+    "11477.json": "ac7288e99a05fc3aba1cf24fecfcd3ab0d2e00b788b771a239d8b5506cd03a4d",
+    "15068.json": "2d23f0315c53d994895ccdab55ed6542f6d20bfe800b614ec7e78fa454a3949a",
+    "3001.json": "544927f8d87678a76411b00a30b50a154463f0e926e774a7a72faf5d6f38238b",
+    "3002.json": "b90cd82a355ecb930a1f412beeadd8eeeb41510dc394165a96aa834c9f2f3177",
+    "3003.json": "fc6ff83c7fa5959ba93a7f8cd5a051111d420b001dc262cfca00efcfde00ab4d",
+    "3004.json": "dc9ca833dfc10be6b4992d9c78f656e4e222a110cdc3e645de0bcee801e1cf91",
+    "3005.json": "078adc8070f45e913a7187b2d2345a184ebbc757e54fba74ed2d372dbf07c824",
+    "3010.json": "1d4bd7c857c02fd88336df3e05f77235cac23b2f1583ba25e265a5112eb90481",
+    "3020.json": "ff091d4d6503c31a5c62e702fbef2b541c96b31405d9875343f36762835e0ddb",
+    "3021.json": "69ee5ab7802472d02891dfbdd877b5755f211cf438c9c9ed7ca4a86786abaa89",
+    "3022.json": "2e87f48650766380d19721c606e93ec6fd768dfc4fe508f8a868ca6c892d5446",
+    "3023.json": "3f320bdc9b45c0f24cf15947814cef917fa453a499c47e50795cbf86e6005764",
+    "3024.json": "f28b4baaea1eaaf0cadee11499f7030df36343c93c8486cc8efdc8252d4a71ed",
+    "3040b.json": "09f1a32765626d13364a133dbd3013d8df7dca4776b431c3cb67f2a7fe360eee",
+    "3622.json": "7adaf6c890cc69873b8e05cf5e4ae2e5b771cb8e88cce84301f96482c72b10c3",
+    "3623.json": "f5c8f5b6354376bf38662a6e6cf4fdb6b51ce4898ff84e76fa40d4be1a16ca38",
+    "3710.json": "dae6c2d3f9dbf081b6c5e80b069e036bdf0b80d77b2d0aa0d3cef9491940ecb6",
+    "41769.json": "a0e9fad37353af27f0e33b67db62a205f6ba4c6e4410089987ce576596e707cc",
+    "41770.json": "5f11777e9edc341498c0b523afe131d192e6afcfe3f63716a560a1fd1100b1ac",
+    "4286.json": "57e23c4b794d5c89e0edb5ac4ee5f966c061db2e666cc90be4be7ae0ab6848f7"
+  },
+  "baselineCommit": "12f9c4fcad01cdfb31f3ed03a230bd4d77729407",
+  "eligible": {
+    "False": [
+      "3001",
+      "3002",
+      "3003",
+      "3010",
+      "3622",
+      "3020",
+      "3021",
+      "3004",
+      "3022",
+      "3710",
+      "3005",
+      "3623",
+      "3023",
+      "3024",
+      "4286"
+    ],
+    "True": [
+      "3001",
+      "3002",
+      "3003",
+      "3010",
+      "3622",
+      "3020",
+      "3021",
+      "3004",
+      "3022",
+      "3710",
+      "3005",
+      "3623",
+      "3023",
+      "3024",
+      "4286",
+      "11477",
+      "15068",
+      "3040b"
+    ]
+  },
+  "extraGeometry": {
+    "11477": {
+      "poses": {
+        "0": {
+          "centerCells": [
+            [
+              [
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ]
+            ]
+          ]
+        },
+        "180": {
+          "centerCells": [
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                false
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                3.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                true
+              ]
+            ]
+          ]
+        },
+        "270": {
+          "centerCells": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                true,
+                true
+              ],
+              [
+                false,
+                true
+              ]
+            ]
+          ]
+        },
+        "90": {
+          "centerCells": [
+            [
+              [
+                false,
+                true
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                4.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                false,
+                true
+              ],
+              [
+                true,
+                true
+              ]
+            ]
+          ]
+        }
+      },
+      "trianglesSha256": "e4edc0eead8adea9dcd279b923b2e642c834964e79476d5b525801d2790bc497"
+    },
+    "15068": {
+      "poses": {
+        "0": {
+          "centerCells": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                false
+              ],
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                3.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                true,
+                true
+              ],
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                true
+              ],
+              [
+                false,
+                true
+              ]
+            ]
+          ]
+        },
+        "180": {
+          "centerCells": [
+            [
+              [
+                false,
+                true
+              ],
+              [
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                3.5,
+                4.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                2.5,
+                4.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                false,
+                true
+              ],
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ],
+              [
+                true,
+                true
+              ]
+            ]
+          ]
+        },
+        "270": {
+          "centerCells": [
+            [
+              [
+                false,
+                true
+              ],
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                3.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                3.5,
+                4.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                false,
+                true
+              ],
+              [
+                false,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                true
+              ],
+              [
+                true,
+                true
+              ]
+            ]
+          ]
+        },
+        "90": {
+          "centerCells": [
+            [
+              [
+                true,
+                false
+              ],
+              [
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ],
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                4.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [],
+          "volumeCells": [
+            [
+              [
+                true,
+                true
+              ],
+              [
+                true,
+                true
+              ]
+            ],
+            [
+              [
+                false,
+                true
+              ],
+              [
+                false,
+                true
+              ]
+            ]
+          ]
+        }
+      },
+      "trianglesSha256": "99f48d68e491d39a694ac3b3630bd96e523a1e7f6f648915349587ee8588cdca"
+    },
+    "3040b": {
+      "poses": {
+        "0": {
+          "centerCells": [
+            [
+              [
+                true,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                3.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [
+            {
+              "coordinate": [
+                3.5,
+                3.5,
+                7.0
+              ],
+              "direction": "+Z",
+              "interface_kind": "male_stud",
+              "provenance": "source_backed"
+            }
+          ],
+          "volumeCells": [
+            [
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          ]
+        },
+        "180": {
+          "centerCells": [
+            [
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                true,
+                false
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                3.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                7.0
+              ],
+              "direction": "+Z",
+              "interface_kind": "male_stud",
+              "provenance": "source_backed"
+            }
+          ],
+          "volumeCells": [
+            [
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            [
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          ]
+        },
+        "270": {
+          "centerCells": [
+            [
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                2.5,
+                4.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [
+            {
+              "coordinate": [
+                2.5,
+                4.5,
+                7.0
+              ],
+              "direction": "+Z",
+              "interface_kind": "male_stud",
+              "provenance": "source_backed"
+            }
+          ],
+          "volumeCells": [
+            [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          ]
+        },
+        "90": {
+          "centerCells": [
+            [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                false
+              ]
+            ]
+          ],
+          "receivers": [
+            {
+              "coordinate": [
+                2.5,
+                4.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            },
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                4.0
+              ],
+              "direction": "-Z",
+              "interface_kind": "stud_receiver",
+              "provenance": "curated_verified"
+            }
+          ],
+          "studs": [
+            {
+              "coordinate": [
+                2.5,
+                3.5,
+                7.0
+              ],
+              "direction": "+Z",
+              "interface_kind": "male_stud",
+              "provenance": "source_backed"
+            }
+          ],
+          "volumeCells": [
+            [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          ]
+        }
+      },
+      "trianglesSha256": "1392b2a9062ef99fd75fe9163a933e75f53ca666218f5db9eda6ca4d3d283755"
+    }
+  },
+  "extraParts": {
+    "11477": {
+      "bricklink_id": "11477",
+      "family": "curved_slope",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "11477",
+      "height_plates": 2,
+      "ldraw_id": "11477",
+      "length_studs": 2,
+      "name": "Slope Brick Curved 2 x 1",
+      "part_id": "11477",
+      "shape": "curved_slope_2x1",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:70",
+        "ldraw:71"
+      ],
+      "width_studs": 1
+    },
+    "15068": {
+      "bricklink_id": "15068",
+      "family": "curved_slope",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "15068",
+      "height_plates": 2,
+      "ldraw_id": "15068",
+      "length_studs": 2,
+      "name": "Slope Brick Curved 2 x 2 x 0.667",
+      "part_id": "15068",
+      "shape": "curved_slope_2x2",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:1",
+        "ldraw:14",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:2",
+        "ldraw:25",
+        "ldraw:27",
+        "ldraw:272",
+        "ldraw:288",
+        "ldraw:308",
+        "ldraw:320",
+        "ldraw:4",
+        "ldraw:70",
+        "ldraw:71",
+        "ldraw:72"
+      ],
+      "width_studs": 2
+    },
+    "3040b": {
+      "bricklink_id": "3040",
+      "family": "slope_45",
+      "fitter_enabled": false,
+      "fitter_order": null,
+      "geometry_asset": "3040b",
+      "height_plates": 3,
+      "ldraw_id": "3040b",
+      "length_studs": 2,
+      "name": "Slope Brick 45 2 x 1",
+      "part_id": "3040b",
+      "shape": "slope_45_2x1",
+      "slope_profile": null,
+      "verified_color_ids": [
+        "ldraw:0",
+        "ldraw:15",
+        "ldraw:19",
+        "ldraw:71"
+      ],
+      "width_studs": 1
+    }
+  },
+  "fitterIds": [
+    "3001",
+    "3002",
+    "3003",
+    "3010",
+    "3622",
+    "3020",
+    "3021",
+    "3004",
+    "3022",
+    "3710",
+    "3005",
+    "3623",
+    "3023",
+    "3024",
+    "4286"
+  ],
+  "frames": {
+    "11477": {
+      "ldraw_id": "11477",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        0.5,
+        0.0
+      ],
+      "long_axis": "z",
+      "part_id": "11477"
+    },
+    "15068": {
+      "ldraw_id": "15068",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "long_axis": "x",
+      "part_id": "15068"
+    },
+    "3001": {
+      "ldraw_id": "3001",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3001"
+    },
+    "3002": {
+      "ldraw_id": "3002",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        1.0,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3002"
+    },
+    "3003": {
+      "ldraw_id": "3003",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        1.0,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3003"
+    },
+    "3004": {
+      "ldraw_id": "3004",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3004"
+    },
+    "3005": {
+      "ldraw_id": "3005",
+      "ldraw_origin_in_part_local": [
+        0.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3005"
+    },
+    "3010": {
+      "ldraw_id": "3010",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3010"
+    },
+    "3020": {
+      "ldraw_id": "3020",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3020"
+    },
+    "3021": {
+      "ldraw_id": "3021",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        1.0,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3021"
+    },
+    "3022": {
+      "ldraw_id": "3022",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3022"
+    },
+    "3023": {
+      "ldraw_id": "3023b",
+      "ldraw_origin_in_part_local": [
+        1.0,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3023"
+    },
+    "3024": {
+      "ldraw_id": "3024",
+      "ldraw_origin_in_part_local": [
+        0.5,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3024"
+    },
+    "3040b": {
+      "ldraw_id": "3040b",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "z",
+      "part_id": "3040b"
+    },
+    "3622": {
+      "ldraw_id": "3622",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "x",
+      "part_id": "3622"
+    },
+    "3623": {
+      "ldraw_id": "3623",
+      "ldraw_origin_in_part_local": [
+        1.5,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3623"
+    },
+    "3710": {
+      "ldraw_id": "3710",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        0.5,
+        1.0
+      ],
+      "long_axis": "x",
+      "part_id": "3710"
+    },
+    "41769": {
+      "ldraw_id": "41769a",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "z",
+      "part_id": "41769"
+    },
+    "41770": {
+      "ldraw_id": "41770a",
+      "ldraw_origin_in_part_local": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "long_axis": "z",
+      "part_id": "41770"
+    },
+    "4286": {
+      "ldraw_id": "4286",
+      "ldraw_origin_in_part_local": [
+        2.5,
+        0.5,
+        3.0
+      ],
+      "long_axis": "z",
+      "part_id": "4286"
+    }
+  },
+  "lateralAdapters": {
+    "4070": {
+      "bodies": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            20,
+            4
+          ]
+        ],
+        [
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            20,
+            20,
+            24
+          ]
+        ]
+      ],
+      "lateral_studs": [
+        [
+          10,
+          4,
+          14
+        ]
+      ],
+      "source_origin": [
+        10,
+        10,
+        24
+      ],
+      "upright_receivers": [
+        [
+          10,
+          10,
+          0
+        ]
+      ]
+    },
+    "87087": {
+      "bodies": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            20,
+            24
+          ]
+        ]
+      ],
+      "lateral_studs": [
+        [
+          10,
+          0,
+          14
+        ]
+      ],
+      "source_origin": [
+        10,
+        10,
+        24
+      ],
+      "upright_receivers": [
+        [
+          10,
+          10,
+          0
+        ]
+      ]
+    },
+    "99207": {
+      "bodies": [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            40,
+            20,
+            8
+          ]
+        ],
+        [
+          [
+            0,
+            -4,
+            0
+          ],
+          [
+            40,
+            0,
+            40
+          ]
+        ]
+      ],
+      "lateral_studs": [
+        [
+          10,
+          -4,
+          10
+        ],
+        [
+          30,
+          -4,
+          10
+        ],
+        [
+          10,
+          -4,
+          30
+        ],
+        [
+          30,
+          -4,
+          30
+        ]
+      ],
+      "source_origin": [
+        20,
+        10,
+        8
+      ],
+      "upright_receivers": [
+        [
+          10,
+          10,
+          0
+        ],
+        [
+          30,
+          10,
+          0
+        ]
+      ]
+    }
+  },
+  "offsetPairs": [
+    [
+      "15573",
+      "3024"
+    ],
+    [
+      "3023",
+      "15573"
+    ],
+    [
+      "3023",
+      "3023"
+    ],
+    [
+      "3023",
+      "3024"
+    ],
+    [
+      "3024",
+      "3024"
+    ]
+  ],
+  "offsetRegistry": {
+    "15573": {
+      "ldraw_id": "15573",
+      "length": 40,
+      "receivers": [
+        10,
+        30
+      ],
+      "required_supports": 2,
+      "studs": [
+        20
+      ]
+    },
+    "3023": {
+      "ldraw_id": "3023b",
+      "length": 40,
+      "receivers": [
+        10,
+        30
+      ],
+      "required_supports": 1,
+      "studs": [
+        10,
+        30
+      ]
+    },
+    "3024": {
+      "ldraw_id": "3024",
+      "length": 20,
+      "receivers": [
+        10
+      ],
+      "required_supports": 1,
+      "studs": [
+        10
+      ]
+    }
+  },
+  "sourceTreeSha256": "be03c2314552e0516e79150865ab4b42792fa7859fe44f0467657769a4132085",
+  "supplementalPairs": [
+    [
+      "11477",
+      "ldraw:28",
+      6101254
+    ],
+    [
+      "11477",
+      "ldraw:84",
+      6167646
+    ],
+    [
+      "15068",
+      "ldraw:78",
+      6480363
+    ],
+    [
+      "15068",
+      "ldraw:84",
+      6312473
+    ],
+    [
+      "3001",
+      "ldraw:28",
+      4497066
+    ],
+    [
+      "3001",
+      "ldraw:335",
+      4166636
+    ],
+    [
+      "3001",
+      "ldraw:484",
+      6212082
+    ],
+    [
+      "3001",
+      "ldraw:84",
+      6135191
+    ],
+    [
+      "3002",
+      "ldraw:484",
+      6536259
+    ],
+    [
+      "3003",
+      "ldraw:28",
+      4497068
+    ],
+    [
+      "3003",
+      "ldraw:335",
+      4166634
+    ],
+    [
+      "3003",
+      "ldraw:484",
+      6212081
+    ],
+    [
+      "3003",
+      "ldraw:78",
+      6297283
+    ],
+    [
+      "3003",
+      "ldraw:84",
+      6058085
+    ],
+    [
+      "3004",
+      "ldraw:28",
+      4521914
+    ],
+    [
+      "3004",
+      "ldraw:335",
+      4164238
+    ],
+    [
+      "3004",
+      "ldraw:484",
+      4579659
+    ],
+    [
+      "3004",
+      "ldraw:78",
+      6369189
+    ],
+    [
+      "3004",
+      "ldraw:84",
+      4569382
+    ],
+    [
+      "3004",
+      "ldraw:92",
+      6330371
+    ],
+    [
+      "3005",
+      "ldraw:28",
+      6001824
+    ],
+    [
+      "3005",
+      "ldraw:484",
+      6254484
+    ],
+    [
+      "3005",
+      "ldraw:78",
+      6369191
+    ],
+    [
+      "3005",
+      "ldraw:84",
+      6057986
+    ],
+    [
+      "3005",
+      "ldraw:92",
+      6330369
+    ],
+    [
+      "3010",
+      "ldraw:28",
+      6001822
+    ],
+    [
+      "3010",
+      "ldraw:484",
+      6223040
+    ],
+    [
+      "3010",
+      "ldraw:78",
+      6378419
+    ],
+    [
+      "3010",
+      "ldraw:84",
+      6047565
+    ],
+    [
+      "3010",
+      "ldraw:92",
+      6530044
+    ],
+    [
+      "3020",
+      "ldraw:28",
+      4267874
+    ],
+    [
+      "3020",
+      "ldraw:484",
+      4535928
+    ],
+    [
+      "3020",
+      "ldraw:78",
+      6560053
+    ],
+    [
+      "3020",
+      "ldraw:84",
+      6093494
+    ],
+    [
+      "3020",
+      "ldraw:92",
+      6074312
+    ],
+    [
+      "3021",
+      "ldraw:28",
+      6015192
+    ],
+    [
+      "3021",
+      "ldraw:484",
+      6359717
+    ],
+    [
+      "3021",
+      "ldraw:78",
+      6357789
+    ],
+    [
+      "3021",
+      "ldraw:84",
+      6334099
+    ],
+    [
+      "3022",
+      "ldraw:28",
+      6047415
+    ],
+    [
+      "3022",
+      "ldraw:484",
+      4615606
+    ],
+    [
+      "3022",
+      "ldraw:84",
+      6056383
+    ],
+    [
+      "3023",
+      "ldraw:28",
+      4528604
+    ],
+    [
+      "3023",
+      "ldraw:335",
+      4188133
+    ],
+    [
+      "3023",
+      "ldraw:484",
+      4570877
+    ],
+    [
+      "3023",
+      "ldraw:78",
+      6369188
+    ],
+    [
+      "3023",
+      "ldraw:84",
+      6218360
+    ],
+    [
+      "3023",
+      "ldraw:92",
+      6330401
+    ],
+    [
+      "3024",
+      "ldraw:28",
+      4549436
+    ],
+    [
+      "3024",
+      "ldraw:484",
+      6186012
+    ],
+    [
+      "3024",
+      "ldraw:78",
+      6357797
+    ],
+    [
+      "3024",
+      "ldraw:84",
+      6215606
+    ],
+    [
+      "3024",
+      "ldraw:92",
+      6330584
+    ],
+    [
+      "3040b",
+      "ldraw:84",
+      6058135
+    ],
+    [
+      "3622",
+      "ldraw:484",
+      6263221
+    ],
+    [
+      "3622",
+      "ldraw:78",
+      6357794
+    ],
+    [
+      "3622",
+      "ldraw:84",
+      6192922
+    ],
+    [
+      "3623",
+      "ldraw:28",
+      6132768
+    ],
+    [
+      "3623",
+      "ldraw:484",
+      6186007
+    ],
+    [
+      "3623",
+      "ldraw:78",
+      6501239
+    ],
+    [
+      "3623",
+      "ldraw:84",
+      6590759
+    ],
+    [
+      "3710",
+      "ldraw:28",
+      4626904
+    ],
+    [
+      "3710",
+      "ldraw:484",
+      6074892
+    ],
+    [
+      "3710",
+      "ldraw:78",
+      6440965
+    ],
+    [
+      "3710",
+      "ldraw:84",
+      6167700
+    ],
+    [
+      "3710",
+      "ldraw:92",
+      6550606
+    ],
+    [
+      "4286",
+      "ldraw:28",
+      6015454
+    ],
+    [
+      "4286",
+      "ldraw:335",
+      4143692
+    ],
+    [
+      "4286",
+      "ldraw:484",
+      6610300
+    ],
+    [
+      "4286",
+      "ldraw:84",
+      6403913
+    ]
+  ]
+}
