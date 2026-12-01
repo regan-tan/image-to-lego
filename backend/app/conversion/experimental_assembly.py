@@ -108,6 +108,7 @@ class Geometry:
     coverage: frozenset[MicroCell]
     bounds: Bounds
     positive_volume: frozenset[MicroCell]
+    triangles: np.ndarray
 
 
 def geometry(placement: BrickPlacement) -> Geometry:
@@ -145,7 +146,7 @@ def geometry(placement: BrickPlacement) -> Geometry:
             cell
             for cell in coverage
             if any(
-                q._prisms_overlap(unit_box + np.asarray(cell) * q.MM_SCALE / 4, prism)
+                prisms_overlap(unit_box + np.asarray(cell) * q.MM_SCALE / 4, prism)
                 for prism in bodies
             )
         )
@@ -156,6 +157,7 @@ def geometry(placement: BrickPlacement) -> Geometry:
         coverage,
         (tuple(vertices.min(0)), tuple(vertices.max(0))),
         positive_volume,
+        freeze(legacy.placement_triangles(placement)),
     )
 
 
@@ -225,6 +227,7 @@ class GeometryCache:
                 (x + offset[0] * 4, y + offset[1] * 4, z + offset[2] * 4)
                 for x, y, z in base.positive_volume
             ),
+            freeze(legacy.placement_triangles(placement)),
         )
         self.entries[key] = result
         self.misses += 1
@@ -248,6 +251,7 @@ def buckets(bounds: Bounds) -> Iterator[tuple[int, int, int]]:
 class SpatialIndex:
     bins: Mapping[tuple[int, int, int], frozenset[int]]
     bounds: Mapping[int, Bounds]
+    entries: int
 
     @classmethod
     def build(cls, shapes: Mapping[int, Geometry], work: Work) -> "SpatialIndex":
@@ -264,7 +268,36 @@ class SpatialIndex:
         return cls(
             MappingProxyType({k: frozenset(v) for k, v in bins.items()}),
             MappingProxyType({k: v.bounds for k, v in shapes.items()}),
+            entries,
         )
+
+    def updated(
+        self, removed: set[int], added: Mapping[int, Geometry], work: Work
+    ) -> "SpatialIndex":
+        # Copy mapping references, sharing immutable untouched memberships. Only
+        # buckets touched by this transaction allocate replacement owner sets.
+        bins = dict(self.bins)
+        bounds = dict(self.bounds)
+        entries = self.entries
+        for owner in sorted(removed):
+            for bucket in buckets(bounds.pop(owner)):
+                members = bins[bucket] - {owner}
+                entries -= 1
+                if members:
+                    bins[bucket] = members
+                else:
+                    del bins[bucket]
+                work.charge("index membership changes")
+        for owner, shape in added.items():
+            bounds[owner] = shape.bounds
+            for bucket in buckets(shape.bounds):
+                entries += 1
+                if entries > work.limits.spatial_entries:
+                    raise WorkLimit("spatial entry limit")
+                bins[bucket] = bins.get(bucket, frozenset()) | {owner}
+                work.charge("index membership changes")
+        work.charge("index updates")
+        return SpatialIndex(MappingProxyType(bins), MappingProxyType(bounds), entries)
 
     def query(self, bounds: Bounds, work: Work) -> tuple[int, ...]:
         owners: set[int] = set()
@@ -288,9 +321,48 @@ def sweep_pairs(shapes: Mapping[int, Geometry], work: Work) -> Iterator[tuple[in
         active.append(owner)
 
 
+def prisms_overlap(first: np.ndarray, second: np.ndarray) -> bool:
+    """Reviewed SAT, batching only cross products; axis order/math are unchanged.
+
+    The original qualification function remains the exhaustive reference. No
+    axes are deduplicated and scalar projection/roundoff decisions stay exact.
+    """
+    if np.any(
+        np.minimum(first.max(axis=0), second.max(axis=0))
+        <= np.maximum(first.min(axis=0), second.min(axis=0))
+    ):
+        return False
+    faces = np.asarray(q._FACES)
+    edges = np.asarray(q._EDGES)
+    first_edges = first[edges[:, 1]] - first[edges[:, 0]]
+    second_edges = second[edges[:, 1]] - second[edges[:, 0]]
+    axes = np.concatenate(
+        (
+            np.cross(
+                first[faces[:, 1]] - first[faces[:, 0]], first[faces[:, 2]] - first[faces[:, 0]]
+            ),
+            np.cross(
+                second[faces[:, 1]] - second[faces[:, 0]], second[faces[:, 2]] - second[faces[:, 0]]
+            ),
+            np.cross(first_edges[:, None, :], second_edges[None, :, :]).reshape(-1, 3),
+        )
+    )
+    for axis in axes:
+        length = float(np.linalg.norm(axis))
+        if length == 0:
+            continue
+        projection_a, projection_b = first @ (axis / length), second @ (axis / length)
+        separation = min(projection_a.max(), projection_b.max()) - max(
+            projection_a.min(), projection_b.min()
+        )
+        if separation < -q.SEPARATION_ROUNDOFF_MM or separation == 0:
+            return False
+    return True
+
+
 def overlap(a: np.ndarray, b: np.ndarray, work: Work) -> bool:
     work.charge("SAT calls")
-    return q._prisms_overlap(a, b)
+    return prisms_overlap(a, b)
 
 
 def pair_edges(
@@ -412,8 +484,7 @@ class Assembly:
         placements = dict(enumerate(parts))
         shapes = {i: cache.get(p, work) for i, p in placements.items()}
         check_coverage(shapes, work)
-        edges = complete_validation(placements, shapes, allowed, protected, work)
-        grounded, groups = graph_state(placements, edges, work)
+        edges, grounded, groups = complete_validation(placements, shapes, allowed, protected, work)
         return cls(
             MappingProxyType(placements),
             MappingProxyType(shapes),
@@ -495,7 +566,7 @@ class Assembly:
         prospective = Assembly(
             MappingProxyType(placements),
             MappingProxyType(shapes),
-            SpatialIndex.build(shapes, work),
+            self.spatial.updated(removed, {i: shapes[i] for i in sorted(added_ids)}, work),
             frozen_edges,
             grounded,
             groups,
@@ -516,8 +587,9 @@ class Assembly:
             raise ValueError("part budget")
         rebuilt = GeometryCache()
         shapes = {i: rebuilt.get(p, work) for i, p in self.placements.items()}
-        edges = complete_validation(self.placements, shapes, self.allowed, self.protected, work)
-        grounded, groups = graph_state(self.placements, edges, work)
+        edges, grounded, groups = complete_validation(
+            self.placements, shapes, self.allowed, self.protected, work
+        )
         if edges != self.edges or grounded != self.grounded or set(groups) != set(self.groups):
             raise ValueError("independent state disagreement")
         work.charge("independent audits")
@@ -534,14 +606,15 @@ def complete_validation(
     allowed: np.ndarray,
     protected: frozenset[MicroCell],
     work: Work,
-) -> frozenset[Edge]:
+) -> tuple[frozenset[Edge], frozenset[int], tuple[frozenset[int], ...]]:
     for i, p in placements.items():
         permissions(p, shapes[i], allowed, protected, work)
     edges: set[Edge] = set()
     for a, b in sweep_pairs(shapes, work):
         edges.update(pair_edges(a, b, placements, shapes, work))
-    graph_state(placements, frozenset(edges), work)
-    return frozenset(edges)
+    frozen_edges = frozenset(edges)
+    grounded, groups = graph_state(placements, frozen_edges, work)
+    return frozen_edges, grounded, groups
 
 
 def dependencies(

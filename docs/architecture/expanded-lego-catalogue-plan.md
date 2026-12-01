@@ -21,7 +21,11 @@ scope. Full-envelope local owner replacement requires complete assembly checks
 and unchanged ray-gain selection. Partial historical owner removal, curved
 historical stock and specialised-to-specialised mating remain blocked. M5A
 defaults, historical algorithms, source assets, scoring and eligibility remain
-unchanged. M6A.2 scalability and M6A.3 ranking work are not implemented.
+unchanged. [M6A.2](../testing/expanded-lego-catalogue-milestone-6a2.md) implements
+the separate opt-in indexed iterative adapter. The bounded
+[M6A.2b performance review](../testing/expanded-lego-catalogue-milestone-6a2b.md)
+records its matched optimisation experiments. M6A.3 ranking work remains outside
+this scope; no production or historical eligibility is changed.
 
 Milestone 1 only. Audited 2026-11-30 on `feature/expanded-lego-catalog`.
 This is a proposal, not an accepted change to conversion behavior or a promotion decision.

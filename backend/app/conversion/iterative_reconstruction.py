@@ -108,12 +108,9 @@ def render(parts: tuple[BrickPlacement, ...], view: View, work: Work) -> Frame:
 def refresh(
     state: Assembly, frames: tuple[dict[str, View], ...], work: Work
 ) -> tuple[tuple[dict[str, View], ...], float, tuple[dict[str, np.ndarray], ...]]:
-    parts = tuple(state.placements.values())
+    mesh = np.concatenate([shape.triangles for shape in state.shapes.values()])
     triangle_owners = np.concatenate(
-        [
-            np.full(len(old.placement_triangles(p)), i, dtype=np.int64)
-            for i, p in state.placements.items()
-        ]
+        [np.full(len(state.shapes[i].triangles), i, dtype=np.int64) for i in state.placements]
     )
     refreshed = []
     owners = []
@@ -122,7 +119,7 @@ def refresh(
         views = {}
         owner_views = {}
         for name, view in region.items():
-            frame = render(parts, view, work)
+            frame = measured_raster(mesh, view.camera, work)
             # Source cameras and depth evidence are fixed throughout the run.
             views[name] = replace(view, assembly=frame)
             visible_owners = np.full(frame.face.shape, -1, dtype=np.int64)
@@ -144,11 +141,28 @@ def patch_gain(
     work: Work,
 ) -> tuple[float, int, list[float]]:
     """Unchanged V8.4 changed-ray objective, with multi-owner slab discovery."""
-    before = [old.placement_triangles(state.placements[i]) for i in sorted(removed)]
+    before = [state.shapes[i].triangles for i in sorted(removed)]
     after = [old.placement_triangles(p) for p in added]
     mesh = np.concatenate((*before, *after))
     low = np.maximum(0, np.floor(mesh.min(axis=(0, 1)) / q.MM_SCALE).astype(int) - 1)
     high = np.ceil(mesh.max(axis=(0, 1)) / q.MM_SCALE).astype(int) + 1
+    # Exact envelope slab predicate from M6A.2, evaluated once per axis instead
+    # of once per owner per view. This includes occluded retained geometry.
+    owners = tuple(i for i in state.placements if i not in removed)
+    sections = np.asarray(
+        [[(s.start, s.stop) for s in envelope(state.placements[i])] for i in owners]
+    ).reshape(-1, 3, 2)
+    contributing: dict[int, list[np.ndarray]] = {}
+    for axis in range(3):
+        dimensions = [a for a in range(3) if a != axis]
+        relevant = (
+            (sections[:, dimensions, 0] < high[dimensions])
+            & (low[dimensions] < sections[:, dimensions, 1])
+        ).all(axis=1)
+        contributing[axis] = [
+            state.shapes[i].triangles for i, keep in zip(owners, relevant, strict=True) if keep
+        ]
+    work.charge("ray owner visits", len(owners))
     rays = 0
     regional = []
     for region in frames:
@@ -161,14 +175,7 @@ def patch_gain(
             axis = int(np.argmax(np.abs(camera.basis[2])))
             # Discover every retained envelope in the ray slab, including bodies
             # hidden behind removed stock. Do not use only currently visible IDs.
-            retained = []
-            for i, p in state.placements.items():
-                work.charge("ray owner visits")
-                if i not in removed and all(
-                    a == axis or s.start < high[a] and low[a] < s.stop
-                    for a, s in enumerate(envelope(p))
-                ):
-                    retained.append(old.placement_triangles(p))
+            retained = contributing[axis]
 
             base = depth(retained, camera, work) if retained else -np.inf
             previous = (
