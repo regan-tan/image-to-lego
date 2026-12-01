@@ -180,6 +180,8 @@ The catalogue distinguishes **part identity**, **render/shape geometry**, **allo
 
 [Catalogue Milestone 5A](docs/testing/expanded-lego-catalogue-milestone-5a.md) adds a separate, default-disabled offline local reconstruction adapter for **54200, 3039 and 3298**, with controlled installations under reviewed nominal mechanical contracts. **50950 remains blocked**. Production routing and historical fitter eligibility are unchanged; exact mould/colour mechanics and principal-model fidelity remain unverified.
 
+[Milestone 6A.1](docs/testing/expanded-lego-catalogue-milestone-6a1.md) adds an explicit mixed-stock option for reviewed retained **3040b and 4286** bodies, including bounded whole-owner replacement. It preserves M5A defaults and the scoring objective. Authored visual measurements are reported separately from conservative-body scores; curved historical stock and specialised-to-specialised mating remain blocked.
+
 `stud-connectivity-v1` measures selected **vertical stud-to-underside contacts** for evaluated rectangular parts. `vertical-insertion-v1` analyzes a restricted straight-down insertion condition; `build-guide-v2` derives ordered steps and reports unresolved cases. These diagnostics do **not** establish clutch strength, gravity stability, collision-free hand assembly, accessibility from every direction, or official LEGO instruction quality. Slopes and other unevaluated shapes must not be silently counted as mechanically verified.
 
 ### What the fidelity metrics mean

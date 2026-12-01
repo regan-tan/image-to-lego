@@ -13,6 +13,7 @@ from time import monotonic
 
 import numpy as np
 
+from app.conversion import mixed_stock_qualification as mixed
 from app.conversion import specialised_qualification as q
 from app.conversion.core import BrickPlacement, GridPosition
 from app.conversion.mechanical_connectors import (
@@ -254,9 +255,12 @@ def support_plans(
     placement: BrickPlacement,
     retained: tuple[BrickPlacement, ...],
     limits: Limits,
+    *,
+    mixed_stock: bool = False,
 ) -> Iterator[tuple[BrickPlacement, ...]]:
+    geometry = mixed if mixed_stock else q
     yield ()
-    if any(q.nominal_contact(lower, placement) for lower in retained):
+    if any(geometry.nominal_contact(lower, placement) for lower in retained):
         return
     # Reuse V8.7's bounded rectangular column construction. No floating bridge
     # inference: every plan is independently checked against the actual assembly.
@@ -267,7 +271,7 @@ def support_plans(
         for drop in range(1, min(limits.support_drop, int(top)) + 1):
             column = _column(int(x - 0.5), int(y - 0.5), int(top) - drop, int(top))
             if column[0].position.z == 0 or any(
-                q.nominal_contact(lower, column[0]) for lower in retained
+                geometry.nominal_contact(lower, column[0]) for lower in retained
             ):
                 yield column
 
@@ -279,17 +283,22 @@ def validate_trial(
     allowed: np.ndarray,
     protected: frozenset[MicroCell],
     cap: int,
+    *,
+    mixed_stock: bool = False,
 ) -> tuple[str | None, list[str]]:
     """Ordered hard gates, followed by independent complete assembly validation."""
+    geometry = mixed if mixed_stock else q
+    historical = mixed.HISTORICAL_IDS if mixed_stock else frozenset()
     passed: list[str] = []
     trial = retained + added
     if any(
-        p.brick_type.part_id not in COUNTERPART_IDS | frozenset(EXPERIMENTAL_IDS) for p in trial
+        p.brick_type.part_id not in COUNTERPART_IDS | frozenset(EXPERIMENTAL_IDS) | historical
+        for p in trial
     ):
         return "unevaluated retained stock", passed
     try:
         for p in trial:
-            q._validate_placement(p)
+            geometry._validate_placement(p)
     except ValueError:
         return "identity or pose", passed
     if any(
@@ -330,7 +339,7 @@ def validate_trial(
         return "protected volume", passed
     # Protect interface volumes too, using the same conservative stud boxes.
     for p in added:
-        for _, box in q.stud_clearance_boxes_mm(p):
+        for _, box in geometry.stud_clearance_boxes_mm(p):
             low = np.floor(box.min(axis=0) / q.MM_SCALE * 4).astype(int)
             high = np.ceil(box.max(axis=0) / q.MM_SCALE * 4).astype(int)
             if any(
@@ -339,23 +348,23 @@ def validate_trial(
             ):
                 return "protected stud volume", passed
     passed.append("protected volume")
-    if any(q.bodies_overlap(p, other) for i, p in enumerate(trial) for other in trial[:i]):
+    if any(geometry.bodies_overlap(p, other) for i, p in enumerate(trial) for other in trial[:i]):
         return "body collision", passed
     passed.append("body collision")
     for p in trial:
-        for stud, box in q.stud_clearance_boxes_mm(p):
+        for stud, box in geometry.stud_clearance_boxes_mm(p):
             for other in trial:
                 if p is other:
                     continue
-                if any(q._prisms_overlap(box, prism) for prism in q.body_prisms_mm(other)):
+                if any(q._prisms_overlap(box, prism) for prism in geometry.body_prisms_mm(other)):
                     receivers = (
                         c
-                        for c in q.qualification_connectors(other)
+                        for c in geometry.qualification_connectors(other)
                         if c.interface_kind == MechanicalInterfaceKind.STUD_RECEIVER
                     )
                     if not matching_vertical_connectors(
                         (stud,), receivers
-                    ) or not q.nominal_contact(p, other):
+                    ) or not geometry.nominal_contact(p, other):
                         return "stud clearance", passed
     passed.extend(("stud clearance", "connector compatible"))
     grounded: set[int] = set()
@@ -363,7 +372,7 @@ def validate_trial(
         p = trial[i]
         if p.brick_type.part_id in EXPERIMENTAL_IDS and p.position.z == 0:
             return "support unreachable", passed
-        if p.position.z == 0 or any(q.nominal_contact(trial[j], p) for j in grounded):
+        if p.position.z == 0 or any(geometry.nominal_contact(trial[j], p) for j in grounded):
             grounded.add(i)
         else:
             return "support unreachable", passed
@@ -372,13 +381,15 @@ def validate_trial(
     for p in retained:
         for old in removed:
             for lower, upper, direction in ((old, p, True), (p, old, False)):
-                if q.nominal_contact(lower, upper) and not any(
-                    q.nominal_contact(new, p) if direction else q.nominal_contact(p, new)
+                if geometry.nominal_contact(lower, upper) and not any(
+                    geometry.nominal_contact(new, p)
+                    if direction
+                    else geometry.nominal_contact(p, new)
                     for new in added
                 ):
                     return "retained dependency", passed
-    before_links = nominal_links(baseline)
-    after_groups = components(nominal_links(trial))
+    before_links = nominal_links(baseline, mixed_stock=mixed_stock)
+    after_groups = components(nominal_links(trial, mixed_stock=mixed_stock))
     for group in components(before_links):
         survivors = {trial.index(baseline[i]) for i in group if baseline[i] in retained}
         if survivors and not any(survivors <= connected for connected in after_groups):
@@ -401,11 +412,14 @@ def validate_trial(
     return None, passed
 
 
-def nominal_links(placements: tuple[BrickPlacement, ...]) -> dict[int, set[int]]:
+def nominal_links(
+    placements: tuple[BrickPlacement, ...], *, mixed_stock: bool = False
+) -> dict[int, set[int]]:
+    geometry = mixed if mixed_stock else q
     links: dict[int, set[int]] = {i: set() for i in range(len(placements))}
     for i, p in enumerate(placements):
         for j, other in enumerate(placements[:i]):
-            if q.nominal_contact(p, other) or q.nominal_contact(other, p):
+            if geometry.nominal_contact(p, other) or geometry.nominal_contact(other, p):
                 links[i].add(j)
                 links[j].add(i)
     return links
@@ -421,8 +435,11 @@ def reconstruct(
     colour: str = "black",
     protected: frozenset[MicroCell] = frozenset(),
     limits: Limits = DEFAULT_LIMITS,
+    mixed_stock: bool = False,
 ) -> Result:
     """Return a new assembly or the exact original baseline; never mutate index."""
+    geometry = mixed if mixed_stock else q
+    historical = mixed.HISTORICAL_IDS if mixed_stock else frozenset()
     started = monotonic()
     baseline = tuple(index.placements.values())
     result = Result(baseline)
@@ -438,7 +455,7 @@ def reconstruct(
     ):
         result.stop = "input work limit"
         return result
-    if any(p.brick_type.part_id not in COUNTERPART_IDS for p in baseline):
+    if any(p.brick_type.part_id not in COUNTERPART_IDS | historical for p in baseline):
         result.stop = "unevaluated retained stock"
         return result
     result.constraints = {
@@ -450,8 +467,17 @@ def reconstruct(
         "permissionRule": "all positive-volume microcells require their coarse material cell",
         "admittedParts": sorted(admission.part_ids),
     }
-    q.validate_fixture(baseline)
-    baseline_failure, _ = validate_trial(baseline, (), baseline, index.allowed, protected, cap)
+    if mixed_stock:
+        try:
+            geometry.validate_fixture(baseline)
+        except ValueError as error:
+            result.stop = f"unverified mixed baseline: {error}"
+            return result
+    else:
+        geometry.validate_fixture(baseline)
+    baseline_failure, _ = validate_trial(
+        baseline, (), baseline, index.allowed, protected, cap, mixed_stock=mixed_stock
+    )
     if baseline_failure:
         raise ValueError(f"Invalid baseline: {baseline_failure}")
     if limits.orientations < len(q.QUARTER_TURNS):
@@ -505,6 +531,19 @@ def reconstruct(
             if removed and not any(removed <= group for group in components(index.links)):
                 candidate.failure = "disconnected removed owners"
                 continue
+            # Retiling uses whole envelopes, not historical body coverage. Permit
+            # historical removal only when the primary fully covers each owner;
+            # partial historical remnants require a separately reviewed retiler.
+            if any(
+                index.placements[i].brick_type.part_id in historical
+                and not all(
+                    a.start <= b.start and b.stop <= a.stop
+                    for a, b in zip(envelope(p), envelope(index.placements[i]), strict=True)
+                )
+                for i in removed
+            ):
+                candidate.failure = "partial historical owner removal"
+                continue
             retained = tuple(index.placements[i] for i in candidate.retained)
             repacked = repack(index, (p,), removed, plates_first=False)
             if repacked is None:
@@ -512,7 +551,7 @@ def reconstruct(
                 continue
             repacked = tuple(replace(stock, color=colour) for stock in repacked)
             last_failure = "support unreachable"
-            plans = support_plans(p, retained + repacked[1:], limits)
+            plans = support_plans(p, retained + repacked[1:], limits, mixed_stock=mixed_stock)
             for plan_id, support in enumerate(islice(plans, limits.support_plans + 1)):
                 if plan_id >= limits.support_plans:
                     result.truncations["support plan limit"] += 1
@@ -543,6 +582,7 @@ def reconstruct(
                     index.allowed,
                     protected,
                     cap,
+                    mixed_stock=mixed_stock,
                 )
                 if failure:
                     result.rollbacks += 1
@@ -586,7 +626,7 @@ def reconstruct(
             _, selected, trial = best
             selected.stages.append("selected")
             try:
-                q.validate_fixture(trial)
+                geometry.validate_fixture(trial)
             except ValueError as error:
                 selected.failure = f"independent validation: {error}"
                 result.rollbacks += 1

@@ -14,6 +14,15 @@ route production conversions or admit these identities to historical fitters.
 The original audit/roadmap below is retained as historical planning, not a claim
 that later promotion or principal-model fidelity evaluation has occurred.
 
+[Milestone 6A.1](../testing/expanded-lego-catalogue-milestone-6a1.md) extends only
+the explicit experimental seam: `mixed_stock=True` opts into separate continuous
+compatibility bodies for 3040b/4286 and their existing rectangular attachment
+scope. Full-envelope local owner replacement requires complete assembly checks
+and unchanged ray-gain selection. Partial historical owner removal, curved
+historical stock and specialised-to-specialised mating remain blocked. M5A
+defaults, historical algorithms, source assets, scoring and eligibility remain
+unchanged. M6A.2 scalability and M6A.3 ranking work are not implemented.
+
 Milestone 1 only. Audited 2026-11-30 on `feature/expanded-lego-catalog`.
 This is a proposal, not an accepted change to conversion behavior or a promotion decision.
 Production routing, algorithms, catalogue flags, historical results and assets are unchanged.
