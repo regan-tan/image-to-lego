@@ -677,3 +677,16 @@ The next concrete implementation milestone is **2: consolidate current identity/
 without changing eligibility**. Its reviewable output is one canonical metadata path, preserved
 production/experimental baselines, and an explicit list of still-disabled evidence gaps.
 Only then qualify the smallest family batch that can demonstrate a controlled geometric benefit.
+
+### M6A.3A diagnostic status and proposed follow-up
+
+The completed bounded A3 checkpoints record five individually selection-passing Duck
+alternatives and no Mansion selection pass. They do not establish combined benefit.
+Targeted replay and representative visual and failure inspection complete M6A.3A;
+consult `docs/testing/expanded-lego-catalogue-milestone-6a3a.md` for scope and limitations.
+The proposed next experiment compares existing candidate generation (B0), material-aware
+alternative anchors (B1), and the same generation with support-aware prioritisation (B2).
+All arms retain the existing support construction, retiling, mechanics, protection, scoring,
+and operational budgets. First seek automatic bounded recovery of demonstrated beneficial
+replacements without encoding checkpoint indices or coordinates. No B arm is implemented
+by this diagnostic.
