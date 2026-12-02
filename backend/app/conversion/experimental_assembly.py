@@ -7,6 +7,7 @@ connector pairs still decide collisions and support. Snapshots are never mutated
 from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
+from hashlib import sha256
 from itertools import product
 from time import monotonic
 from types import MappingProxyType
@@ -38,10 +39,19 @@ CONTRACT = "M4A-continuous-prisms+M6AC-curved-vertical-v1"
 BUCKET_MM = (16.0, 16.0, 9.6)  # two studs by two studs by three plates
 Bounds = tuple[tuple[float, float, float], tuple[float, float, float]]
 Edge = tuple[int, int]  # lower, upper
+MAX_CAVITY_STORAGE_CELLS = 2_000_000
+MAX_CAVITY_MICROCELLS = 128_000_000
+MAX_INHERITED_STUD_MEMBERSHIPS = 100_000
 
 
 class WorkLimit(RuntimeError):
     pass
+
+
+class ColourPermissionError(ValueError):
+    def __init__(self, placement: BrickPlacement) -> None:
+        super().__init__("manufactured colour")
+        self.placement = placement
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +59,7 @@ class Budgets:
     assembly_parts: int = 8_000
     grid_cells: int = 2_000_000
     protected_cells: int = 100_000
+    protection_queries: int = 20_000_000
     geometry_entries: int = 10_000
     spatial_entries: int = 500_000
     coverage_cells: int = 5_000_000
@@ -82,15 +93,17 @@ class Work:
         self.counts[name] += amount
         if monotonic() - self.started >= self.limits.seconds:
             raise WorkLimit("cooperative deadline")
-        if name == "raster work":
-            if self.counts[name] > self.limits.raster_work:
-                raise WorkLimit("raster work limit")
-        elif name in (
+        if name == "raster work" and self.counts[name] > self.limits.raster_work:
+            raise WorkLimit("raster work limit")
+        if name == "protection queries" and self.counts[name] > self.limits.protection_queries:
+            raise WorkLimit("protection query limit")
+        if name in (
             "owner visits",
             "SAT calls",
             "clearance checks",
             "graph visits",
             "sweep visits",
+            "protection queries",
         ):
             self.counts["validation work"] += amount
             if self.counts["validation work"] > self.limits.validation_work:
@@ -100,6 +113,77 @@ class Work:
 def freeze(array: np.ndarray) -> np.ndarray:
     array.setflags(write=False)
     return array
+
+
+StudMembership = tuple[int, int, MicroCell]
+
+
+@dataclass(frozen=True, slots=True)
+class HistoricalProtection:
+    """Opt-in archived cavity and independently supplied baseline memberships.
+
+    The bytes and original placements are immutable snapshots. Membership records
+    are verified against fresh geometry when an assembly is built or audited.
+    """
+
+    shape: tuple[int, int, int]
+    mask: bytes
+    mask_sha256: str
+    baseline: tuple[BrickPlacement, ...]
+    exceptions: frozenset[StudMembership]
+
+    def __post_init__(self) -> None:
+        if (
+            len(self.shape) != 3
+            or any(type(n) is not int or n < 0 for n in self.shape)
+            or not isinstance(self.mask, bytes)
+            or np.prod(self.shape, dtype=object) != len(self.mask)
+            or len(self.mask) > MAX_CAVITY_STORAGE_CELLS
+            or self.mask.count(b"\x01") * 64 > MAX_CAVITY_MICROCELLS
+            or self.mask.count(b"\x00") + self.mask.count(b"\x01") != len(self.mask)
+            or sha256(self.mask).hexdigest() != self.mask_sha256
+            or not isinstance(self.baseline, tuple)
+            or not isinstance(self.exceptions, frozenset)
+            or len(self.exceptions) > MAX_INHERITED_STUD_MEMBERSHIPS
+        ):
+            raise ValueError("invalid historical protection")
+
+    @classmethod
+    def create(
+        cls,
+        cavity: np.ndarray,
+        baseline: tuple[BrickPlacement, ...],
+        exceptions: frozenset[StudMembership],
+    ) -> "HistoricalProtection":
+        if cavity.ndim != 3 or cavity.dtype != bool or cavity.size > MAX_CAVITY_STORAGE_CELLS:
+            raise ValueError("cavity storage limit")
+        if int(np.count_nonzero(cavity)) * 64 > MAX_CAVITY_MICROCELLS:
+            raise ValueError("cavity volume limit")
+        if len(exceptions) > MAX_INHERITED_STUD_MEMBERSHIPS:
+            raise ValueError("cavity exception limit")
+        mask = cavity.tobytes(order="C")
+        shape = tuple(int(n) for n in cavity.shape)
+        return cls(
+            (shape[0], shape[1], shape[2]),
+            mask,
+            sha256(mask).hexdigest(),
+            tuple(baseline),
+            frozenset(exceptions),
+        )
+
+    def contains(self, cell: MicroCell, work: Work) -> bool:
+        work.charge("protection queries")
+        x, y, z = cell[0] // 4, cell[1] // 4, cell[2] // 4 - 2
+        nx, ny, nz = self.shape
+        return (
+            0 <= x < nx and 0 <= y < ny and 0 <= z < nz and bool(self.mask[(x * ny + y) * nz + z])
+        )
+
+    def retire(self, removed: set[int], work: Work) -> "HistoricalProtection":
+        work.charge("protection queries", len(self.exceptions))
+        return replace(
+            self, exceptions=frozenset(e for e in self.exceptions if e[0] not in removed)
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -404,6 +488,10 @@ def permissions(
     allowed: np.ndarray,
     protected: frozenset[MicroCell],
     work: Work,
+    *,
+    owner: int | None = None,
+    historical: HistoricalProtection | None = None,
+    seen: set[StudMembership] | None = None,
 ) -> None:
     if any(
         s.start < 0 or s.stop > n for s, n in zip(envelope(placement), allowed.shape, strict=True)
@@ -421,7 +509,7 @@ def permissions(
         or placement.color_id not in (None, colour.color_id)
         or not verified(placement.brick_type, colour)
     ):
-        raise ValueError("manufactured colour")
+        raise ColourPermissionError(placement)
     if any(not allowed[x // 4, y // 4, z // 4] for x, y, z in shape.coverage):
         raise ValueError("material permission")
     if shape.coverage & protected:
@@ -433,6 +521,28 @@ def permissions(
             work.charge("graph visits")
             if all(a <= v < b for a, v, b in zip(low, cell, high, strict=True)):
                 raise ValueError("protected stud volume")
+    if historical is not None:
+        for cell in shape.coverage:
+            if historical.contains(cell, work):
+                raise ValueError("protected cavity body volume")
+        for stud_index, (_, box) in enumerate(shape.studs):
+            low = np.floor(box.min(0) / q.MM_SCALE * 4).astype(int)
+            high = np.ceil(box.max(0) / q.MM_SCALE * 4).astype(int)
+            for x, y, z in product(
+                *(range(int(a), int(b)) for a, b in zip(low, high, strict=True))
+            ):
+                cell = (x, y, z)
+                if historical.contains(cell, work):
+                    if owner is None or owner >= len(historical.baseline) or owner < 0:
+                        raise ValueError("protected cavity stud volume")
+                    record = (owner, stud_index, cell)
+                    if (
+                        placement != historical.baseline[owner]
+                        or record not in historical.exceptions
+                    ):
+                        raise ValueError("protected cavity stud volume")
+                    if seen is not None:
+                        seen.add(record)
 
 
 def graph_state(
@@ -468,6 +578,7 @@ class Assembly:
     groups: tuple[frozenset[int], ...]
     allowed: np.ndarray
     protected: frozenset[MicroCell]
+    historical: HistoricalProtection | None
     cache: GeometryCache
     next_id: int
     version: int = 0
@@ -481,6 +592,8 @@ class Assembly:
         protected: frozenset[MicroCell],
         cap: int,
         work: Work,
+        *,
+        historical: HistoricalProtection | None = None,
     ) -> "Assembly":
         if not parts or len(parts) > min(cap, work.limits.assembly_parts):
             raise ValueError("input part limit")
@@ -495,7 +608,11 @@ class Assembly:
         placements = dict(enumerate(parts))
         shapes = {i: cache.get(p, work) for i, p in placements.items()}
         check_coverage(shapes, work)
-        edges, grounded, groups = complete_validation(placements, shapes, allowed, protected, work)
+        if historical is not None and historical.baseline != parts:
+            raise ValueError("historical baseline mismatch")
+        edges, grounded, groups = complete_validation(
+            placements, shapes, allowed, protected, work, historical
+        )
         return cls(
             MappingProxyType(placements),
             MappingProxyType(shapes),
@@ -505,6 +622,7 @@ class Assembly:
             groups,
             freeze(allowed.copy()),
             protected,
+            historical,
             cache,
             len(parts),
         )
@@ -561,7 +679,9 @@ class Assembly:
         added_ids = set(range(self.next_id, self.next_id + len(added)))
         for i, p in zip(sorted(added_ids), added, strict=True):
             shape = cache.get(p, work)
-            permissions(p, shape, self.allowed, self.protected, work)
+            permissions(
+                p, shape, self.allowed, self.protected, work, owner=i, historical=self.historical
+            )
             placements[i], shapes[i] = p, shape
         check_coverage(shapes, work)
         edges = {e for e in self.edges if not removed.intersection(e)}
@@ -585,6 +705,7 @@ class Assembly:
             groups,
             self.allowed,
             self.protected,
+            self.historical.retire(removed, work) if self.historical is not None else None,
             cache,
             self.next_id + len(added),
             self.version + 1,
@@ -601,7 +722,7 @@ class Assembly:
         rebuilt = GeometryCache()
         shapes = {i: rebuilt.get(p, work) for i, p in self.placements.items()}
         edges, grounded, groups = complete_validation(
-            self.placements, shapes, self.allowed, self.protected, work
+            self.placements, shapes, self.allowed, self.protected, work, self.historical
         )
         if edges != self.edges or grounded != self.grounded or set(groups) != set(self.groups):
             raise ValueError("independent state disagreement")
@@ -619,9 +740,15 @@ def complete_validation(
     allowed: np.ndarray,
     protected: frozenset[MicroCell],
     work: Work,
+    historical: HistoricalProtection | None = None,
 ) -> tuple[frozenset[Edge], frozenset[int], tuple[frozenset[int], ...]]:
+    seen: set[StudMembership] = set()
     for i, p in placements.items():
-        permissions(p, shapes[i], allowed, protected, work)
+        permissions(
+            p, shapes[i], allowed, protected, work, owner=i, historical=historical, seen=seen
+        )
+    if historical is not None and seen != historical.exceptions:
+        raise ValueError("historical exception disagreement")
     edges: set[Edge] = set()
     for a, b in sweep_pairs(shapes, work):
         edges.update(pair_edges(a, b, placements, shapes, work))

@@ -33,7 +33,7 @@ continuous body and the independently corroborated historical low-row receiver.
 Historical scoring geometry remains unchanged. Curved-owner removal, raised
 receivers and specialised-to-specialised mating remain blocked. 15068 and 50950
 remain excluded after bounded evidence review. No new candidate or production
-admission is granted; a real-model diagnostic protocol is prepared but not run.
+admission is granted. The subsequent [M6A.P2 diagnostic pilot](../testing/expanded-lego-catalogue-milestone-6ap2.md) ran both models under an opt-in historical-cavity policy. Corrected searches accepted no edits; material permission was the first observed limiting gate. This is a diagnostic result, not production promotion or a general fidelity claim.
 
 Milestone 1 only. Audited 2026-11-30 on `feature/expanded-lego-catalog`.
 This is a proposal, not an accepted change to conversion behavior or a promotion decision.

@@ -13,7 +13,14 @@ from app.conversion import mixed_stock_qualification as mixed
 from app.conversion import specialised_qualification as q
 from app.conversion import specialised_reconstruction as old
 from app.conversion.core import BrickPlacement, GridPosition
-from app.conversion.experimental_assembly import Assembly, Budgets, Work, WorkLimit
+from app.conversion.experimental_assembly import (
+    Assembly,
+    Budgets,
+    ColourPermissionError,
+    HistoricalProtection,
+    Work,
+    WorkLimit,
+)
 from app.conversion.physical_geometry import MicroCell
 from app.conversion.v8_visuals import EDGE_TOLERANCE, Camera, Frame, rasterize
 from app.conversion.v83_mechanics import envelope
@@ -244,6 +251,7 @@ def reconstruct(
     *,
     admission: old.Admission = old.DISABLED,
     protected: frozenset[MicroCell] = frozenset(),
+    historical: HistoricalProtection | None = None,
     colour: str = "black",
     candidate_limits: old.Limits = old.DEFAULT_LIMITS,
     budgets: Budgets = DEFAULT_BUDGETS,
@@ -268,7 +276,7 @@ def reconstruct(
             > budgets.raster_pixels
         ):
             raise WorkLimit("input raster limit")
-        state = Assembly.build(parts, allowed, protected, cap, work)
+        state = Assembly.build(parts, allowed, protected, cap, work, historical=historical)
         frames, loss, ray_owners = refresh(state, evidence, work)
         result.timings["baseline validation and initial rays"] = monotonic() - started
         result.state, result.evidence, result.ray_owners = state, frames, ray_owners
@@ -358,6 +366,7 @@ def reconstruct(
                             p, retained + repacked[1:], candidate_limits, mixed_stock=True
                         )
                         failure = "support unreachable"
+                        summary["trialFailures"] = []
                         for support in islice(plans, candidate_limits.support_plans):
                             if work.counts["trials"] >= budgets.trials:
                                 raise WorkLimit("trial limit")
@@ -367,14 +376,36 @@ def reconstruct(
                                 trial = state.propose(removed, added, cap, work, independent=False)
                             except ValueError as error:
                                 failure = str(error)
+                                trial_failure: dict[str, object] = {"reason": failure}
+                                if isinstance(error, ColourPermissionError):
+                                    rejected = error.placement
+                                    trial_failure["placement"] = {
+                                        **pose_record(rejected),
+                                        "colorId": rejected.color_id,
+                                        "role": "primary"
+                                        if rejected == p
+                                        else ("retiling" if rejected in repacked else "support"),
+                                    }
+                                failures = summary["trialFailures"]
+                                assert isinstance(failures, list)
+                                failures.append(trial_failure)
                                 continue
+                            eligible = summary.get("mechanicallyEligibleTrials", 0)
+                            assert isinstance(eligible, int)
+                            summary["mechanicallyEligibleTrials"] = eligible + 1
                             fingerprint = frozenset(trial.placements.values())
                             if fingerprint in fingerprints:
                                 failure = "cycle or duplicate transaction"
                                 break
                             mean, rays, regional = patch_gain(state, removed, added, frames, work)
                             work.charge("scored candidates")
-                            summary.update({"meanGainMm": mean, "changedRays": rays})
+                            summary.update(
+                                {
+                                    "meanGainMm": mean,
+                                    "changedRays": rays,
+                                    "retilingCount": len(repacked) - 1,
+                                }
+                            )
                             if (
                                 rays < MIN_CHANGED_RAYS
                                 or mean < MIN_GEOMETRY_RAY_GAIN_MM
@@ -416,9 +447,24 @@ def reconstruct(
                         before_commit(prospective)
                     transaction = {
                         "version": prospective.version,
+                        "region": region_id,
+                        "seed": seed,
                         "removedOwners": sorted(removed),
+                        "retainedOwners": sorted(set(state.placements) - removed),
+                        "removedPlacements": [
+                            pose_record(state.placements[i]) for i in sorted(removed)
+                        ],
                         "addedOwners": list(range(state.next_id, prospective.next_id)),
                         "addedPlacements": [pose_record(p) for p in added],
+                        "retilingCount": selected["retilingCount"],
+                        "meanGainMm": selected["meanGainMm"],
+                        "changedRays": selected["changedRays"],
+                        "independentAudit": "passed",
+                        "retiredExceptions": sorted(
+                            state.historical.exceptions - prospective.historical.exceptions
+                        )
+                        if state.historical and prospective.historical
+                        else [],
                         "removedEdges": sorted(state.edges - prospective.edges),
                         "addedEdges": sorted(prospective.edges - state.edges),
                         "globalNominalLossSumMmRays": fresh_loss,
