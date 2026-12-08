@@ -387,3 +387,178 @@ def test_multiple_replacements_regeneration_and_refreshed_ray_owner_state() -> N
 def test_invalid_budgets(value: float) -> None:
     with pytest.raises(ValueError):
         a.Budgets(seconds=value)
+
+
+def test_screening_is_deterministic_and_support_order_preserves_domain() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    limits = replace(old.DEFAULT_LIMITS, orientations=4)
+    args = (state, (5, 5, 4), False, admission, "black", limits)
+    first = r.screened_candidates(*args, r.CandidateExperiment(), a.Work())
+    repeat = r.screened_candidates(*args, r.CandidateExperiment(), a.Work())
+    supported = r.screened_candidates(*args, r.CandidateExperiment(True), a.Work())
+    assert first == repeat
+    assert set(first) == set(supported)
+    assert set(old.candidates_near((5, 5, 4), False, admission, "black", limits)) <= set(first)
+    assert {p.orientation_degrees for p in first} == {0, 90, 180, 270}
+    assert len({p.position.z for p in first}) > 3
+
+
+def test_screening_accounts_for_truncation_and_permissions() -> None:
+    parts = (stock("3001"),)
+    state = build(parts)
+    work = a.Work()
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    result = r.screened_candidates(
+        state,
+        (2, 1, 3),
+        False,
+        admission,
+        "black",
+        old.DEFAULT_LIMITS,
+        r.CandidateExperiment(screening_poses=3),
+        work,
+    )
+    assert work.counts["screening poses"] == 3
+    assert work.counts["screening truncations"] == 1
+    assert (
+        work.counts["screening original enumerated"]
+        + work.counts["screening alternative enumerated"]
+        - work.counts["screening duplicate poses"]
+        == work.counts["screening poses"] + work.counts["screening uninspected poses"]
+    )
+    assert len(result) <= 3
+    denied = replace(state, allowed=np.zeros_like(state.allowed))
+    work = a.Work()
+    assert not r.screened_candidates(
+        denied,
+        (2, 1, 3),
+        False,
+        admission,
+        "black",
+        old.DEFAULT_LIMITS,
+        r.CandidateExperiment(screening_poses=3),
+        work,
+    )
+    assert work.counts["screening rejected: material permission"] > 0
+
+
+def test_screening_region_shares_and_original_anchors_outside_alternative_domain() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 15), bool), frozenset(), 100, a.Work()
+    )
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    experiment = r.CandidateExperiment(screening_poses=360)
+    work = a.Work()
+    outputs = [
+        r.screened_candidates(
+            state,
+            (8 + region * 3, 8, 5),
+            False,
+            admission,
+            "black",
+            old.DEFAULT_LIMITS,
+            experiment,
+            work,
+            region_id=region,
+            region_count=3,
+        )
+        for region in range(3)
+    ]
+    assert [work.counts[f"screening poses region {i}"] for i in range(3)] == [120] * 3
+    assert work.counts["screening truncations"] == 3
+    for region, poses in enumerate(outputs):
+        seed = (8 + region * 3, 8, 5)
+        original = set(old.candidates_near(seed, False, admission, "black", old.DEFAULT_LIMITS))
+        assert original <= set(poses)
+        assert any(
+            abs(p.position.x - seed[0]) > 1 or abs(p.position.y - seed[1]) > 1 for p in original
+        )
+        assert {p.brick_type.part_id for p in poses} == set(old.EXPERIMENTAL_IDS)
+        assert {p.orientation_degrees for p in poses} == {0, 90, 180, 270}
+        assert {p.position.z for p in poses} >= set(range(seed[2] - 3, seed[2] + 4))
+    before = work.counts["screening poses"]
+    assert not r.screened_candidates(
+        state,
+        (8, 8, 5),
+        False,
+        admission,
+        "black",
+        old.DEFAULT_LIMITS,
+        experiment,
+        work,
+        region_id=0,
+        region_count=3,
+    )
+    assert work.counts["screening poses"] == before
+
+
+def test_screening_respects_protected_volume() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    pose = next(old.candidates_near((5, 5, 4), False, admission, "black", old.DEFAULT_LIMITS))
+    protected = frozenset({next(iter(a.geometry(pose).coverage))})
+    state = replace(state, protected=protected)
+    work = a.Work()
+    poses = r.screened_candidates(
+        state,
+        (5, 5, 4),
+        False,
+        admission,
+        "black",
+        old.DEFAULT_LIMITS,
+        r.CandidateExperiment(),
+        work,
+    )
+    assert pose not in poses
+    assert work.counts["screening rejected: protected volume"] > 0
+    assert work.counts["screening geometry builds"] == work.counts["screening bounds passes"]
+    assert work.counts["screening material passes"] >= work.counts["screening permission passes"]
+
+
+def test_support_order_uses_retained_exact_grounded_contacts_without_rejecting_others() -> None:
+    state = a.Assembly.build(
+        (stock("3001", x=5, y=5, z=0),),
+        np.ones((20, 20, 12), bool),
+        frozenset(),
+        100,
+        a.Work(),
+    )
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    args = (state, (5, 5, 3), True, admission, "black", old.DEFAULT_LIMITS)
+    unranked = r.screened_candidates(*args, r.CandidateExperiment(), a.Work())
+    ranked = r.screened_candidates(*args, r.CandidateExperiment(True), a.Work())
+    assert set(unranked) == set(ranked)
+    first = ranked[0]
+    assert 0 not in state.removed_by(first, a.Work())
+    assert a.matching_vertical_connectors(
+        (connector for connector, _ in state.shapes[0].studs), a.geometry(first).receivers
+    )
+    unsupported = next(p for p in ranked if p.position.z == 6)
+    assert unsupported in unranked
+    assert ranked.index(unsupported) > 0
+    # A supporting owner overlapped by the primary is removed, not retained.
+    overlapping = next(p for p in ranked if 0 in state.removed_by(p, a.Work()))
+    assert ranked.index(overlapping) > 0
+
+
+def test_support_ranking_ignores_removed_owner_and_refreshes_for_new_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    allowed = np.ones((20, 20, 12), bool)
+    first = a.Assembly.build((stock("3001", x=5, y=5),), allowed, frozenset(), 100, a.Work())
+    moved = a.Assembly.build((stock("3001", x=6, y=5),), allowed, frozenset(), 100, a.Work())
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    tail = ((5, 5, 3), True, admission, "black", old.DEFAULT_LIMITS)
+    unranked = r.screened_candidates(first, *tail, r.CandidateExperiment(), a.Work())
+    ranked = r.screened_candidates(first, *tail, r.CandidateExperiment(True), a.Work())
+    refreshed = r.screened_candidates(moved, *tail, r.CandidateExperiment(True), a.Work())
+    assert set(unranked) == set(ranked) == set(refreshed)
+    assert ranked != refreshed
+    monkeypatch.setattr(a.Assembly, "removed_by", lambda self, placement, work: {0})
+    removed = r.screened_candidates(first, *tail, r.CandidateExperiment(True), a.Work())
+    assert removed == unranked

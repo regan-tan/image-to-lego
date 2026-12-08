@@ -17,10 +17,14 @@ from app.conversion.experimental_assembly import (
     Assembly,
     Budgets,
     ColourPermissionError,
+    GeometryCache,
     HistoricalProtection,
     Work,
     WorkLimit,
+    permissions,
 )
+from app.conversion.mechanical_connectors import matching_vertical_connectors
+from app.conversion.part_catalogue import PART_BY_ID
 from app.conversion.physical_geometry import MicroCell
 from app.conversion.v8_visuals import EDGE_TOLERANCE, Camera, Frame, rasterize
 from app.conversion.v83_mechanics import envelope
@@ -242,6 +246,168 @@ class Result:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class CandidateExperiment:
+    """Opt-in pose screening; B1 and B2 share the same finite allowance."""
+
+    support_priority: bool = False
+    screening_poses: int = 2268
+
+    def __post_init__(self) -> None:
+        if type(self.screening_poses) is not int or self.screening_poses < 0:
+            raise ValueError("screening_poses must be a nonnegative integer")
+
+
+def screened_candidates(
+    state: Assembly,
+    seed: Cell,
+    missing: bool,
+    admission: old.Admission,
+    colour: str,
+    limits: old.Limits,
+    experiment: CandidateExperiment,
+    work: Work,
+    *,
+    region_id: int = 0,
+    region_count: int = 1,
+) -> list[BrickPlacement]:
+    """Screen this region's cumulative share before complete replacement planning."""
+    if region_count < 1 or not 0 <= region_id < region_count:
+        raise ValueError("invalid screening region")
+    region_allowance = experiment.screening_poses // region_count + (
+        region_id < experiment.screening_poses % region_count
+    )
+    region_counter = f"screening poses region {region_id}"
+    # Original poses retain access; the alternative domain cycles through
+    # heights, turns and identities before advancing the horizontal anchor.
+    originals = sorted(
+        old.candidates_near(seed, missing, admission, colour, limits),
+        key=lambda p: (
+            p.orientation_degrees,
+            old.EXPERIMENTAL_IDS.index(p.brick_type.part_id),
+            p.position.z,
+            p.position.x,
+            p.position.y,
+        ),
+    )
+    alternatives = (
+        BrickPlacement(PART_BY_ID[key], GridPosition(x, y, z), angle, colour)
+        for x, y, z, angle, key in product(
+            range(seed[0] - 1, seed[0] + 2),
+            range(seed[1] - 1, seed[1] + 2),
+            range(seed[2] - 3, seed[2] + 4),
+            q.QUARTER_TURNS[: limits.orientations],
+            old.EXPERIMENTAL_IDS,
+        )
+        if key in admission.part_ids
+    )
+    ordered_alternatives = sorted(
+        alternatives,
+        key=lambda p: (
+            p.position.x,
+            p.position.y,
+            p.position.z - seed[2],
+            p.orientation_degrees,
+            old.EXPERIMENTAL_IDS.index(p.brick_type.part_id),
+        ),
+    )
+    work.charge("screening original enumerated", len(originals))
+    work.charge("screening alternative enumerated", len(ordered_alternatives))
+    poses: dict[BrickPlacement, None] = {}
+    for pose in (*originals, *ordered_alternatives):
+        if pose in poses:
+            work.charge("screening duplicate poses")
+        else:
+            poses[pose] = None
+    cache = GeometryCache()
+    admitted: list[tuple[tuple[int, int], int, BrickPlacement]] = []
+    for index, p in enumerate(poses):
+        if work.counts[region_counter] >= region_allowance:
+            work.charge("screening truncations")
+            work.charge("screening uninspected poses", len(poses) - index)
+            work.charge(f"screening truncated region {region_id}")
+            break
+        work.charge("screening poses")
+        work.charge(region_counter)
+        if any(
+            section.start < 0 or section.stop > size
+            for section, size in zip(envelope(p), state.allowed.shape, strict=True)
+        ):
+            continue
+        work.charge("screening bounds passes")
+        shape = cache.get(p, work)
+        work.charge("screening geometry builds")
+        # Count permission volume separately; the existing protection and
+        # validation counters still enforce their original limits.
+        work.charge("screening coverage cells", len(shape.coverage))
+        try:
+            permissions(p, shape, state.allowed, state.protected, work, historical=state.historical)
+        except ValueError as error:
+            reason = str(error)
+            if reason != "manufactured colour":
+                work.charge("screening colour passes")
+            if reason not in ("manufactured colour", "material permission"):
+                work.charge("screening material passes")
+            work.charge(f"screening rejected: {reason}")
+            continue
+        work.charge("screening colour passes")
+        work.charge("screening material passes")
+        work.charge("screening permission passes")
+        priority = (0, 0)
+        if experiment.support_priority:
+            removed = state.removed_by(p, work)
+            direct = False
+            drop = False
+            # An owner can have been grounded only through a removed owner.
+            # Recompute retained grounding from the current directed contacts.
+            retained_grounded = {
+                owner
+                for owner, placement in state.placements.items()
+                if owner not in removed and placement.position.z == 0
+            }
+            for lower_owner, upper_owner in sorted(
+                state.edges, key=lambda edge: (state.placements[edge[1]].position.z, edge)
+            ):
+                work.charge("graph visits")
+                if lower_owner in retained_grounded and upper_owner not in removed:
+                    retained_grounded.add(upper_owner)
+            low = tuple(
+                max(0.0, v - limits.support_drop * unit)
+                for v, unit in zip(
+                    np.asarray((p.position.x, p.position.y, p.position.z)) * q.MM_SCALE,
+                    q.MM_SCALE,
+                    strict=True,
+                )
+            )
+            high = tuple(s.stop * unit for s, unit in zip(envelope(p), q.MM_SCALE, strict=True))
+            for owner in state.spatial.query((low, high), work):
+                lower = state.shapes[owner]
+                if owner in removed or owner not in retained_grounded:
+                    continue
+                for stud, _ in lower.studs:
+                    work.charge("graph visits")
+                    if (
+                        state.placements[owner].brick_type.part_id not in mixed.SPECIALISED_IDS
+                        and matching_vertical_connectors((stud,), shape.receivers)
+                    ):
+                        direct = True
+                    for receiver in shape.receivers:
+                        work.charge("graph visits")
+                        distance = receiver.coordinate[2] - stud.coordinate[2]
+                        if (
+                            0 < distance <= limits.support_drop
+                            and matching_vertical_connectors(
+                                (stud,), (replace(receiver, coordinate=stud.coordinate),)
+                            )
+                            and stud.coordinate[:2] == receiver.coordinate[:2]
+                        ):
+                            drop = True
+            priority = (0 if direct else 1, 0 if drop else 1)
+        admitted.append((priority, index, p))
+    admitted.sort(key=lambda entry: (entry[0], entry[1]))
+    return [p for _, _, p in admitted]
+
+
 def reconstruct(
     parts: tuple[BrickPlacement, ...],
     allowed: np.ndarray,
@@ -257,6 +423,7 @@ def reconstruct(
     budgets: Budgets = DEFAULT_BUDGETS,
     single_transaction: bool = False,
     before_commit: Callable[[Assembly], None] | None = None,
+    candidate_experiment: CandidateExperiment | None = None,
 ) -> Result:
     """Return only the last independently accepted snapshot, including on limits.
 
@@ -295,7 +462,30 @@ def reconstruct(
                     tuple[float, Assembly, dict[str, object], set[int], tuple[BrickPlacement, ...]]
                     | None
                 ) = None
-                options = old.candidates_near(seed, missing, admission, colour, candidate_limits)
+                if candidate_experiment is None:
+                    options = old.candidates_near(
+                        seed, missing, admission, colour, candidate_limits
+                    )
+                else:
+                    screened = screened_candidates(
+                        state,
+                        seed,
+                        missing,
+                        admission,
+                        colour,
+                        candidate_limits,
+                        candidate_experiment,
+                        work,
+                        region_id=region_id,
+                        region_count=min(len(regions), candidate_limits.regions),
+                    )
+                    if len(screened) > candidate_limits.candidates_per_region:
+                        work.charge("screening planning truncations")
+                        work.charge(
+                            "screening planning omitted",
+                            len(screened) - candidate_limits.candidates_per_region,
+                        )
+                    options = iter(screened)
                 for p in islice(options, candidate_limits.candidates_per_region):
                     if work.counts["candidates"] >= budgets.candidates:
                         raise WorkLimit("candidate limit")
@@ -487,6 +677,11 @@ def reconstruct(
                     accepted = True
                     break
             if not accepted:
+                if candidate_experiment is not None:
+                    if work.counts["screening truncations"]:
+                        result.stop = "screening limit"
+                    elif work.counts["screening planning truncations"]:
+                        result.stop = "per-region candidate limit"
                 break
         if len(result.transactions) == transaction_limit:
             result.stop = (

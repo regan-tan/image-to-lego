@@ -690,3 +690,28 @@ All arms retain the existing support construction, retiling, mechanics, protecti
 and operational budgets. First seek automatic bounded recovery of demonstrated beneficial
 replacements without encoding checkpoint indices or coordinates. No B arm is implemented
 by this diagnostic.
+
+### M6A.3B completed operational comparison
+
+M6A.3B demonstrated bounded, automatic iterative improvement on the frozen Duck
+model: both experimental arms independently audited and retained two new 3039
+slopes in the final assembly. Authored mean depth error fell from 3.955520 to
+3.933239 mm locally and from 4.500997 to 4.497491 mm on whole-model frames.
+Mansion accepted no replacement and showed no improvement. B1 is the preferred
+experimental configuration; B2 produced identical final fidelity with additional
+work, and remains an optional comparison. B0 remains the unchanged default and
+production behavior and eligibility are unchanged. All four experimental arms
+exhausted their screening allocations, limiting the comparison. This result does
+not meet the broader two-of-four principal-model continuation gate or establish
+physical buildability. See [the completed operational analysis](../testing/expanded-lego-catalogue-milestone-6a3b.md).
+
+The next proposed experiment, M6A.3C, is adaptive screening and planning budget
+allocation under explicit resource limits; it is not implemented or authorized
+for production by this milestone.
+
+M6A.3B is closed as an offline experimental milestone. Final manual verification
+reported 1,342 backend tests passed, 45 skipped and no failures, and a successful
+Docker image build. The earlier regression failure and rerun history are retained
+in the milestone report. This closure does not change production routing or
+catalogue eligibility, establish broader principal-model fidelity, or establish
+physical buildability.
