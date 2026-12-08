@@ -2,9 +2,10 @@
 
 import json
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from itertools import islice, product
+from sys import getsizeof
 from time import monotonic
 
 import numpy as np
@@ -14,6 +15,7 @@ from app.conversion import specialised_qualification as q
 from app.conversion import specialised_reconstruction as old
 from app.conversion.core import BrickPlacement, GridPosition
 from app.conversion.experimental_assembly import (
+    CONTRACT,
     Assembly,
     Budgets,
     ColourPermissionError,
@@ -252,32 +254,25 @@ class CandidateExperiment:
 
     support_priority: bool = False
     screening_poses: int = 2268
+    reuse_geometry: bool = False
+    adaptive: bool = False
 
     def __post_init__(self) -> None:
         if type(self.screening_poses) is not int or self.screening_poses < 0:
             raise ValueError("screening_poses must be a nonnegative integer")
+        if self.adaptive and (self.reuse_geometry or self.support_priority):
+            raise ValueError("adaptive scheduling requires the uncached B1 ordering")
 
 
-def screened_candidates(
-    state: Assembly,
+def enumerate_screening_poses(
     seed: Cell,
     missing: bool,
     admission: old.Admission,
     colour: str,
     limits: old.Limits,
-    experiment: CandidateExperiment,
     work: Work,
-    *,
-    region_id: int = 0,
-    region_count: int = 1,
-) -> list[BrickPlacement]:
-    """Screen this region's cumulative share before complete replacement planning."""
-    if region_count < 1 or not 0 <= region_id < region_count:
-        raise ValueError("invalid screening region")
-    region_allowance = experiment.screening_poses // region_count + (
-        region_id < experiment.screening_poses % region_count
-    )
-    region_counter = f"screening poses region {region_id}"
+) -> tuple[BrickPlacement, ...]:
+    """Enumerate the existing deterministic B1 pose domain once."""
     # Original poses retain access; the alternative domain cycles through
     # heights, turns and identities before advancing the horizontal anchor.
     originals = sorted(
@@ -319,10 +314,45 @@ def screened_candidates(
             work.charge("screening duplicate poses")
         else:
             poses[pose] = None
-    cache = GeometryCache()
+    return tuple(poses)
+
+
+def screened_candidates(
+    state: Assembly,
+    seed: Cell,
+    missing: bool,
+    admission: old.Admission,
+    colour: str,
+    limits: old.Limits,
+    experiment: CandidateExperiment,
+    work: Work,
+    *,
+    region_id: int = 0,
+    region_count: int = 1,
+    geometry_cache: GeometryCache | None = None,
+    pose_batch: tuple[BrickPlacement, ...] | None = None,
+    regional_geometry_calls: list[int] | None = None,
+) -> list[BrickPlacement]:
+    """Screen this region's cumulative share before complete replacement planning."""
+    if region_count < 1 or not 0 <= region_id < region_count:
+        raise ValueError("invalid screening region")
+    region_allowance = experiment.screening_poses // region_count + (
+        region_id < experiment.screening_poses % region_count
+    )
+    region_counter = f"screening poses region {region_id}"
+    poses = (
+        enumerate_screening_poses(seed, missing, admission, colour, limits, work)
+        if pose_batch is None
+        else pose_batch
+    )
+    cache = geometry_cache if geometry_cache is not None else GeometryCache()
+    region_geometry_count = 0
     admitted: list[tuple[tuple[int, int], int, BrickPlacement]] = []
     for index, p in enumerate(poses):
-        if work.counts[region_counter] >= region_allowance:
+        exhausted = work.counts[region_counter] >= region_allowance
+        if pose_batch is not None:
+            exhausted = work.counts["screening poses"] >= experiment.screening_poses
+        if exhausted:
             work.charge("screening truncations")
             work.charge("screening uninspected poses", len(poses) - index)
             work.charge(f"screening truncated region {region_id}")
@@ -335,11 +365,36 @@ def screened_candidates(
         ):
             continue
         work.charge("screening bounds passes")
+        if regional_geometry_calls is not None:
+            if regional_geometry_calls[region_id] >= work.limits.geometry_entries:
+                raise WorkLimit("geometry cache limit")
+            regional_geometry_calls[region_id] += 1
+        if geometry_cache is not None:
+            # The original per-call cache would fail at this same point even
+            # when an earlier assembly version already computed the geometry.
+            if region_geometry_count >= work.limits.geometry_entries:
+                raise WorkLimit("geometry cache limit")
+            region_geometry_count += 1
+            # GeometryCache validates the placement and keys by contract and full pose.
+            # Eviction keeps reuse bounded without changing the logical pose budget.
+            key = (CONTRACT, p)
+            if key in cache.entries:
+                work.charge("screening cache hits")
+                work.charge("screening static computations avoided")
+            else:
+                work.charge("screening cache misses")
+                if len(cache.entries) >= work.limits.geometry_entries and cache.entries:
+                    del cache.entries[next(iter(cache.entries))]
+                    cache.local.clear()
+                    work.charge("screening cache evictions")
+                work.charge("screening static computations")
         shape = cache.get(p, work)
         work.charge("screening geometry builds")
         # Count permission volume separately; the existing protection and
         # validation counters still enforce their original limits.
         work.charge("screening coverage cells", len(shape.coverage))
+        if geometry_cache is not None:
+            work.charge("screening state-dependent permission checks")
         try:
             permissions(p, shape, state.allowed, state.protected, work, historical=state.historical)
         except ValueError as error:
@@ -408,6 +463,120 @@ def screened_candidates(
     return [p for _, _, p in admitted]
 
 
+def adaptive_batches(
+    state: Assembly,
+    regions: tuple[tuple[Cell, bool], ...],
+    domains: list[tuple[BrickPlacement, ...]],
+    cursors: list[int],
+    carried: list[list[BrickPlacement]],
+    admission: old.Admission,
+    colour: str,
+    limits: old.Limits,
+    experiment: CandidateExperiment,
+    work: Work,
+    inspected: set[BrickPlacement],
+    previously_pending: set[BrickPlacement],
+) -> Iterator[tuple[int, Cell, bool, list[BrickPlacement]]]:
+    """Screen fair bounded rounds; discard all permission evidence on a new version."""
+    count = len(regions)
+    if not count:
+        return
+    # Reserve two thirds of the initial allowance until the first fair round
+    # completes. If there is no transaction, unused capacity is released.
+    remaining = experiment.screening_poses - work.counts["screening poses"]
+    batch_size = max(1, min(experiment.screening_poses // (3 * count), remaining // count))
+    sequences: list[list[BrickPlacement]] = []
+    previously_pending.clear()
+    previously_pending.update(pose for queue in carried for pose in queue)
+    for region_id, domain in enumerate(domains):
+        offset = cursors[region_id]
+        sequences.append(
+            list(dict.fromkeys((*carried[region_id], *domain[offset:], *domain[:offset])))
+        )
+        carried[region_id] = []
+    positions = [0] * count
+    planned = [0] * count
+    regional_geometry_calls = [0] * count
+    pending: list[list[BrickPlacement]] = [[] for _ in regions]
+    round_number = 0
+    while work.counts["screening poses"] < experiment.screening_poses:
+        progress = False
+        # Screen all active regions before planning any of this round.
+        for region_id, (seed, missing) in enumerate(regions):
+            if planned[region_id] >= limits.candidates_per_region:
+                continue
+            sequence = sequences[region_id]
+            begin = positions[region_id]
+            available = experiment.screening_poses - work.counts["screening poses"]
+            batch = tuple(sequence[begin : begin + min(batch_size, available)])
+            if not batch:
+                continue
+            positions[region_id] += len(batch)
+            progress = True
+            if round_number == 0:
+                work.counts[f"adaptive version {state.version} region {region_id} initial"] = len(
+                    batch
+                )
+            for pose in batch:
+                if pose in inspected:
+                    work.charge("adaptive repeated inspections")
+                else:
+                    inspected.add(pose)
+                    work.charge("adaptive unique poses")
+            if round_number:
+                work.charge("adaptive redistributed inspections", len(batch))
+            domain = domains[region_id]
+            if domain:
+                cursors[region_id] = (domain.index(batch[-1]) + 1) % len(domain)
+            pending[region_id].extend(
+                screened_candidates(
+                    state,
+                    seed,
+                    missing,
+                    admission,
+                    colour,
+                    limits,
+                    experiment,
+                    work,
+                    region_id=region_id,
+                    region_count=count,
+                    pose_batch=batch,
+                    regional_geometry_calls=regional_geometry_calls,
+                )
+            )
+            work.charge(f"adaptive batches region {region_id}")
+        ready: list[list[BrickPlacement]] = []
+        for region_id in range(count):
+            room = limits.candidates_per_region - planned[region_id]
+            options = pending[region_id][:room]
+            del pending[region_id][:room]
+            planned[region_id] += len(options)
+            # Pending entries carry only pose identity, never permission evidence.
+            carried[region_id] = options + pending[region_id]
+            ready.append(options)
+        work.counts["adaptive maximum queued poses"] = max(
+            work.counts["adaptive maximum queued poses"], sum(map(len, carried))
+        )
+        if round_number == 0:
+            work.counts[f"adaptive version {state.version} reserved inspections"] = (
+                experiment.screening_poses - work.counts["screening poses"]
+            )
+        for region_id, (seed, missing) in enumerate(regions):
+            options = ready[region_id]
+            if options:
+                carried[region_id] = pending[region_id].copy()
+                yield region_id, seed, missing, options
+        if not progress:
+            break
+        round_number += 1
+    if work.counts["screening poses"] < experiment.screening_poses and any(
+        planned[i] >= limits.candidates_per_region
+        and (pending[i] or positions[i] < len(sequences[i]))
+        for i in range(count)
+    ):
+        work.charge("adaptive planning truncations")
+
+
 def reconstruct(
     parts: tuple[BrickPlacement, ...],
     allowed: np.ndarray,
@@ -435,7 +604,11 @@ def reconstruct(
         result.stop = "admission disabled"
         return result
     work = Work(budgets)
+    screening_cache = (
+        GeometryCache() if candidate_experiment and candidate_experiment.reuse_geometry else None
+    )
     result.work = work.counts
+    carried: list[list[BrickPlacement]] = []
     started = monotonic()
     try:
         if (
@@ -452,17 +625,54 @@ def reconstruct(
         transaction_limit = (
             min(1, budgets.transactions) if single_transaction else budgets.transactions
         )
+        active_regions = regions[: candidate_limits.regions]
+        domains: list[tuple[BrickPlacement, ...]] = []
+        cursors = [0] * len(active_regions)
+        carried = [[] for _ in active_regions]
+        inspected: set[BrickPlacement] = set()
+        previously_pending: set[BrickPlacement] = set()
+        if candidate_experiment and candidate_experiment.adaptive:
+            domains = [
+                enumerate_screening_poses(seed, missing, admission, colour, candidate_limits, work)
+                for seed, missing in active_regions
+            ]
         while len(result.transactions) < transaction_limit:
             accepted = False
             seen: set[BrickPlacement] = set()
             # Restart from fixed seeds on each new version. Candidate owners,
             # support plans and source-ray state are recomputed from that version.
-            for region_id, (seed, missing) in enumerate(regions[: candidate_limits.regions]):
+            steps: Iterator[tuple[int, Cell, bool, list[BrickPlacement] | None]]
+            if candidate_experiment and candidate_experiment.adaptive:
+                steps = iter(
+                    adaptive_batches(
+                        state,
+                        active_regions,
+                        domains,
+                        cursors,
+                        carried,
+                        admission,
+                        colour,
+                        candidate_limits,
+                        candidate_experiment,
+                        work,
+                        inspected,
+                        previously_pending,
+                    )
+                )
+            else:
+                steps = (
+                    (region_id, seed, missing, None)
+                    for region_id, (seed, missing) in enumerate(active_regions)
+                )
+            for region_id, seed, missing, adaptive_options in steps:
                 best: (
                     tuple[float, Assembly, dict[str, object], set[int], tuple[BrickPlacement, ...]]
                     | None
                 ) = None
-                if candidate_experiment is None:
+                options: Iterator[BrickPlacement]
+                if adaptive_options is not None:
+                    options = iter(p for p in adaptive_options if p not in seen)
+                elif candidate_experiment is None:
                     options = old.candidates_near(
                         seed, missing, admission, colour, candidate_limits
                     )
@@ -478,6 +688,7 @@ def reconstruct(
                         work,
                         region_id=region_id,
                         region_count=min(len(regions), candidate_limits.regions),
+                        geometry_cache=screening_cache,
                     )
                     if len(screened) > candidate_limits.candidates_per_region:
                         work.charge("screening planning truncations")
@@ -490,6 +701,10 @@ def reconstruct(
                     if work.counts["candidates"] >= budgets.candidates:
                         raise WorkLimit("candidate limit")
                     work.charge("candidates")
+                    if adaptive_options is not None:
+                        work.charge(f"adaptive planned region {region_id} version {state.version}")
+                        if p in previously_pending:
+                            work.charge("adaptive previously pending planned")
                     summary: dict[str, object] = {
                         **pose_record(p),
                         "version": state.version,
@@ -678,9 +893,16 @@ def reconstruct(
                     break
             if not accepted:
                 if candidate_experiment is not None:
-                    if work.counts["screening truncations"]:
+                    if (
+                        candidate_experiment.adaptive
+                        and work.counts["screening poses"] >= candidate_experiment.screening_poses
+                    ) or work.counts["screening truncations"]:
                         result.stop = "screening limit"
-                    elif work.counts["screening planning truncations"]:
+                    elif (
+                        (candidate_experiment.adaptive and any(carried))
+                        or work.counts["screening planning truncations"]
+                        or work.counts["adaptive planning truncations"]
+                    ):
                         result.stop = "per-region candidate limit"
                 break
         if len(result.transactions) == transaction_limit:
@@ -692,4 +914,19 @@ def reconstruct(
     except WorkLimit as error:
         result.stop = str(error)
     result.timings["total"] = monotonic() - started
+    if candidate_experiment and candidate_experiment.adaptive:
+        result.work["adaptive remaining queued poses"] = sum(map(len, carried))
+    if screening_cache is not None:
+        result.work["screening cache entries"] = len(screening_cache.entries)
+        result.work["screening cache local entries"] = len(screening_cache.local)
+        # Shallow container sizes plus array buffers, excluding cell objects;
+        # some shared objects may be counted twice. This is not peak memory.
+        result.work["screening cache estimated bytes partial"] = sum(
+            getsizeof(shape.coverage)
+            + getsizeof(shape.positive_volume)
+            + sum(array.nbytes for array in shape.bodies)
+            + sum(box.nbytes for _, box in shape.studs)
+            + shape.triangles.nbytes
+            for shape in (*screening_cache.entries.values(), *screening_cache.local.values())
+        )
     return result

@@ -715,3 +715,16 @@ Docker image build. The earlier regression failure and rerun history are retaine
 in the milestone report. This closure does not change production routing or
 catalogue eligibility, establish broader principal-model fidelity, or establish
 physical buildability.
+
+## M6A.3C conclusion and next proposed milestone
+
+M6A.3C concludes the current search-optimisation investigation. The frozen Duck
+cache had no reuse and increased observed memory; adaptive scheduling increased
+Duck work without improving its final result. Mansion adaptive scheduling also
+produced no replacement or fidelity improvement. B0 remains the default, B1 the
+preferred experimental configuration, B2 an optional research comparison, and
+C1/C2 isolated non-preferred experiments. Mansion C1 was intentionally not run.
+These bounded results do not establish general fidelity, physical buildability,
+or production readiness. See the [M6A.3C report](../testing/expanded-lego-catalogue-milestone-6a3c.md)
+for the full evidence and limitations. M7A rendering, inventory and export
+compatibility is the next proposed development milestone.

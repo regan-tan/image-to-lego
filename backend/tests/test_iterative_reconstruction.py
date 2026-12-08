@@ -562,3 +562,336 @@ def test_support_ranking_ignores_removed_owner_and_refreshes_for_new_state(
     monkeypatch.setattr(a.Assembly, "removed_by", lambda self, placement, work: {0})
     removed = r.screened_candidates(first, *tail, r.CandidateExperiment(True), a.Work())
     assert removed == unranked
+
+
+def test_reused_screening_geometry_preserves_order_and_rechecks_permissions() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    experiment = r.CandidateExperiment(screening_poses=30, reuse_geometry=True)
+    args = (state, (5, 5, 4), False, admission, "black", old.DEFAULT_LIMITS, experiment)
+    expected = r.screened_candidates(*args, a.Work())
+    cache = a.GeometryCache()
+    first_work = a.Work()
+    first = r.screened_candidates(*args, first_work, geometry_cache=cache)
+    second_work = a.Work()
+    second = r.screened_candidates(*args, second_work, geometry_cache=cache)
+    assert first == second == expected
+    assert second_work.counts["screening poses"] == first_work.counts["screening poses"] == 30
+    assert second_work.counts["screening cache hits"] == first_work.counts["screening cache misses"]
+    assert (
+        second_work.counts["screening state-dependent permission checks"]
+        == second_work.counts["screening cache hits"]
+    )
+    denied = replace(state, allowed=np.zeros_like(state.allowed))
+    denied_work = a.Work()
+    assert not r.screened_candidates(denied, *args[1:], denied_work, geometry_cache=cache)
+    assert denied_work.counts["screening cache hits"] > 0
+    assert denied_work.counts["screening rejected: material permission"] > 0
+    protected = replace(state, protected=frozenset({next(iter(a.geometry(first[0]).coverage))}))
+    assert first[0] not in r.screened_candidates(
+        protected, *args[1:], a.Work(), geometry_cache=cache
+    )
+    cell = next(iter(a.geometry(first[0]).coverage))
+    cavity = np.zeros((30, 30, 12), bool)
+    cavity[cell[0] // 4, cell[1] // 4, cell[2] // 4 - 2] = True
+    historical = a.HistoricalProtection.create(cavity, (), frozenset())
+    with_cavity = replace(state, historical=historical)
+    assert first[0] not in r.screened_candidates(
+        with_cavity, *args[1:], a.Work(), geometry_cache=cache
+    )
+
+
+def test_screening_geometry_cache_is_bounded() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    cache = a.GeometryCache()
+    work = a.Work(replace(a.Budgets(), geometry_entries=2))
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    for seed in ((5, 5, 4), (9, 9, 4)):
+        r.screened_candidates(
+            state,
+            seed,
+            False,
+            admission,
+            "black",
+            old.DEFAULT_LIMITS,
+            r.CandidateExperiment(screening_poses=2, reuse_geometry=True),
+            a.Work(work.limits),
+            geometry_cache=cache,
+        )
+    assert len(cache.entries) <= 2
+    assert len(cache.local) <= 2
+    with pytest.raises(a.WorkLimit, match="geometry cache limit"):
+        r.screened_candidates(
+            state,
+            (5, 5, 4),
+            False,
+            admission,
+            "black",
+            old.DEFAULT_LIMITS,
+            r.CandidateExperiment(screening_poses=3, reuse_geometry=True),
+            a.Work(work.limits),
+            geometry_cache=cache,
+        )
+
+
+def test_screening_cache_keys_include_complete_pose_and_colour() -> None:
+    cache = a.GeometryCache()
+    work = a.Work()
+    base = stock("3039", x=5, y=5, z=4)
+    variants = (
+        base,
+        replace(base, position=GridPosition(6, 5, 4)),
+        replace(base, orientation_degrees=90),
+        replace(base, color="blue"),
+        replace(base, brick_type=stock("54200").brick_type),
+    )
+    for pose in variants:
+        cache.get(pose, work)
+    assert len(cache.entries) == len(variants)
+    assert cache.misses == len(variants)
+
+
+def test_adaptive_screening_covers_regions_before_planning() -> None:
+    with pytest.raises(ValueError, match="uncached B1"):
+        r.CandidateExperiment(adaptive=True, reuse_geometry=True)
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    regions = (((5, 5, 4), False), ((9, 9, 4), False), ((13, 13, 4), False))
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    experiment = r.CandidateExperiment(screening_poses=90, adaptive=True)
+    work = a.Work()
+    domains = [
+        r.enumerate_screening_poses(seed, missing, admission, "black", old.DEFAULT_LIMITS, work)
+        for seed, missing in regions
+    ]
+    batches = r.adaptive_batches(
+        state,
+        regions,
+        domains,
+        [0] * 3,
+        [[], [], []],
+        admission,
+        "black",
+        old.DEFAULT_LIMITS,
+        experiment,
+        work,
+        set(),
+        set(),
+    )
+    next(batches)
+    assert [work.counts[f"screening poses region {i}"] for i in range(3)] == [10, 10, 10]
+    assert work.counts["screening poses"] == 30
+    assert not work.counts["screening cache hits"]
+    later_work = a.Work()
+    later_work.counts["screening poses"] = 75
+    later = r.adaptive_batches(
+        state,
+        regions,
+        domains,
+        [0] * 3,
+        [[], [], []],
+        admission,
+        "black",
+        old.DEFAULT_LIMITS,
+        experiment,
+        later_work,
+        set(),
+        set(),
+    )
+    next(later)
+    assert [later_work.counts[f"screening poses region {i}"] for i in range(3)] == [5, 5, 5]
+
+
+def test_adaptive_revisits_one_region_after_a_transaction() -> None:
+    base, target, seed = fixture("54200")
+    parts = tuple(base.placements.values()) + tuple(
+        replace(p, position=GridPosition(p.position.x + 2, p.position.y, p.position.z))
+        for p in base.placements.values()
+    )
+    allowed = np.ones((3, 1, 3), bool)
+    index = AssemblyIndex.build(parts, allowed, expanded=True)
+    frames = evidence(index, np.concatenate((target, target + (16, 0, 0))))
+    result = r.reconstruct(
+        parts,
+        allowed,
+        (((1, 0, seed[2]), False),),
+        frames,
+        12,
+        admission=old.Admission(frozenset(("54200",))),
+        candidate_experiment=r.CandidateExperiment(adaptive=True),
+    )
+    assert len(result.transactions) == 2
+    assert [t["region"] for t in result.transactions] == [0, 0]
+    identities = [
+        (c["version"], c["partId"], tuple(c["position"]), c["rotation"], c["colour"])
+        for c in result.candidates
+    ]
+    assert len(identities) == len(set(identities))
+    assert result.state is not None
+    result.state.audit(12, a.Work())
+
+
+def test_adaptive_batches_preserve_per_region_geometry_limit() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    regions = (((5, 5, 4), False),)
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    work = a.Work(replace(a.Budgets(), geometry_entries=2))
+    domain = r.enumerate_screening_poses(
+        regions[0][0], False, admission, "black", old.DEFAULT_LIMITS, work
+    )
+    batches = r.adaptive_batches(
+        state,
+        regions,
+        [domain],
+        [0],
+        [[]],
+        admission,
+        "black",
+        old.DEFAULT_LIMITS,
+        r.CandidateExperiment(screening_poses=3, adaptive=True),
+        work,
+        set(),
+        set(),
+    )
+    with pytest.raises(a.WorkLimit, match="geometry cache limit"):
+        list(batches)
+
+
+def test_adaptive_redistributes_unused_region_capacity() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    regions = (((5, 5, 4), False), ((9, 9, 4), False))
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    work = a.Work()
+    domain = r.enumerate_screening_poses(
+        regions[1][0], False, admission, "black", old.DEFAULT_LIMITS, work
+    )
+    list(
+        r.adaptive_batches(
+            state,
+            regions,
+            [(), domain],
+            [0, 0],
+            [[], []],
+            admission,
+            "black",
+            old.DEFAULT_LIMITS,
+            r.CandidateExperiment(screening_poses=60, adaptive=True),
+            work,
+            set(),
+            set(),
+        )
+    )
+    assert work.counts["screening poses region 0"] == 0
+    assert work.counts["screening poses region 1"] > 10
+    assert work.counts["screening poses"] <= 60
+    assert work.counts["adaptive redistributed inspections"] > 0
+
+
+def test_adaptive_rechecks_unplanned_poses_after_state_change() -> None:
+    state = a.Assembly.build(
+        (stock("3001"),), np.ones((30, 30, 12), bool), frozenset(), 100, a.Work()
+    )
+    regions = (((5, 5, 4), False),)
+    admission = old.Admission(frozenset(old.EXPERIMENTAL_IDS))
+    experiment = r.CandidateExperiment(screening_poses=90, adaptive=True)
+    limits = replace(old.DEFAULT_LIMITS, candidates_per_region=1)
+    work = a.Work()
+    domain = r.enumerate_screening_poses(regions[0][0], False, admission, "black", limits, work)
+    carried: list[list[old.BrickPlacement]] = [[]]
+    cursors = [0]
+    batches = r.adaptive_batches(
+        state,
+        regions,
+        [domain],
+        cursors,
+        carried,
+        admission,
+        "black",
+        limits,
+        experiment,
+        work,
+        set(),
+        set(),
+    )
+    next(batches)
+    assert carried[0]
+    previous = carried[0].copy()
+    resumed = r.adaptive_batches(
+        state,
+        regions,
+        [domain],
+        cursors.copy(),
+        [previous.copy()],
+        admission,
+        "black",
+        limits,
+        experiment,
+        a.Work(),
+        set(),
+        set(),
+    )
+    assert next(resumed)[3][0] == previous[0]
+    limited_work = a.Work()
+    list(
+        r.adaptive_batches(
+            state,
+            regions,
+            [domain],
+            [0],
+            [[]],
+            admission,
+            "black",
+            limits,
+            experiment,
+            limited_work,
+            set(),
+            set(),
+        )
+    )
+    assert limited_work.counts["adaptive planning truncations"] == 1
+    denied = replace(state, allowed=np.zeros_like(state.allowed))
+    denied_work = a.Work()
+    assert not list(
+        r.adaptive_batches(
+            denied,
+            regions,
+            [domain],
+            cursors,
+            carried,
+            admission,
+            "black",
+            limits,
+            experiment,
+            denied_work,
+            set(),
+            set(),
+        )
+    )
+    assert denied_work.counts["screening rejected: material permission"] > 0
+
+
+def test_adaptive_reports_regional_planning_limit_with_uninspected_poses() -> None:
+    index, target, seed = fixture("54200", flat=True)
+    result = r.reconstruct(
+        tuple(index.placements.values()),
+        index.allowed,
+        ((seed, False),),
+        evidence(index, target),
+        12,
+        admission=old.Admission(frozenset(("54200",))),
+        candidate_limits=replace(old.DEFAULT_LIMITS, candidates_per_region=1),
+        candidate_experiment=r.CandidateExperiment(screening_poses=90, adaptive=True),
+    )
+    assert not result.transactions
+    assert result.work["screening poses"] < 90
+    assert result.work["adaptive planning truncations"] == 1
+    assert result.stop == "per-region candidate limit"
