@@ -70,7 +70,7 @@ jobs:
           if grep -qE '^(backend/|supabase/migrations/|\.github/workflows/ci\.yml$)' <<< "$changed_files"; then
             backend=true
           fi
-          if grep -qE '^(frontend/|\.github/workflows/ci\.yml$)' <<< "$changed_files"; then
+          if grep -qE '^(frontend/|backend/app/conversion/(generated_part_catalogue\.json$|part_geometry_assets/)|\.github/workflows/ci\.yml$)' <<< "$changed_files"; then
             frontend=true
           fi
           if grep -qE '^(infra/terraform/|\.github/workflows/ci\.yml$)' <<< "$changed_files"; then

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import type { PlacementBuildStage } from "../legoBuildInstructions";
 import type { LegoModel } from "../schemas/legoModels";
+import { isSpecialisedPlacement, sharedPartRenderGeometry } from "../legoRenderGeometry";
 import { RetryIcon } from "./Icons";
 import { LegoPartMesh } from "./LegoPartMesh";
 
@@ -42,6 +43,11 @@ export default function LegoModelViewer({
   const visiblePlacements = isBuildGuide
     ? [...placementsByStage.previous, ...placementsByStage.current]
     : placementsByStage.all;
+  const hasUnsupportedGeometry = model.placements.some((placement, index) =>
+    placementStages?.[index] !== "future"
+    && isSpecialisedPlacement(placement)
+    && sharedPartRenderGeometry(placement, model.metadata.placementRepresentation) === null,
+  );
   const visibleStageKey = placementStages?.join(":") ?? "all";
   const minimumDistance = minimumCameraDistance(model);
   const maximumDistance = fittedDistance === null
@@ -74,6 +80,7 @@ export default function LegoModelViewer({
           maxPolarAngle={Math.PI * 0.48}
         />
       </Canvas>
+      {hasUnsupportedGeometry && <p className="lego-model-viewer__warning" role="status">Amber wireframes indicate parts whose detailed geometry is unavailable.</p>}
       <button
         type="button"
         className="icon-button icon-button--overlay lego-model-viewer__fit"

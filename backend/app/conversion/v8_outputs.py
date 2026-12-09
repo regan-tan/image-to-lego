@@ -20,7 +20,7 @@ from app.conversion.geometry_first_v8 import (
     SourceVolume,
 )
 from app.conversion.packing_v8 import MechanicalResult
-from app.conversion.part_catalogue import PART_COLOR_VERIFICATION_VERSION
+from app.conversion.part_catalogue import PART_BY_ID, PART_COLOR_VERIFICATION_VERSION
 from app.conversion.part_coordinates import (
     LDRAW_SOURCE_FRAME_BY_PART_ID,
     LDU_PER_PLATE,
@@ -30,6 +30,7 @@ from app.conversion.part_coordinates import (
 )
 from app.conversion.part_geometry import load_part_geometry
 from app.conversion.v83_palette import PALETTE_VERSION, REFINEMENT_COLORS_BY_KEY, verified
+from app.conversion.v88_pose import LOCAL_TO_LDRAW, UPRIGHT, compose, grid_to_ldu, rotate
 
 DEFAULT_MAX_PREVIEW_TRIANGLES = 450_000
 PREVIEW_PIXELS = 320
@@ -389,6 +390,76 @@ def model_export(
         },
         "\n".join(lines) + "\n",
     )
+
+
+def canonical_ldraw_export(artifact: dict[str, object]) -> str:
+    """Export explicitly marked offline upright placements using reviewed source frames."""
+    metadata = artifact.get("metadata")
+    if not isinstance(metadata, dict) or metadata.get("placementRepresentation") != (
+        "canonical-upright-v1"
+    ):
+        raise ValueError("Expected canonical-upright-v1 placement representation.")
+    placements = artifact.get("placements")
+    if (
+        not isinstance(placements, list)
+        or not placements
+        or artifact.get("partCount") != len(placements)
+    ):
+        raise ValueError("Invalid canonical placement list or part count.")
+    lines = ["0 Canonical upright offline assembly", "0 !LDRAW_ORG Unofficial_Model"]
+    for row in placements:
+        if not isinstance(row, dict):
+            raise ValueError("Invalid placement.")
+        part_id, color_key = row.get("partId"), row.get("color")
+        if not isinstance(part_id, str) or not isinstance(color_key, str):
+            raise ValueError("Invalid part or colour identity.")
+        part = PART_BY_ID.get(part_id)
+        color = REFINEMENT_COLORS_BY_KEY.get(color_key)
+        if part is None or color is None or row.get("colorId") != color.color_id:
+            raise ValueError("Unknown or conflicting part or colour.")
+        if part.shape != "rectangular" and part.part_id not in {
+            "4286",
+            "3040b",
+            "11477",
+            "54200",
+            "3039",
+            "3298",
+        }:
+            raise ValueError(f"Unreviewed canonical LDraw identity: {part.part_id}.")
+        source = LDRAW_SOURCE_FRAME_BY_PART_ID.get(part.part_id)
+        if source is None or (part.ldraw_id is not None and source.ldraw_id != part.ldraw_id):
+            raise ValueError(f"Missing or conflicting source frame: {part.part_id}.")
+        dimensions = {
+            "lengthStuds": part.length_studs,
+            "widthStuds": part.width_studs,
+            "heightPlates": part.height_plates,
+        }
+        if row.get("dimensions") != dimensions or row.get("ldrawId") != part.ldraw_id:
+            raise ValueError(f"Conflicting catalogue metadata: {part.part_id}.")
+        position = row.get("position")
+        angle = row.get("orientationDegrees")
+        if (
+            not isinstance(position, dict)
+            or set(position) != {"x", "y", "z"}
+            or any(type(position[k]) is not int or position[k] < 0 for k in ("x", "y", "z"))
+            or type(angle) is not int
+            or angle not in UPRIGHT
+        ):
+            raise ValueError("Invalid canonical anchor or orientation.")
+        frame = PartLocalFrame(part.length_studs, part.width_studs, part.height_plates)
+        origin = rotate_part_local(source.ldraw_origin_in_part_local, frame, angle)
+        translation = grid_to_ldu(
+            (origin[0] + position["x"], origin[1] + position["y"], origin[2] + position["z"])
+        )
+        basis = (
+            ((1, 0, 0), (0, 0, 1), (0, -1, 0))
+            if source.long_axis == "x"
+            else ((0, 0, 1), (1, 0, 0), (0, -1, 0))
+        )
+        matrix = compose(LOCAL_TO_LDRAW, compose(UPRIGHT[angle], basis))
+        fields = (*rotate(LOCAL_TO_LDRAW, translation), *(v for r in matrix for v in r))
+        lines.append(f"1 {color.ldraw_code} {' '.join(map(str, fields))} {source.ldraw_id}.dat")
+    return "\n".join(lines) + "\n"
 
 
 def _ldraw_transform(placement: core.BrickPlacement) -> str:

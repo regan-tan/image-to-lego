@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 
 import type { LegoPartGroup } from "../legoPartsList";
 import { legoColorHex } from "../legoColors";
+import { isSpecialisedPlacement } from "../legoRenderGeometry";
 import type { LegoModel } from "../schemas/legoModels";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { LegoPartMesh } from "./LegoPartMesh";
@@ -34,6 +35,7 @@ export function partThumbnailRenderInput(part: LegoPartGroup): LegoPartThumbnail
     dimensions: { widthStuds: part.lengthStuds, depthStuds: part.widthStuds, heightPlates: part.heightPlates, widthMm: 0, depthMm: 0, heightMm: 0 },
     metadata: {
       algorithmVersion: "thumbnail",
+      placementRepresentation: part.placementRepresentation,
       sourceSha256: "thumbnail",
       occupiedCellCount: 1,
       gridSize: { widthStuds: part.lengthStuds, depthStuds: part.widthStuds, heightPlates: part.heightPlates },
@@ -72,7 +74,9 @@ export function LegoPartThumbnail({
   const renderInput = partThumbnailRenderInput(part);
   if (renderInput === null) return <ThumbnailPlaceholder partId={part.partId} />;
 
-  if (variant === "illustration") return <BrickThumbnailIllustration part={part} />;
+  if (variant === "illustration" && !isSpecialisedPlacement({ ...renderInput.placement, geometryAsset: undefined })) {
+    return <BrickThumbnailIllustration part={part} />;
+  }
 
   return (
     <ErrorBoundary fallback={<ThumbnailPlaceholder partId={part.partId} />}>

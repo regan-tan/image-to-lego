@@ -728,3 +728,22 @@ These bounded results do not establish general fidelity, physical buildability,
 or production readiness. See the [M6A.3C report](../testing/expanded-lego-catalogue-milestone-6a3c.md)
 for the full evidence and limitations. M7A rendering, inventory and export
 compatibility is the next proposed development milestone.
+
+## M7A downstream compatibility and next milestone
+
+M7A supplies offline downstream compatibility for explicitly marked canonical
+upright experimental artifacts: reviewed browser geometry and fallbacks,
+inventory and layer-guide consumers, evidence-scoped offline sourcing, and
+source-checked LDraw and GLB exports. The actual saved Duck was reconciled across
+those consumers. These paths do not promote the experimental adapter into
+production routing or expand fitter/mechanical eligibility. User-performed
+browser inspection and local file readback do not establish buildability,
+external viewer compatibility, GPU lifecycle behavior or broad reconstruction
+fidelity. See the [M7A report](../testing/expanded-lego-catalogue-milestone-7a.md)
+for precise verification and remaining checks.
+
+M8A broader reconstruction-fidelity evaluation is the next development
+milestone, followed by further catalogue expansion. B1 remains the preferred
+experimental configuration, while B0 remains the unchanged default. Neither
+this downstream work nor the limited Duck result establishes production
+readiness or generalised fidelity.

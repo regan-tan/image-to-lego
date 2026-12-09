@@ -54,6 +54,16 @@ describe("createLegoPartsList", () => {
   it("detects a part count mismatch", () => {
     expect(createLegoPartsList(model([placement()], 2))).toEqual({ valid: false });
   });
+
+  it("rejects inconsistent metadata for repeated identities without losing the count", () => {
+    const placements = [placement({ partColorVerified: true }), placement({
+      dimensions: { lengthStuds: 1, widthStuds: 4, heightPlates: 3 },
+      partColorVerified: true,
+    })];
+    const groups = aggregateLegoPlacements(placements);
+    expect(groups).toEqual([expect.objectContaining({ quantity: 2, metadataConflict: true, partColorVerified: false })]);
+    expect(createLegoPartsList(model(placements))).toEqual({ valid: false });
+  });
 });
 
 describe("aggregateLegoPlacements", () => {

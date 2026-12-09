@@ -46,6 +46,7 @@ export const legoModelSchema = z.object({
   dimensions: dimensionsSchema.extend({ widthMm: z.number(), depthMm: z.number(), heightMm: z.number() }),
   metadata: z.object({
     algorithmVersion: z.string(),
+    placementRepresentation: z.literal("canonical-upright-v1").optional(),
     sourceSha256: z.string(),
     targetParts: z.number().optional(),
     maxParts: z.number().int().positive().optional(),
@@ -76,6 +77,7 @@ export const legoModelSchema = z.object({
     shape: z.string().optional(),
     // The worker writes null for parts without a bespoke geometry asset.
     geometryAsset: z.string().nullish().transform((asset) => asset ?? undefined).optional(),
+    ldrawId: z.string().nullable().optional(),
     dimensions: partDimensionsSchema,
     position: z.object({ x: z.number(), y: z.number(), z: z.number() }),
     orientationDegrees: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),

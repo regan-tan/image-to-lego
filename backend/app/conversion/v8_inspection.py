@@ -3,6 +3,7 @@
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import trimesh
@@ -12,9 +13,16 @@ from app.conversion import core
 from app.conversion.colors import COLORS_BY_KEY, DEFAULT_COLOR, nearest_available_color
 from app.conversion.geometry_first_v8 import CELL_MM, ResourceExhausted, SourceGeometry
 from app.conversion.packing_v8 import structural_parts
+from app.conversion.part_catalogue import PART_BY_ID
+from app.conversion.part_coordinates import ldraw_source_frame
 from app.conversion.part_geometry import load_part_geometry
 from app.conversion.v8_appearance import srgb_to_linear
-from app.conversion.v8_outputs import QUAD_TRIANGLES, QUADS, placement_triangles_mm
+from app.conversion.v8_outputs import (
+    QUAD_TRIANGLES,
+    QUADS,
+    canonical_ldraw_export,
+    placement_triangles_mm,
+)
 from app.conversion.v8_visuals import (
     DEPTH_SIZE,
     OPPOSITE_SIDE,
@@ -491,3 +499,67 @@ def _save_visual_glb(
     scene.add_geometry(mesh, geom_name=name, node_name=name)
     glb = scene.export(file_type="glb")  # type: ignore[no-untyped-call]
     (output / f"{name}.glb").write_bytes(glb)
+
+
+def canonical_glb_export(artifact: dict[str, object]) -> bytes:
+    """Export reviewed canonical placements as authored, instanced glTF meshes."""
+    # Apply the same representation, identity, source-frame and pose contract as LDraw.
+    canonical_ldraw_export(artifact)
+    placements = cast(list[dict[str, Any]], artifact["placements"])
+    scene = trimesh.Scene()
+    geometries: set[str] = set()
+    world_basis = np.array(((1, 0, 0), (0, 0, 1), (0, -1, 0)), dtype=float)
+    rotations = {
+        0: ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+        90: ((0, 1, 0), (-1, 0, 0), (0, 0, 1)),
+        180: ((-1, 0, 0), (0, -1, 0), (0, 0, 1)),
+        270: ((0, -1, 0), (1, 0, 0), (0, 0, 1)),
+    }
+    for index, row in enumerate(placements):
+        part_id = row["partId"]
+        part = PART_BY_ID[part_id]
+        frame = ldraw_source_frame(part_id)
+        color = REFINEMENT_COLORS_BY_KEY[row["color"]]
+        geometry_name = f"{part_id}__{color.ldraw_code}"
+        if geometry_name not in geometries:
+            asset = load_part_geometry(part_id)
+            if asset is None:
+                raise ValueError(f"Missing authored geometry for {part_id}.")
+            vertices = np.asarray(asset.positions).reshape(-1, 3) * (0.008, 0.008, 0.0032)
+            faces = np.asarray(asset.indices).reshape(-1, 3).copy()
+            if frame.long_axis == "z":
+                # The source-to-canonical mapping reverses orientation for Z-long sources.
+                faces = faces[:, (0, 2, 1)]
+            rgba = np.append(np.rint(srgb_to_linear(np.asarray(color.rgb) / 255) * 255), 255)
+            material = trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
+                name=f"ldraw:{color.ldraw_code}",
+                baseColorFactor=rgba.astype(np.uint8),
+                metallicFactor=0.0,
+                roughnessFactor=0.8,
+                doubleSided=True,
+            )
+            mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
+            mesh.visual = trimesh.visual.TextureVisuals(material=material)  # type: ignore[no-untyped-call]
+            scene.geometry[geometry_name] = mesh
+            geometries.add(geometry_name)
+        angle = row["orientationDegrees"]
+        length, width = part.length_studs * 0.008, part.width_studs * 0.008
+        shift = {0: (0, 0), 90: (0, length), 180: (length, width), 270: (width, 0)}[angle]
+        position = row["position"]
+        canonical_translation = np.array(
+            (
+                position["x"] * 0.008 + shift[0],
+                position["y"] * 0.008 + shift[1],
+                position["z"] * 0.0032,
+            )
+        )
+        transform = np.eye(4)
+        transform[:3, :3] = world_basis @ np.asarray(rotations[angle])
+        transform[:3, 3] = world_basis @ canonical_translation
+        scene.graph.update(  # type: ignore[no-untyped-call]
+            frame_to=f"placement_{index:06d}", matrix=transform, geometry=geometry_name
+        )
+    result = scene.export(file_type="glb")  # type: ignore[no-untyped-call]
+    if not isinstance(result, bytes):
+        raise ValueError("GLB export did not produce bytes.")
+    return result

@@ -24,6 +24,10 @@ function part(overrides: Partial<LegoPartGroup> = {}): LegoPartGroup {
 }
 
 describe("partThumbnailRenderInput", () => {
+  it("preserves the placement representation for shared thumbnail geometry", () => {
+    const input = partThumbnailRenderInput(part({ placementRepresentation: "canonical-upright-v1" }));
+    expect(input?.model.metadata.placementRepresentation).toBe("canonical-upright-v1");
+  });
   it("preserves the grouped catalogue identity and canonical color for the shared renderer", () => {
     const renderInput = partThumbnailRenderInput(part());
 

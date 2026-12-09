@@ -28,6 +28,8 @@ export interface LegoPartGroup {
     };
   };
   partColorVerified?: boolean;
+  metadataConflict?: boolean;
+  placementRepresentation?: LegoModel["metadata"]["placementRepresentation"];
   quantity: number;
 }
 
@@ -69,6 +71,7 @@ export type LegoPartsListResult =
 
 export function aggregateLegoPlacements(
   placements: LegoModel["placements"],
+  representation?: LegoModel["metadata"]["placementRepresentation"],
 ): LegoPartGroup[] {
   const groups = new Map<string, LegoPartGroup>();
   for (const placement of placements) {
@@ -79,6 +82,15 @@ export function aggregateLegoPlacements(
     const existing = groups.get(key);
     if (existing) {
       existing.quantity += 1;
+      if (existing.lengthStuds !== dimensions.lengthStuds || existing.widthStuds !== dimensions.widthStuds
+        || existing.heightPlates !== heightPlates
+        || (existing.shape !== undefined && shape !== undefined && existing.shape !== shape)
+        || (existing.geometryAsset !== undefined && geometryAsset !== undefined && existing.geometryAsset !== geometryAsset)
+        || existing.color !== color
+        || (existing.partName !== undefined && partName !== undefined && existing.partName !== partName)) {
+        existing.metadataConflict = true;
+        existing.partColorVerified = false;
+      }
       existing.partColorVerified = existing.partColorVerified && partColorVerified;
       if (existing.externalIds?.bricklink?.partId !== externalIds?.bricklink?.partId) {
         existing.externalIds = undefined;
@@ -88,15 +100,15 @@ export function aggregateLegoPlacements(
       }
       continue;
     }
-    groups.set(key, { brickType, partId, partName, shape, geometryAsset, lengthStuds: dimensions.lengthStuds, widthStuds: dimensions.widthStuds, heightPlates, color, colorId, colorName, colorHex, externalIds, partColorVerified, quantity: 1 });
+    groups.set(key, { brickType, partId, partName, shape, geometryAsset, lengthStuds: dimensions.lengthStuds, widthStuds: dimensions.widthStuds, heightPlates, color, colorId, colorName, colorHex, externalIds, partColorVerified, quantity: 1, ...(representation ? { placementRepresentation: representation } : {}) });
   }
   return [...groups.values()].sort(compareParts);
 }
 
 export function createLegoPartsList(model: LegoModel): LegoPartsListResult {
-  const parts = aggregateLegoPlacements(model.placements);
+  const parts = aggregateLegoPlacements(model.placements, model.metadata.placementRepresentation);
   const totalPartCount = parts.reduce((total, part) => total + part.quantity, 0);
-  if (totalPartCount !== model.partCount) return { valid: false };
+  if (totalPartCount !== model.partCount || parts.some((part) => part.metadataConflict)) return { valid: false };
   return { valid: true, parts, totalPartCount, uniquePartTypeCount: parts.length };
 }
 

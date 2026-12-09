@@ -252,6 +252,7 @@ h3 { font-size: 1.05rem; }
 .build-guide__viewer-header h2 { margin: 0; font-size: 1rem; }
 .build-guide__viewer-header p { margin: 0; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .build-guide__viewer .lego-model-viewer { top: 53px; }
+.lego-model-viewer__warning { position: absolute; left: 1rem; bottom: 1rem; margin: 0; padding: .4rem .6rem; background: #fff; color: #713f12; border-radius: 6px; font-size: .8rem; }
 .build-guide__viewer-hint { z-index: 3; }
 .build-guide__step-panel { display: flex; min-height: 0; padding: 0; flex-direction: column; overflow: hidden; border-left: 1px solid var(--border); }
 .build-guide__guide-header { flex-shrink: 0; padding: .95rem 1rem .75rem; }
