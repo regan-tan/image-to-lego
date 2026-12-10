@@ -8,10 +8,13 @@ import numpy as np
 import pytest
 import trimesh
 
+from app.conversion import v8_inspection
 from app.conversion.experimental_artifact import adapt_experimental_poses
 from app.conversion.v8_inspection import canonical_glb_export
+from app.conversion.v8_outputs import canonical_ldraw_export
 from scripts.export_canonical_glb import main, readback
-from scripts.export_canonical_ldraw import fixture
+from scripts.export_canonical_ldraw import expanded_fixture, fixture
+from scripts.export_canonical_ldraw import readback as ldraw_readback
 
 
 def load_glb(path: Path, content: bytes) -> trimesh.Scene:
@@ -108,3 +111,39 @@ def test_runner_refuses_existing_directory(tmp_path: Path, monkeypatch: pytest.M
     with pytest.raises(FileExistsError):
         main()
     assert sentinel.read_text(encoding="utf-8") == "unchanged"
+
+
+def test_expanded_fixture_actual_files_and_offset_corruption(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    artifact = expanded_fixture()
+    ldraw = canonical_ldraw_export(artifact)
+    ldraw_path = tmp_path / "coordinate-fixture.ldr"
+    ldraw_path.write_text(ldraw, encoding="utf-8")
+    scene = load_glb(tmp_path / "coordinate-fixture.glb", canonical_glb_export(artifact))
+    assert ldraw_readback(artifact, ldraw_path.read_text(encoding="utf-8"))["type1Count"] == 16
+    report, _ = readback(artifact, scene, ldraw)
+    assert report["placementCount"] == report["nodeCount"] == 16
+    assert report["geometryCount"] == 4
+    assert report["maxVertexErrorMeters"] < 3e-8
+    assert report["maxLdrawDifferenceMeters"] < 3e-8
+    with pytest.raises(ValueError, match="Source or colour"):
+        ldraw_readback(artifact, ldraw.replace("4032a.dat", "4032.dat", 1))
+    with pytest.raises(ValueError, match="Source or colour"):
+        ldraw_readback(artifact, ldraw.replace("24299.dat", "24307.dat", 1))
+    with pytest.raises(ValueError, match="record count"):
+        ldraw_readback(artifact, "\n".join(ldraw.splitlines()[:-1]))
+    original = v8_inspection.visual_offset
+    monkeypatch.setattr(
+        v8_inspection, "visual_offset", lambda key: (0, 0, 0) if key == "24307" else original(key)
+    )
+    bad = load_glb(tmp_path / "missing-offset.glb", canonical_glb_export(artifact))
+    with pytest.raises(ValueError, match="source geometry"):
+        readback(artifact, bad)
+    transform, name = scene.graph["placement_000013"]
+    transform = transform.copy()
+    # Shift the 90-degree placement by the unrotated offset in world X instead.
+    transform[:3, 3] += (0.0006, 0, -0.0006)
+    scene.graph.update(frame_to="placement_000013", matrix=transform, geometry=name)
+    with pytest.raises(ValueError, match="source geometry"):
+        readback(artifact, scene)

@@ -27,6 +27,7 @@ from app.conversion.part_coordinates import (
     LDU_PER_STUD,
     PartLocalFrame,
     rotate_part_local,
+    visual_offset,
 )
 from app.conversion.part_geometry import load_part_geometry
 from app.conversion.v83_palette import PALETTE_VERSION, REFINEMENT_COLORS_BY_KEY, verified
@@ -96,6 +97,7 @@ def part_triangles(
         if asset is not None and len(asset.indices) // 3 - 12 <= spare:
             spare -= len(asset.indices) // 3 - 12
             local = np.asarray(asset.positions).reshape(-1, 3)[np.asarray(asset.indices)]
+            local = local + visual_offset(part.part_id)
             local = local.reshape(-1, 3, 3)
             representations["ldrawMeshParts"] += 1
         else:
@@ -424,6 +426,10 @@ def canonical_ldraw_export(artifact: dict[str, object]) -> str:
             "54200",
             "3039",
             "3298",
+            "4032",
+            "93606",
+            "24299",
+            "24307",
         }:
             raise ValueError(f"Unreviewed canonical LDraw identity: {part.part_id}.")
         source = LDRAW_SOURCE_FRAME_BY_PART_ID.get(part.part_id)

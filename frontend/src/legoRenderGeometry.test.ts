@@ -11,6 +11,11 @@ import {
 import { legoModelSchema, type LegoModel } from "./schemas/legoModels";
 import { aggregateLegoPlacements, createLegoPartsList, createPurchaseReadyPartsList } from "./legoPartsList";
 import { LegoPartMesh } from "./components/LegoPartMesh";
+import asset4032 from "../../backend/app/conversion/part_geometry_assets/4032.json";
+import asset93606 from "../../backend/app/conversion/part_geometry_assets/93606.json";
+import asset24299 from "../../backend/app/conversion/part_geometry_assets/24299.json";
+import asset24307 from "../../backend/app/conversion/part_geometry_assets/24307.json";
+import asset3941 from "../../backend/app/conversion/part_geometry_assets/3941.json";
 
 const model = {
   partCount: 1,
@@ -20,6 +25,31 @@ const model = {
 } satisfies LegoModel;
 
 describe("placementRenderGeometry", () => {
+  it.each([
+    ["4032", 2, 2, 1, asset4032, -0.0000262815, -0.0000262815],
+    ["93606", 4, 2, 3, asset93606, 0, 0],
+    ["24299", 2, 2, 1, asset24299, 0, 0],
+    ["24307", 2, 2, 1, asset24307, 0.075, 0],
+    ["3941", 2, 2, 3, asset3941, -0.0000252455, -0.0000252455],
+  ] as const)("renders all source vertices for canonical %s at each quarter turn", (id, length, width, height, asset, ox, oy) => {
+    const canonicalModel: LegoModel = { ...model, dimensions: { ...model.dimensions, heightBricks: undefined, heightPlates: 10 }, metadata: { ...model.metadata, placementRepresentation: "canonical-upright-v1" } };
+    const placement: LegoModel["placements"][number] = { brickType: id, partId: id, geometryAsset: id, dimensions: { lengthStuds: length, widthStuds: width, heightPlates: height }, position: { x: 3, y: 2, z: 2 }, orientationDegrees: 0, color: "black" };
+    expect(generatedPartRenderGeometry(placement, model)).toBeNull();
+    ([0, 90, 180, 270] as const).forEach((orientationDegrees) => {
+      const pose = { ...placement, orientationDegrees };
+      const geometry = generatedPartRenderGeometry(pose, canonicalModel)!;
+      const shared = sharedPartRenderGeometry(pose, "canonical-upright-v1")!;
+      expect(sharedPartRenderGeometry({ ...pose, position: { x: 5, y: 4, z: 3 } }, "canonical-upright-v1")).toBe(shared);
+      expect(Array.from(geometry.indices)).toEqual(asset.indices);
+      for (let i = 0; i < asset.positions.length; i += 3) {
+        const x = asset.positions[i]! + ox, y = asset.positions[i + 1]! + oy;
+        const [rx, ry] = orientationDegrees === 0 ? [x, y] : orientationDegrees === 90 ? [y, length - x] : orientationDegrees === 180 ? [length - x, width - y] : [width - y, x];
+        expect(geometry.vertices[i]).toBeCloseTo(rx - 1, 5);
+        expect(geometry.vertices[i + 1]).toBeCloseTo((asset.positions[i + 2]! - 3) * 0.4, 5);
+        expect(geometry.vertices[i + 2]).toBeCloseTo(ry - 1, 5);
+      }
+    });
+  });
   it.each([
     ["3001", 4, 2, 3, 3.3, 1], ["4286", 3, 1, 3, 2.5, 0.8],
     ["54200", 1, 1, 2, 0.8, 0.8], ["3039", 2, 2, 3, 1.5, 0.8],

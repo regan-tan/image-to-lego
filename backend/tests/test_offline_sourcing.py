@@ -24,6 +24,33 @@ def test_reviewed_pairs_and_external_mappings(part_id: str) -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("part_id", "colour", "bricklink_colour"),
+    [("4032", "yellow", 3), ("93606", "black", 11), ("24299", "black", 11), ("24307", "black", 11)],
+)
+def test_new_reviewed_pairs_reconcile_with_inventory(
+    part_id: str, colour: str, bricklink_colour: int
+) -> None:
+    row = inventory(part_id, colour)
+    result = offline_sourcing([row])
+    assert result["eligibleQuantity"] == row["quantity"]
+    assert result["excludedQuantity"] == 0
+    assert result["parts"][0]["externalIds"]["bricklink"] == {
+        "partId": part_id,
+        "colorId": bricklink_colour,
+    }
+    if part_id == "4032":
+        assert row["ldrawId"] == "4032a"
+
+
+@pytest.mark.parametrize("part_id", ["4032", "93606", "24299", "24307", "3941"])
+def test_new_unreviewed_colours_remain_ineligible(part_id: str) -> None:
+    colour = "black" if part_id in {"4032", "3941"} else "yellow"
+    result = offline_sourcing([inventory(part_id, colour)])
+    assert result["eligibleQuantity"] == 0
+    assert result["exclusionQuantities"] == {"unverified_part_color": 2}
+
+
 def test_unverified_forged_and_conflicting_records_are_excluded() -> None:
     unverified = inventory("3298", "dark_green")
     unverified["partColorVerified"] = True

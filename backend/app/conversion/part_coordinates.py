@@ -8,7 +8,9 @@ and can recognize the standard rectangular brick/plate stud grid.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from json import loads
 from math import isclose
+from pathlib import Path
 from types import MappingProxyType
 from typing import Literal
 
@@ -18,6 +20,15 @@ STANDARD_STUD_GRID_TOLERANCE = 1e-6
 
 Point3 = tuple[float, float, float]
 LongAxis = Literal["x", "z"]
+
+# Offsets restore source-frame coordinates after the visual importer rebases minima.
+_VISUAL_OFFSETS = loads(Path(__file__).with_name("reviewed_visual_offsets.json").read_text())
+
+
+def visual_offset(part_id: str) -> Point3:
+    """Return the reviewed local offset; historical assets retain their existing origin."""
+    values = _VISUAL_OFFSETS.get(part_id, (0.0, 0.0, 0.0))
+    return (float(values[0]), float(values[1]), float(values[2]))
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +75,11 @@ _LDRAW_SOURCE_FRAMES = (
     LDrawSourceFrame("3039", "3039", "z", (1.5, 1.0, 3.0)),
     LDrawSourceFrame("3298", "3298", "z", (2.5, 1.0, 3.0)),
     LDrawSourceFrame("50950", "50950", "z", (1.5, 0.5, 3.0)),
+    LDrawSourceFrame("93606", "93606", "z", (2.0, 1.0, 3.0)),
+    LDrawSourceFrame("24299", "24299", "x", (1.0, 1.0, 1.0)),
+    LDrawSourceFrame("24307", "24307", "x", (1.0, 1.0, 1.0)),
+    LDrawSourceFrame("3941", "3941", "x", (1.0, 1.0, 3.0)),
+    LDrawSourceFrame("4032", "4032a", "x", (1.0, 1.0, 1.0)),
 )
 
 LDRAW_SOURCE_FRAME_BY_PART_ID = MappingProxyType(

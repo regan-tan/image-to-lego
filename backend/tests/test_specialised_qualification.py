@@ -39,26 +39,28 @@ def placement(key: str, x: int = 0, y: int = 0, z: int = 0, angle: int = 0) -> B
 
 
 def test_all_records_hashes_frames_colours_mechanics_and_eligibility_preserved() -> None:
-    current = json.loads(json.dumps([asdict(p) for p in ALL_PARTS], default=sorted))
+    historical_ids = {p["part_id"] for p in BEFORE["allParts"]}
+    historical = [p for p in ALL_PARTS if p.part_id in historical_ids]
+    current = json.loads(json.dumps([asdict(p) for p in historical], default=sorted))
     assert current == BEFORE["allParts"]
-    assert len(ALL_PARTS) == 24
+    assert len(historical) == 24
     assert [p.part_id for p in FITTER_PARTS] == BEFORE["fitterIds"]
     assert len(FITTER_PARTS) == 15
     for expanded, count in ((False, 15), (True, 18)):
         assert list(eligible_parts(expanded=expanded)) == BEFORE["eligible"][str(expanded)]
         assert len(eligible_parts(expanded=expanded)) == count
     assert (
-        json.loads(json.dumps({k: asdict(v) for k, v in LDRAW_SOURCE_FRAME_BY_PART_ID.items()}))
+        json.loads(
+            json.dumps({k: asdict(LDRAW_SOURCE_FRAME_BY_PART_ID[k]) for k in BEFORE["frames"]})
+        )
         == BEFORE["frames"]
     )
-    paths = list((ROOT / "part_geometry/ldraw_source").rglob("*.dat")) + list(
-        (ROOT / "backend/app/conversion/part_geometry_assets").glob("*.json")
-    )
+    paths = [ROOT / path for path in BEFORE["hashes"]]
     assert len(paths) == 150
     assert {
         p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest() for p in paths
     } == BEFORE["hashes"]
-    for part in ALL_PARTS:
+    for part in historical:
         metadata = resolve_part_mechanical_metadata(part)
         assert (
             json.loads(json.dumps(asdict(metadata) if metadata else None))

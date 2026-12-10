@@ -55,6 +55,42 @@
     "widthStuds": 2
   },
   {
+    "bricklinkId": "24299",
+    "family": "wedge_plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "24299",
+    "heightPlates": 1,
+    "ldrawId": "24299",
+    "lengthStuds": 2,
+    "name": "Wedge Plate 2 x 2 Left",
+    "partId": "24299",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
+    "bricklinkId": "24307",
+    "family": "wedge_plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "24307",
+    "heightPlates": 1,
+    "ldrawId": "24307",
+    "lengthStuds": 2,
+    "name": "Wedge Plate 2 x 2 Right",
+    "partId": "24307",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
     "bricklinkId": "3001",
     "family": "brick",
     "fitterEnabled": true,
@@ -599,6 +635,40 @@
     "widthStuds": 1
   },
   {
+    "bricklinkId": "3941",
+    "family": "round_brick",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3941",
+    "heightPlates": 3,
+    "ldrawId": "3941",
+    "lengthStuds": 2,
+    "name": "Brick Round 2 x 2 without Reinforcement",
+    "partId": "3941",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [],
+    "widthStuds": 2
+  },
+  {
+    "bricklinkId": "4032",
+    "family": "round_plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "4032",
+    "heightPlates": 1,
+    "ldrawId": "4032a",
+    "lengthStuds": 2,
+    "name": "Plate Round 2 x 2 with Axle Hole",
+    "partId": "4032",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:14"
+    ],
+    "widthStuds": 2
+  },
+  {
     "bricklinkId": "41769",
     "family": "wedge_plate",
     "fitterEnabled": false,
@@ -760,5 +830,23 @@
       "ldraw:272"
     ],
     "widthStuds": 1
+  },
+  {
+    "bricklinkId": "93606",
+    "family": "curved_slope",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "93606",
+    "heightPlates": 3,
+    "ldrawId": "93606",
+    "lengthStuds": 4,
+    "name": "Slope Brick Curved 4 x 2",
+    "partId": "93606",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
   }
 ]

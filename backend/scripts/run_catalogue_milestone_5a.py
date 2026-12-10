@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 from app.conversion import specialised_reconstruction as r
 from app.conversion.core import BrickPlacement, GridPosition
 from app.conversion.part_catalogue import PART_BY_ID
+from app.conversion.part_coordinates import visual_offset
 from app.conversion.part_geometry import load_part_geometry
 from app.conversion.v8_outputs import placement_triangles_mm
 from app.conversion.v8_visuals import camera_for, rasterize
@@ -187,6 +188,7 @@ def authentic_mesh(parts: tuple[BrickPlacement, ...]) -> np.ndarray:
         if visual is None:
             raise ValueError("Missing authentic inspection geometry")
         local = np.asarray(visual.positions).reshape(-1, 3)
+        local = local + visual_offset(p.brick_type.part_id)
         triangles = local[np.asarray(visual.indices).reshape(-1, 3)]
         meshes.append(placement_triangles_mm(p, triangles))
     return np.concatenate(meshes)

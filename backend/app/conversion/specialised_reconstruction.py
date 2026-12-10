@@ -38,6 +38,10 @@ from app.conversion.v84_reconstruction import (
 from app.conversion.v87_refinement import _column
 
 EXPERIMENTAL_IDS = ("54200", "3039", "3298")
+ROUND_EXPERIMENTAL_IDS = ("4032",)
+ALL_EXPERIMENTAL_IDS = EXPERIMENTAL_IDS + ROUND_EXPERIMENTAL_IDS
+ALL_REVIEWED_EXPERIMENTAL_IDS = ALL_EXPERIMENTAL_IDS + ("93606",)
+ALL_WEDGE_EXPERIMENTAL_IDS = ALL_REVIEWED_EXPERIMENTAL_IDS + q.WEDGE_PART_IDS
 # Upper bound on body/contact/stud pair visits across hard gates, dependency
 # graphs and the independent rebuild (stock has at most eight studs per part).
 PAIR_VISITS_PER_ASSEMBLY_PAIR = 64
@@ -84,8 +88,8 @@ class Admission:
     part_ids: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
-        if not self.part_ids <= frozenset(EXPERIMENTAL_IDS):
-            raise ValueError("Only explicitly reviewed 54200, 3039 and 3298 may be admitted.")
+        if not self.part_ids <= frozenset(ALL_WEDGE_EXPERIMENTAL_IDS):
+            raise ValueError("Only explicitly reviewed specialised parts may be admitted.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +152,9 @@ class Candidate:
     def record(self) -> dict[str, object]:
         p = self.placement
         valid_grid = min(p.position.x, p.position.y, p.position.z) >= 0
+        occupancy_key = "positiveVolumeOccupancy"
+        if p.brick_type.part_id in q.ROUND_PART_IDS + q.CURVED_PART_IDS + q.WEDGE_PART_IDS:
+            occupancy_key = "positiveVolumeEnvelopeOccupancy"
         return {
             **pose_record(p),
             "region": self.region,
@@ -161,9 +168,7 @@ class Candidate:
             "centreOccupancy": sorted(q.world_occupancy(p, positive_volume=False))
             if valid_grid
             else [],
-            "positiveVolumeOccupancy": sorted(q.world_occupancy(p, positive_volume=True))
-            if valid_grid
-            else [],
+            occupancy_key: sorted(q.world_occupancy(p, positive_volume=True)) if valid_grid else [],
             "interfaces": [
                 {"coordinate": c.coordinate, "kind": c.interface_kind.value}
                 for c in (q.qualification_connectors(p) if valid_grid else ())
@@ -216,7 +221,7 @@ class Result:
 
 
 def placement_triangles(placement: BrickPlacement) -> np.ndarray:
-    if placement.brick_type.part_id in EXPERIMENTAL_IDS:
+    if placement.brick_type.part_id in ALL_WEDGE_EXPERIMENTAL_IDS:
         return q.body_triangles_mm(placement)
     return _triangles(placement)
 
@@ -229,7 +234,7 @@ def candidates_near(
     limits: Limits,
 ) -> Iterator[BrickPlacement]:
     """Same local envelope-covering anchors as V8.4; all four directional turns."""
-    for key in EXPERIMENTAL_IDS:
+    for key in ALL_WEDGE_EXPERIMENTAL_IDS:
         if key not in admission.part_ids:
             continue
         part = PART_BY_ID[key]
@@ -292,7 +297,8 @@ def validate_trial(
     passed: list[str] = []
     trial = retained + added
     if any(
-        p.brick_type.part_id not in COUNTERPART_IDS | frozenset(EXPERIMENTAL_IDS) | historical
+        p.brick_type.part_id
+        not in COUNTERPART_IDS | frozenset(ALL_WEDGE_EXPERIMENTAL_IDS) | historical
         for p in trial
     ):
         return "unevaluated retained stock", passed
@@ -318,7 +324,7 @@ def validate_trial(
     passed.append("manufactured colour eligible")
     cells: set[MicroCell] = set()
     for p in added:
-        if p.brick_type.part_id in EXPERIMENTAL_IDS:
+        if p.brick_type.part_id in ALL_WEDGE_EXPERIMENTAL_IDS:
             cells.update(q.world_occupancy(p, positive_volume=True))
         elif mixed_stock and p.brick_type.part_id in mixed.CURVED_IDS:
             cells.update(mixed.curved_permission_cells(p))
@@ -372,7 +378,7 @@ def validate_trial(
     grounded: set[int] = set()
     for i in sorted(range(len(trial)), key=lambda k: trial[k].position.z):
         p = trial[i]
-        if p.brick_type.part_id in EXPERIMENTAL_IDS and p.position.z == 0:
+        if p.brick_type.part_id in ALL_WEDGE_EXPERIMENTAL_IDS and p.position.z == 0:
             return "support unreachable", passed
         if p.position.z == 0 or any(geometry.nominal_contact(trial[j], p) for j in grounded):
             grounded.add(i)

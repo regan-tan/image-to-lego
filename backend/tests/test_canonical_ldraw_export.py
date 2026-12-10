@@ -53,7 +53,7 @@ def test_3039_sloping_face_landmarks_set_direction_and_physical_scale() -> None:
     )
 
 
-@pytest.mark.parametrize("part", ["4286", "3040b", "11477", "54200", "3039", "3298"])
+@pytest.mark.parametrize("part", ["4286", "3040b", "11477", "54200", "3039", "3298", "93606"])
 def test_reflected_width_surface_samples_match_source(part: str) -> None:
     triangles = raw_triangles(LIBRARY, part)
     mesh = trimesh.Trimesh(

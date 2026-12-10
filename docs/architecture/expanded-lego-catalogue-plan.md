@@ -1,5 +1,21 @@
 # Expanded LEGO catalogue: audit and implementation plan
 
+**Current status:** M9A is closed within its offline experimental scope; see the
+[M9A report](../testing/expanded-lego-catalogue-milestone-9a.md). The
+[M9B evaluation](../testing/expanded-lego-catalogue-milestone-9b.md) produced
+seven independently audited results; the Duck curved-only arm hit its frozen
+deadline before an auditable state and remains incomplete. Wedges were selected
+on both models, with a small Mansion improvement and a Duck regression versus
+B1. The black-only protocol excludes yellow-only 4032 and unverified 3941.
+No production fitting or routing change is implied. Earlier roadmap text below
+is retained as historical planning.
+
+[M9C checkpoint verification](../testing/expanded-lego-catalogue-milestone-9c.md)
+completed for the experimental checkpoint: the full backend suite passed with
+the documented procfs/PostgreSQL skips, the frontend suite and both Docker
+builds passed, and the npm audit findings remain a pre-production follow-up.
+The incomplete M9B Duck curved-only arm remains explicitly unresolved.
+
 Current milestone status: Milestones 2 and 3A have separate implementation reports.
 [Milestone 4A](../testing/expanded-lego-catalogue-milestone-4a.md) now adds explicit
 offline conservative bodies for 54200/3039/3298/50950 and scoped nominal interfaces

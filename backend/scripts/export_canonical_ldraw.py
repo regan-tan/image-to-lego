@@ -130,6 +130,21 @@ def fixture() -> dict:
     return adapt_experimental_poses(poses, "0" * 64)
 
 
+def expanded_fixture() -> dict:
+    """Coordinate demonstration only, with reviewed colours and no assembly claim."""
+    poses = [
+        {
+            "partId": part,
+            "position": [2 + index * 6, 3 + turn * 5, 4],
+            "rotation": turn * 90,
+            "colour": "yellow" if part == "4032" else "black",
+        }
+        for index, part in enumerate(("4032", "93606", "24299", "24307"))
+        for turn in range(4)
+    ]
+    return adapt_experimental_poses(poses, "0" * 64)
+
+
 def provenance_hashes(artifact: dict, provenance_path: Path, result_path: Path) -> tuple[str, str]:
     provenance_bytes = provenance_path.read_bytes()
     provenance = json.loads(provenance_bytes)
@@ -138,6 +153,17 @@ def provenance_hashes(artifact: dict, provenance_path: Path, result_path: Path) 
         raise ValueError("Saved result does not match provenance.")
     if artifact["metadata"]["sourceSha256"] != provenance["baselineHashes"]["source"]:
         raise ValueError("Artifact source does not match provenance.")
+    saved_result = json.loads(result_path.read_bytes())
+    if "fixture" in saved_result and "arms" in saved_result:
+        from scripts.export_m9a_fixture import adapt_fixture
+
+        if "expectedPart" not in provenance:
+            raise ValueError("Accepted fixture audit provenance is missing.")
+        expected_artifact, expected_provenance = adapt_fixture(
+            result_path.read_bytes(), provenance["expectedPart"]
+        )
+        if artifact != expected_artifact or provenance != expected_provenance:
+            raise ValueError("Accepted fixture artifact or audit provenance does not match result.")
     return hashlib.sha256(provenance_bytes).hexdigest(), result_hash
 
 
@@ -147,20 +173,29 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--artifact", type=Path)
     group.add_argument("--fixture", action="store_true")
+    group.add_argument("--expanded-fixture", action="store_true")
     parser.add_argument("--provenance", type=Path)
     parser.add_argument("--result", type=Path)
     args = parser.parse_args()
-    if bool(args.provenance) != bool(args.result) or (args.fixture and args.provenance):
+    if bool(args.provenance) != bool(args.result) or (
+        (args.fixture or args.expanded_fixture) and args.provenance
+    ):
         parser.error("Provide provenance and result together for a saved artifact.")
     input_bytes = args.artifact.read_bytes() if args.artifact else None
-    artifact = json.loads(input_bytes) if input_bytes else fixture()
+    artifact = (
+        json.loads(input_bytes)
+        if input_bytes
+        else (expanded_fixture() if args.expanded_fixture else fixture())
+    )
     provenance_hash = None
     result_hash = None
     if args.provenance:
         provenance_hash, result_hash = provenance_hashes(artifact, args.provenance, args.result)
     text = canonical_ldraw_export(artifact)
     args.output.mkdir(parents=True, exist_ok=False)
-    ldraw_path = args.output / ("fixture.ldr" if args.fixture else "duck.ldr")
+    ldraw_path = args.output / (
+        "fixture.ldr" if args.fixture or args.expanded_fixture else "duck.ldr"
+    )
     ldraw_path.write_text(text, encoding="utf-8", newline="\n")
     report = readback(artifact, ldraw_path.read_text(encoding="utf-8"))
     output_hash = hashlib.sha256(ldraw_path.read_bytes()).hexdigest()
@@ -171,7 +206,7 @@ def main() -> None:
         "provenanceSha256": provenance_hash,
         "ldrawSha256": output_hash,
         "placementCount": len(artifact["placements"]),
-        "fixture": bool(args.fixture),
+        "fixture": bool(args.fixture or args.expanded_fixture),
     }
     for name, value in (("export-manifest.json", manifest), ("ldraw-readback.json", report)):
         (args.output / name).write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")

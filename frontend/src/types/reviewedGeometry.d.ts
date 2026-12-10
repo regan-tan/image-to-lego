@@ -3,6 +3,7 @@ declare module "virtual:reviewed-lego-geometry" {
     assetId: string;
     mode: "legacy" | "canonical" | "canonical-only";
     dimensions: [number, number, number];
+    offset: [number, number, number];
     asset: { partId: string; positions: number[]; indices: number[] };
   }>;
   export default registry;

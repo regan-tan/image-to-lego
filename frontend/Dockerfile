@@ -11,6 +11,7 @@ COPY frontend/ ./
 # The renderer imports these checked-in conversion assets at build time.
 COPY backend/app/conversion/part_geometry_assets /workspace/backend/app/conversion/part_geometry_assets
 COPY backend/app/conversion/generated_part_catalogue.json /workspace/backend/app/conversion/generated_part_catalogue.json
+COPY backend/app/conversion/reviewed_visual_offsets.json /workspace/backend/app/conversion/reviewed_visual_offsets.json
 RUN npm run build
 
 FROM nginx:1.27-alpine

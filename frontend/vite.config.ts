@@ -8,7 +8,10 @@ const reviewedOrigins: Record<string, "legacy" | "canonical" | "canonical-only">
   "3001": "legacy", "4286": "legacy",
   "3039": "canonical", "3298": "canonical", "50950": "canonical", "54200": "canonical",
   "3040b": "canonical-only", "11477": "canonical-only",
+  "4032": "canonical-only", "93606": "canonical-only", "24299": "canonical-only",
+  "24307": "canonical-only", "3941": "canonical-only",
 };
+const offsetsRequired = new Set(["4032", "93606", "24299", "24307", "3941"]);
 
 export function reviewedGeometryRegistry(read: typeof readFileSync = readFileSync) {
   const virtualId = "virtual:reviewed-lego-geometry";
@@ -22,6 +25,7 @@ export function reviewedGeometryRegistry(read: typeof readFileSync = readFileSyn
         partId: string; geometryAsset: string | null; ldrawId: string | null;
         lengthStuds: number; widthStuds: number; heightPlates: number;
       }>;
+      const offsets = JSON.parse(read(resolve(root, "reviewed_visual_offsets.json"), "utf8")) as Record<string, unknown>;
       const entries = catalogue.filter((part) => reviewedOrigins[part.partId] !== undefined)
         .sort((a, b) => a.partId.localeCompare(b.partId));
       if (entries.length !== Object.keys(reviewedOrigins).length) throw new Error("Reviewed geometry is missing from the catalogue");
@@ -38,12 +42,16 @@ export function reviewedGeometryRegistry(read: typeof readFileSync = readFileSyn
         } catch {
           throw new Error(`Unable to read reviewed geometry asset for ${part.partId}: ${part.geometryAsset}`);
         }
-        const asset = JSON.parse(assetText) as { partId: string; source: { file: string } };
-        if (asset.partId !== part.partId || asset.source.file !== `parts/${part.ldrawId}.dat`) {
+        const asset = JSON.parse(assetText) as { partId?: string; source?: { file?: string } };
+        if (asset.partId !== part.partId || asset.source?.file !== `parts/${part.ldrawId}.dat`) {
           throw new Error(`Geometry identity or LDraw source mismatch for ${part.partId}`);
         }
+        const offset = offsetsRequired.has(part.partId) ? offsets[part.partId] : (offsets[part.partId] ?? [0, 0, 0]);
+        if (!Array.isArray(offset) || offset.length !== 3 || !offset.every((value) => typeof value === "number" && Number.isFinite(value))) {
+          throw new Error(`Invalid reviewed visual offset for ${part.partId}`);
+        }
         imports.push(`import asset${index} from ${JSON.stringify(path.replaceAll("\\", "/"))};`);
-        records.push(`${JSON.stringify(part.partId)}: { asset: asset${index}, assetId: ${JSON.stringify(part.geometryAsset)}, mode: ${JSON.stringify(reviewedOrigins[part.partId])}, dimensions: [${part.lengthStuds}, ${part.widthStuds}, ${part.heightPlates}] }`);
+        records.push(`${JSON.stringify(part.partId)}: { asset: asset${index}, assetId: ${JSON.stringify(part.geometryAsset)}, mode: ${JSON.stringify(reviewedOrigins[part.partId])}, dimensions: [${part.lengthStuds}, ${part.widthStuds}, ${part.heightPlates}], offset: ${JSON.stringify(offset)} }`);
       });
       return `${imports.join("\n")}\nexport default {${records.join(",")}};`;
     },

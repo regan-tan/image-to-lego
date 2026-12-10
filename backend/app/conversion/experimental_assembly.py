@@ -32,7 +32,9 @@ from app.conversion.v83_palette import REFINEMENT_COLORS_BY_KEY, verified
 from app.conversion.v84_reconstruction import MAX_REMOVED_PARTS
 
 REVIEWED_IDS = (
-    legacy.COUNTERPART_IDS | m.COMPATIBLE_HISTORICAL_IDS | frozenset(legacy.EXPERIMENTAL_IDS)
+    legacy.COUNTERPART_IDS
+    | m.COMPATIBLE_HISTORICAL_IDS
+    | frozenset(legacy.ALL_WEDGE_EXPERIMENTAL_IDS)
 )
 # A process-local cache cannot outlive these imported qualification definitions.
 CONTRACT = "M4A-continuous-prisms+M6AC-curved-vertical-v1"
@@ -193,6 +195,7 @@ class Geometry:
     receivers: tuple[WorldMechanicalConnector, ...]
     coverage: frozenset[MicroCell]
     bounds: Bounds
+    # Positive intersection with the conservative body, not measured material.
     positive_volume: frozenset[MicroCell]
     triangles: np.ndarray
 
@@ -204,7 +207,7 @@ def geometry(placement: BrickPlacement) -> Geometry:
     bodies = tuple(freeze(p) for p in m.body_prisms_mm(placement))
     studs = tuple((s, freeze(box)) for s, box in m.stud_clearance_boxes_mm(placement))
     vertices = np.concatenate((*bodies, *(box for _, box in studs)))
-    if placement.brick_type.part_id in legacy.EXPERIMENTAL_IDS:
+    if placement.brick_type.part_id in legacy.ALL_WEDGE_EXPERIMENTAL_IDS:
         coverage = q.world_occupancy(placement, positive_volume=True)
     else:
         # M6A.1 permission/retiling reserves complete historical envelopes.
@@ -510,7 +513,11 @@ def permissions(
         or not verified(placement.brick_type, colour)
     ):
         raise ColourPermissionError(placement)
-    if any(not allowed[x // 4, y // 4, z // 4] for x, y, z in shape.coverage):
+    if any(
+        not all(0 <= value // 4 < size for value, size in zip(cell, allowed.shape, strict=True))
+        or not allowed[tuple(value // 4 for value in cell)]
+        for cell in shape.coverage
+    ):
         raise ValueError("material permission")
     if shape.coverage & protected:
         raise ValueError("protected volume")
@@ -559,7 +566,7 @@ def graph_state(
     for i in sorted(placements, key=lambda k: (placements[k].position.z, k)):
         work.charge("graph visits", 1 + len(lower[i]))
         p = placements[i]
-        if p.position.z == 0 and p.brick_type.part_id in legacy.EXPERIMENTAL_IDS:
+        if p.position.z == 0 and p.brick_type.part_id in legacy.ALL_WEDGE_EXPERIMENTAL_IDS:
             raise ValueError("support unreachable")
         if p.position.z == 0 or lower[i] & grounded:
             grounded.add(i)

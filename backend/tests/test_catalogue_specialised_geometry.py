@@ -33,29 +33,64 @@ BEFORE = json.loads(
 )
 EVIDENCE = json.loads((ROOT / "part_geometry/milestone-3a-provenance.json").read_text())
 NEW_IDS = ("54200", "3039", "3298", "50950")
+M9_IDS = ("93606", "24299", "24307", "3941", "4032")
+M9_SOURCES = {
+    "p/1-4chrd.dat",
+    "p/3-16tndis.dat",
+    "p/3-4cyli.dat",
+    "p/3-4disc.dat",
+    "p/3-4edge.dat",
+    "p/4-4cylo.dat",
+    "p/4-4ndis.dat",
+    "p/4-4ring1.dat",
+    "p/48/1-12chrd.dat",
+    "p/48/1-12cyli.dat",
+    "p/48/1-12edge.dat",
+    "p/axl5ho10.dat",
+    "p/axl5hol8.dat",
+    "p/axl5hol9.dat",
+    "p/axlehol2.dat",
+    "p/axlehol3.dat",
+    "p/axlehole.dat",
+    "p/box5-4a.dat",
+    "p/stud10.dat",
+    "p/stug10-2x2.dat",
+    "parts/24299.dat",
+    "parts/24307.dat",
+    "parts/3941.dat",
+    "parts/4032a.dat",
+    "parts/93606.dat",
+    "parts/s/24299s01.dat",
+    "parts/s/3941s01.dat",
+    "parts/s/4032s01.dat",
+    "parts/s/51739s01.dat",
+    "parts/s/93606s01.dat",
+}
 
 
 def test_historical_records_frames_colours_order_and_source_bytes_are_preserved() -> None:
     current = json.loads(json.dumps([asdict(p) for p in ALL_PARTS], default=sorted))
     old_ids = [p["part_id"] for p in BEFORE["allParts"]]
     assert [p for p in current if p["part_id"] in old_ids] == BEFORE["allParts"]
-    assert {p.part_id for p in ALL_PARTS} == set(old_ids) | set(NEW_IDS)
+    assert set(old_ids) | set(NEW_IDS) | set(M9_IDS) == {p.part_id for p in ALL_PARTS}
     assert [p.part_id for p in FITTER_PARTS] == BEFORE["fitterIds"]
     for key, frame in BEFORE["frames"].items():
         assert json.loads(json.dumps(asdict(ldraw_source_frame(key)))) == frame
-    assert set(LDRAW_SOURCE_FRAME_BY_PART_ID) == set(BEFORE["frames"]) | set(NEW_IDS)
+    assert set(BEFORE["frames"]) | set(NEW_IDS) | set(M9_IDS) == set(LDRAW_SOURCE_FRAME_BY_PART_ID)
     for name, digest in BEFORE["hashes"].items():
         assert sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
-    assert {p.stem for p in ASSET_DIRECTORY.glob("*.json")} == set(old_ids) | set(NEW_IDS)
+    assert set(old_ids) | set(NEW_IDS) | set(M9_IDS) == {
+        p.stem for p in ASSET_DIRECTORY.glob("*.json")
+    }
     old_sources = {name for name in BEFORE["hashes"] if name.startswith("part_geometry/")}
     new_sources = {
         "part_geometry/ldraw_source/" + name
         for record in EVIDENCE["parts"].values()
         for name in record["sources"]
     }
-    assert {p.relative_to(ROOT).as_posix() for p in SOURCE.rglob("*.dat")} == (
-        old_sources | new_sources
-    )
+    assert old_sources | new_sources | {"part_geometry/ldraw_source/" + p for p in M9_SOURCES} == {
+        p.relative_to(ROOT).as_posix() for p in SOURCE.rglob("*.dat")
+    }
 
 
 @pytest.mark.parametrize("key", NEW_IDS)

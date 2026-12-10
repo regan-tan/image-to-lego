@@ -13,7 +13,12 @@ from app.conversion.part_catalogue import PART_BY_ID
 from app.conversion.part_coordinates import ldraw_source_frame
 from app.conversion.v8_inspection import canonical_glb_export
 from app.conversion.v83_palette import REFINEMENT_COLORS_BY_KEY
-from scripts.export_canonical_ldraw import fixture, provenance_hashes, source_vertices
+from scripts.export_canonical_ldraw import (
+    expanded_fixture,
+    fixture,
+    provenance_hashes,
+    source_vertices,
+)
 
 # Covers six-decimal stud/plate asset rounding plus float32 GLB coordinates.
 TOLERANCE_METERS = 3e-8
@@ -160,20 +165,27 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--artifact", type=Path)
     group.add_argument("--fixture", action="store_true")
+    group.add_argument("--expanded-fixture", action="store_true")
     parser.add_argument("--provenance", type=Path)
     parser.add_argument("--result", type=Path)
     parser.add_argument("--ldraw", type=Path)
     args = parser.parse_args()
-    if bool(args.provenance) != bool(args.result) or (args.fixture and args.provenance):
+    if bool(args.provenance) != bool(args.result) or (
+        (args.fixture or args.expanded_fixture) and args.provenance
+    ):
         parser.error("Provide provenance and result together for a saved artifact.")
     input_bytes = args.artifact.read_bytes() if args.artifact else None
-    artifact = json.loads(input_bytes) if input_bytes else fixture()
+    artifact = (
+        json.loads(input_bytes)
+        if input_bytes
+        else (expanded_fixture() if args.expanded_fixture else fixture())
+    )
     provenance_hash = result_hash = None
     if args.provenance:
         provenance_hash, result_hash = provenance_hashes(artifact, args.provenance, args.result)
     glb = canonical_glb_export(artifact)
     args.output.mkdir(parents=True, exist_ok=False)
-    path = args.output / ("fixture.glb" if args.fixture else "duck.glb")
+    path = args.output / ("fixture.glb" if args.fixture or args.expanded_fixture else "duck.glb")
     path.write_bytes(glb)
     scene = trimesh.load(path, file_type="glb", force="scene", process=False)
     ldraw_bytes = args.ldraw.read_bytes() if args.ldraw else None

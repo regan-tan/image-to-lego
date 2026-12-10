@@ -14,7 +14,7 @@ from app.conversion.colors import COLORS_BY_KEY, DEFAULT_COLOR, nearest_availabl
 from app.conversion.geometry_first_v8 import CELL_MM, ResourceExhausted, SourceGeometry
 from app.conversion.packing_v8 import structural_parts
 from app.conversion.part_catalogue import PART_BY_ID
-from app.conversion.part_coordinates import ldraw_source_frame
+from app.conversion.part_coordinates import ldraw_source_frame, visual_offset
 from app.conversion.part_geometry import load_part_geometry
 from app.conversion.v8_appearance import srgb_to_linear
 from app.conversion.v8_outputs import (
@@ -100,9 +100,8 @@ def assembly_surface(
             continue
         asset = load_part_geometry(part.part_id)
         if asset is not None:
-            assets[part.part_id] = (
-                np.asarray(asset.positions).reshape(-1, 3)[np.asarray(asset.indices)]
-            ).reshape(-1, 3, 3)
+            vertices = np.asarray(asset.positions).reshape(-1, 3)[np.asarray(asset.indices)]
+            assets[part.part_id] = (vertices + visual_offset(part.part_id)).reshape(-1, 3, 3)
     exterior = np.zeros(len(placements), dtype=bool)
     for index, placement in enumerate(placements):
         part = placement.brick_type
@@ -525,7 +524,11 @@ def canonical_glb_export(artifact: dict[str, object]) -> bytes:
             asset = load_part_geometry(part_id)
             if asset is None:
                 raise ValueError(f"Missing authored geometry for {part_id}.")
-            vertices = np.asarray(asset.positions).reshape(-1, 3) * (0.008, 0.008, 0.0032)
+            vertices = (np.asarray(asset.positions).reshape(-1, 3) + visual_offset(part_id)) * (
+                0.008,
+                0.008,
+                0.0032,
+            )
             faces = np.asarray(asset.indices).reshape(-1, 3).copy()
             if frame.long_axis == "z":
                 # The source-to-canonical mapping reverses orientation for Z-long sources.

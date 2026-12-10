@@ -62,8 +62,8 @@ export function sharedPartRenderGeometry(placement: LegoModel["placements"][numb
   const positions: number[] = [];
   const localPlacement = { ...placement, position: { x: 0, y: 0, z: 0 } };
   for (let i = 0; i < entry.asset.positions.length; i += 3) {
-    const [x, y] = transformedHorizontalPosition(localPlacement, entry.asset.positions[i]!, entry.asset.positions[i + 1]!, canonical);
-    positions.push(x, entry.asset.positions[i + 2]! * PLATE_HEIGHT_UNITS, y);
+    const [x, y] = transformedHorizontalPosition(localPlacement, entry.asset.positions[i]! + entry.offset[0], entry.asset.positions[i + 1]! + entry.offset[1], canonical);
+    positions.push(x, (entry.asset.positions[i + 2]! + entry.offset[2]) * PLATE_HEIGHT_UNITS, y);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));

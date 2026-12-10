@@ -1,6 +1,23 @@
 # LEGO catalogue
 
+M9A source work adds five visual-only identities, bringing the catalogue and visual
+asset counts to 29. The later M9A.1A and M9A.2 work review yellow 4032 and
+black 93606 and their scoped offline nominal mechanics. M9A.3 reviews black
+24299 and 24307 as catalogue pairs; M9A.3A adds scoped offline nominal mechanics.
+See the [incomplete M9A report](../docs/testing/expanded-lego-catalogue-milestone-9a.md)
+for source variants, alignment limitations and remaining qualification work. The
+milestone-specific counts below describe the historical state at those milestones.
+
 `parts.json` is the small, human-maintained source for verified LEGO part metadata.
+For 4032, the deliberately narrow subset `ldraw:14` maps to BrickLink yellow 3
+and LEGO element 403224. BrickLink's Known Colors and element page support the
+catalogue pair; the Rebrickable-derived BrickReport 4032a record corroborates the
+variant association. See the M9A.1A report for sources and limits.
+For 93606, the intentionally narrow subset `ldraw:0` maps to BrickLink black 11;
+the BrickLink Known Colors appearance record supports the catalogue pair. Retail
+element 4647286 listings are corroboration, not mould verification.
+For 24299 and 24307, the narrow reviewed subset is `ldraw:0` / BrickLink
+black 11; catalogue colour verification does not imply mechanical qualification.
 The original entries' `verifiedColorIds` contain only canonical LDraw colour IDs for combinations
 verified as manufactured in the BrickLink reference catalogue's **Known Colors** view.
 The snapshot was checked on 2026-10-15 against the part pages identified by each record's
