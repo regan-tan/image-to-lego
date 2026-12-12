@@ -16,6 +16,37 @@ the documented procfs/PostgreSQL skips, the frontend suite and both Docker
 builds passed, and the npm audit findings remain a pre-production follow-up.
 The incomplete M9B Duck curved-only arm remains explicitly unresolved.
 
+[M10A candidate scheduling](../testing/expanded-lego-catalogue-milestone-10a.md)
+adds two explicit offline experimental modes and evaluates them on the matched
+Duck and Mansion cases. Surface-aware scheduling produced small, model-specific
+loss changes with additional search work; this does not establish a general
+improvement or change production routing or the default scheduler.
+
+[M10B support planning](../testing/expanded-lego-catalogue-milestone-10b.md)
+adds a separate opt-in bounded conventional-owner retiling experiment. An
+independently audited wedge fixture demonstrated a repair, but the curved
+fixture did not exercise an obstruction. Two feasible Duck repairs did not
+survive fidelity selection; neither matched model changed its final result.
+The experiment is not promoted to the default or production path.
+
+[M10C paired objective diagnosis](../testing/expanded-lego-catalogue-milestone-10c.md)
+compared exact audited nominal transactions with full-frame authored geometry.
+The bounded sample did not meet the gate for an authored selector, so no
+selector or production behavior changed. Further evaluation should use
+independent eligible models rather than tuning to these repeated cases.
+
+M10 closes the present Duck/Mansion optimisation investigation. M10A and M10B
+remain opt-in and unpromoted; M10C stopped at its diagnostic gate and no
+authored selector exists. The nominal selector and original support planner
+remain the defaults. Further tuning on these two models and catalogue expansion
+are deferred; the next milestone is evaluation on independent eligible models.
+These limited repeated-model and synthetic results do not disprove the broader
+reconstruction architecture.
+
+[M10D checkpoint verification](../testing/expanded-lego-catalogue-milestone-10d.md)
+records the consolidated regression and the bounded protected-owner scan
+accounting correction, together with the remaining experimental limitations.
+
 Current milestone status: Milestones 2 and 3A have separate implementation reports.
 [Milestone 4A](../testing/expanded-lego-catalogue-milestone-4a.md) now adds explicit
 offline conservative bodies for 54200/3039/3298/50950 and scoped nominal interfaces

@@ -31,7 +31,14 @@ STOCK = {
 }
 
 
-def run(model: str, arm: str, output: Path) -> None:
+def run(
+    model: str,
+    arm: str,
+    output: Path,
+    scheduling_mode: str | None = None,
+    *,
+    support_aware: bool = False,
+) -> None:
     ids = STOCK[arm]
     if any(not verified(PART_BY_ID[key], REFINEMENT_COLORS_BY_KEY["black"]) for key in ids):
         raise ValueError("Candidate stock contains an unverified black part")
@@ -68,6 +75,10 @@ def run(model: str, arm: str, output: Path) -> None:
         "initialEnumeratedDomainByRegion": domains,
         "baseline": baseline,
     }
+    if scheduling_mode is not None:
+        manifest["schedulingMode"] = scheduling_mode
+    if support_aware:
+        manifest["supportAware"] = True
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     started = monotonic()
     result = engine.reconstruct(
@@ -80,6 +91,8 @@ def run(model: str, arm: str, output: Path) -> None:
         historical=protection,
         colour="black",
         candidate_experiment=experiment,
+        scheduling_mode=scheduling_mode,
+        support_aware=support_aware,
     )
     search_seconds = monotonic() - started
     if result.state is None:
@@ -150,6 +163,10 @@ def run(model: str, arm: str, output: Path) -> None:
         "afterMetrics": evaluate(result.placements, groups),
         "processPeakWorkingSetBytes": peak_working_set_bytes(),
     }
+    if scheduling_mode is not None:
+        record["schedulingMode"] = scheduling_mode
+    if support_aware:
+        record["supportAware"] = True
     (output / "result.json").write_text(json.dumps(record, indent=2) + "\n")
     print(f"{model} {arm}: {result.stop}; final audit passed", flush=True)
 
@@ -159,8 +176,10 @@ def main() -> None:
     parser.add_argument("--model", required=True, choices=("duck", "mansion"))
     parser.add_argument("--arm", required=True, choices=tuple(STOCK))
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--scheduling-mode", choices=("balanced", "surface"))
+    parser.add_argument("--support-aware", action="store_true")
     args = parser.parse_args()
-    run(args.model, args.arm, args.output)
+    run(args.model, args.arm, args.output, args.scheduling_mode, support_aware=args.support_aware)
 
 
 if __name__ == "__main__":

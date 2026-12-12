@@ -4,15 +4,17 @@ import json
 from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
-from itertools import islice, product
+from itertools import chain, islice, product
 from sys import getsizeof
 from time import monotonic
+from typing import Literal
 
 import numpy as np
 
 from app.conversion import mixed_stock_qualification as mixed
 from app.conversion import specialised_qualification as q
 from app.conversion import specialised_reconstruction as old
+from app.conversion import surface_prioritisation as scheduling
 from app.conversion.core import BrickPlacement, GridPosition
 from app.conversion.experimental_assembly import (
     CONTRACT,
@@ -25,7 +27,10 @@ from app.conversion.experimental_assembly import (
     WorkLimit,
     permissions,
 )
-from app.conversion.mechanical_connectors import matching_vertical_connectors
+from app.conversion.mechanical_connectors import (
+    MechanicalInterfaceKind,
+    matching_vertical_connectors,
+)
 from app.conversion.part_catalogue import PART_BY_ID
 from app.conversion.physical_geometry import MicroCell
 from app.conversion.v8_visuals import EDGE_TOLERANCE, Camera, Frame, rasterize
@@ -45,6 +50,7 @@ from app.conversion.v84_reconstruction import (
     _rectangular_shapes,
     pose_record,
 )
+from app.conversion.v87_refinement import _column
 
 DEFAULT_BUDGETS = Budgets()
 
@@ -111,6 +117,83 @@ def repack(
         else:
             raise ValueError("Verified 1x1 plate must tile stock remainder.")
     return tuple(added)
+
+
+def support_retile(
+    state: Assembly,
+    primary: BrickPlacement,
+    removed: set[int],
+    repacked: tuple[BrickPlacement, ...],
+    nearby: set[int],
+    work: Work,
+) -> Iterator[tuple[set[int], tuple[BrickPlacement, ...]]]:
+    """Try one local rectangular owner with obstructing unmatched top studs.
+
+    Preserve its lower stock in one-stud columns, shortening only obstructing
+    columns by one plate. Full transaction validation decides whether the
+    resulting contacts, permissions and retained dependencies are acceptable.
+    """
+    if len(removed) >= MAX_REMOVED_PARTS:
+        return
+    receivers = tuple(
+        c
+        for c in mixed.qualification_connectors(primary)
+        if c.interface_kind == MechanicalInterfaceKind.STUD_RECEIVER
+    )
+    bodies = mixed.body_prisms_mm(primary)
+    protected_owners: set[int] | None = None
+    for owner in sorted(nearby - removed):
+        work.charge("owner visits")
+        work.charge("alternative owners examined")
+        part = state.placements[owner]
+        if part.position.z == 0 or part.brick_type.part_id not in old.COUNTERPART_IDS:
+            continue
+        if state.historical is not None:
+            if protected_owners is None:
+                protected_owners = set()
+                for membership in state.historical.exceptions:
+                    work.charge("protection queries")
+                    protected_owners.add(membership[0])
+            if owner in protected_owners:
+                continue
+        if removed and not any((removed | {owner}) <= group for group in state.groups):
+            continue
+        bad: set[tuple[int, int]] = set()
+        for stud, box in mixed.stud_clearance_boxes_mm(part):
+            work.charge("clearance checks")
+            intersects_body = False
+            for body in bodies:
+                work.charge("SAT calls")
+                if q._prisms_overlap(box, body):
+                    intersects_body = True
+                    break
+            if intersects_body and not (
+                matching_vertical_connectors((stud,), receivers)
+                and mixed.nominal_contact(part, primary)
+            ):
+                bad.add((int(stud.coordinate[0] - 0.5), int(stud.coordinate[1] - 0.5)))
+        if not bad:
+            continue
+        work.charge("alternative repair attempts")
+        sx, sy, sz = envelope(part)
+        columns: list[BrickPlacement] = []
+        for x, y in product(range(sx.start, sx.stop), range(sy.start, sy.stop)):
+            work.charge("alternative column visits")
+            work.charge("owner visits")
+            top = sz.stop - ((x, y) in bad)
+            if top > sz.start:
+                columns.extend(_column(x, y, sz.start, top))
+            if len(repacked) + len(columns) > MAX_ADDED_PARTS:
+                break
+        else:
+            work.charge("alternative plans generated")
+            yield (
+                removed | {owner},
+                repacked
+                + tuple(replace(p, color=part.color, color_id=part.color_id) for p in columns),
+            )
+        # A single deterministic owner is considered per candidate.
+        return
 
 
 def render(parts: tuple[BrickPlacement, ...], view: View, work: Work) -> Frame:
@@ -332,6 +415,8 @@ def screened_candidates(
     geometry_cache: GeometryCache | None = None,
     pose_batch: tuple[BrickPlacement, ...] | None = None,
     regional_geometry_calls: list[int] | None = None,
+    scheduling_mode: Literal["balanced", "surface"] | None = None,
+    source_views: dict[str, View] | None = None,
 ) -> list[BrickPlacement]:
     """Screen this region's cumulative share before complete replacement planning."""
     if region_count < 1 or not 0 <= region_id < region_count:
@@ -345,6 +430,10 @@ def screened_candidates(
         if pose_batch is None
         else pose_batch
     )
+    if scheduling_mode is not None:
+        if pose_batch is not None or source_views is None:
+            raise ValueError("New scheduling modes require non-adaptive source views")
+        poses = tuple(scheduling.ordered_poses(poses, scheduling_mode, source_views, work))
     cache = geometry_cache if geometry_cache is not None else GeometryCache()
     region_geometry_count = 0
     admitted: list[tuple[tuple[int, int], int, BrickPlacement]] = []
@@ -359,6 +448,8 @@ def screened_candidates(
             break
         work.charge("screening poses")
         work.charge(region_counter)
+        if scheduling_mode is not None:
+            work.counts[f"m10 inspected v{state.version} r{region_id} {p.brick_type.part_id}"] += 1
         if any(
             section.start < 0 or section.stop > size
             for section, size in zip(envelope(p), state.allowed.shape, strict=True)
@@ -408,6 +499,8 @@ def screened_candidates(
         work.charge("screening colour passes")
         work.charge("screening material passes")
         work.charge("screening permission passes")
+        if scheduling_mode is not None:
+            work.counts[f"m10 permitted v{state.version} r{region_id} {p.brick_type.part_id}"] += 1
         priority = (0, 0)
         if experiment.support_priority:
             removed = state.removed_by(p, work)
@@ -460,7 +553,13 @@ def screened_candidates(
             priority = (0 if direct else 1, 0 if drop else 1)
         admitted.append((priority, index, p))
     admitted.sort(key=lambda entry: (entry[0], entry[1]))
-    return [p for _, _, p in admitted]
+    eligible = [p for _, _, p in admitted]
+    if scheduling_mode is None:
+        return eligible
+    groups: dict[str, list[BrickPlacement]] = {}
+    for placement in eligible:
+        groups.setdefault(placement.brick_type.part_id, []).append(placement)
+    return scheduling.interleave(groups)
 
 
 def adaptive_batches(
@@ -593,6 +692,8 @@ def reconstruct(
     single_transaction: bool = False,
     before_commit: Callable[[Assembly], None] | None = None,
     candidate_experiment: CandidateExperiment | None = None,
+    scheduling_mode: Literal["balanced", "surface"] | None = None,
+    support_aware: bool = False,
 ) -> Result:
     """Return only the last independently accepted snapshot, including on limits.
 
@@ -600,6 +701,13 @@ def reconstruct(
     mutation of any prior snapshot occurs even if it raises after final audit.
     """
     result = Result(parts)
+    if scheduling_mode is not None and (
+        candidate_experiment is None
+        or candidate_experiment.support_priority
+        or candidate_experiment.reuse_geometry
+        or candidate_experiment.adaptive
+    ):
+        raise ValueError("New scheduling requires the uncached B1 experiment")
     if not admission.part_ids:
         result.stop = "admission disabled"
         return result
@@ -689,6 +797,8 @@ def reconstruct(
                         region_id=region_id,
                         region_count=min(len(regions), candidate_limits.regions),
                         geometry_cache=screening_cache,
+                        scheduling_mode=scheduling_mode,
+                        source_views=frames[region_id] if scheduling_mode is not None else None,
                     )
                     if len(screened) > candidate_limits.candidates_per_region:
                         work.charge("screening planning truncations")
@@ -701,6 +811,10 @@ def reconstruct(
                     if work.counts["candidates"] >= budgets.candidates:
                         raise WorkLimit("candidate limit")
                     work.charge("candidates")
+                    if scheduling_mode is not None:
+                        work.counts[
+                            f"m10 planned v{state.version} r{region_id} {p.brick_type.part_id}"
+                        ] += 1
                     if adaptive_options is not None:
                         work.charge(f"adaptive planned region {region_id} version {state.version}")
                         if p in previously_pending:
@@ -770,15 +884,49 @@ def reconstruct(
                         plans = old.support_plans(
                             p, retained + repacked[1:], candidate_limits, mixed_stock=True
                         )
+                        original_plans = ((removed, repacked, support, False) for support in plans)
+                        planned: Iterator[
+                            tuple[
+                                set[int],
+                                tuple[BrickPlacement, ...],
+                                tuple[BrickPlacement, ...],
+                                bool,
+                            ]
+                        ]
+                        if support_aware and candidate_limits.support_plans:
+                            alternatives = (
+                                (alternative_removed, alternative_added, (), True)
+                                for alternative_removed, alternative_added in support_retile(
+                                    state, p, removed, repacked, set(nearby), work
+                                )
+                            )
+                            # Alternatives share the original per-candidate allowance.
+                            planned = chain(islice(original_plans, 1), alternatives, original_plans)
+                        else:
+                            planned = original_plans
                         failure = "support unreachable"
                         summary["trialFailures"] = []
-                        for support in islice(plans, candidate_limits.support_plans):
+                        for trial_removed, trial_repacked, support, alternative in islice(
+                            planned, candidate_limits.support_plans
+                        ):
                             if work.counts["trials"] >= budgets.trials:
                                 raise WorkLimit("trial limit")
                             work.charge("trials")
-                            added = repacked + tuple(replace(s, color=colour) for s in support)
+                            if support_aware:
+                                work.charge(
+                                    "alternative trials"
+                                    if alternative
+                                    else "original support trials"
+                                )
+                            added = trial_repacked + tuple(
+                                replace(s, color=colour) for s in support
+                            )
                             try:
-                                trial = state.propose(removed, added, cap, work, independent=False)
+                                if alternative and len(added) > MAX_ADDED_PARTS:
+                                    raise ValueError("addition limit")
+                                trial = state.propose(
+                                    trial_removed, added, cap, work, independent=False
+                                )
                             except ValueError as error:
                                 failure = str(error)
                                 trial_failure: dict[str, object] = {"reason": failure}
@@ -798,17 +946,21 @@ def reconstruct(
                             eligible = summary.get("mechanicallyEligibleTrials", 0)
                             assert isinstance(eligible, int)
                             summary["mechanicallyEligibleTrials"] = eligible + 1
+                            if alternative:
+                                work.charge("alternative feasible repairs")
                             fingerprint = frozenset(trial.placements.values())
                             if fingerprint in fingerprints:
                                 failure = "cycle or duplicate transaction"
                                 break
-                            mean, rays, regional = patch_gain(state, removed, added, frames, work)
+                            mean, rays, regional = patch_gain(
+                                state, trial_removed, added, frames, work
+                            )
                             work.charge("scored candidates")
                             summary.update(
                                 {
                                     "meanGainMm": mean,
                                     "changedRays": rays,
-                                    "retilingCount": len(repacked) - 1,
+                                    "retilingCount": len(trial_repacked) - 1,
                                 }
                             )
                             if (
@@ -822,7 +974,7 @@ def reconstruct(
                             if best is None or sum(regional) > best[0]:
                                 if best:
                                     best[2]["failure"] = "better local arrangement"
-                                best = sum(regional), trial, summary, removed, added
+                                best = sum(regional), trial, summary, trial_removed, added
                                 failure = "pending selection"
                             else:
                                 failure = "better local arrangement"
