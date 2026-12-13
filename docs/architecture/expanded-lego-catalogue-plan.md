@@ -810,3 +810,17 @@ M11A.2 ran all nine matched refinement arms on three replay-qualified sources. A
 ### M11A.3 decision: close the local-replacement investigation
 
 The independent evaluation remains an exploratory partial corpus: three of six selected sources were treated and two architectural source slots remain missing. Median paired whole-model authored improvement was 0% for B versus A, C versus B and D versus C. Because three selected sources are blocked, the proposed six-of-eight engineering criterion cannot currently be met. The experimental local-replacement configurations are not promoted. Further candidate scheduling, support-planning and scoring tuning, and further catalogue expansion, are deferred. The next engineering hypothesis is bounded joint surface-and-structure reconstruction; it remains untested and is not established as superior. These findings do not show that the existing architecture is universally ineffective.
+
+### M11B.1C exploratory joint/sequential status
+
+The preceding M11A.3 statement that the joint hypothesis was untested is historical; M11B subsequently ran the bounded experiments described below.
+
+The saved M11B.1B joint results were re-audited and the diagonal target evaluated. The attempted same-foundation sequential path stopped before B1 because the established three-separated-region preparation cannot fit the small fixture, so no J1/J2 architecture comparison was obtained. The M11B.1B curve regression remains; the exploratory evaluation was not frozen before the joint solves. See the [M11B.1C report](../testing/expanded-lego-catalogue-milestone-11b1c.md) and [joint reconstruction architecture](joint-surface-structure-reconstruction.md).
+
+### M11B.1D single-region B1 assessment
+
+The new separately specified single-region J3 control ran on the four saved J0 assemblies. Joint stock improved the incline over J3, while J3 improved the diagonal over J1 and preserved the curve baseline that J1 regressed. The bounded searches and retrospective synthetic frames do not establish general architectural superiority or the original prospective gate. See the [M11B.1D report](../testing/expanded-lego-catalogue-milestone-11b1d.md).
+
+### M11B.2 experimental investigation closure
+
+Joint specialised/support selection and voluntary 54200 selection were demonstrated within bounded offline tests, but joint expanded stock did not establish curve-family or wedge-family benefit. Occupancy improvement did not reliably predict authored fidelity, and J1 did not consistently beat the bounded J3 control. Global joint reconstruction and further objective tuning are deferred; the offline solver remains a possible small-substructure tool, with no production promotion. A next unproven hypothesis is hierarchical, structure-first reconstruction of substantial missing structures. See the [M11B.2 checkpoint](../testing/expanded-lego-catalogue-milestone-11b2.md).

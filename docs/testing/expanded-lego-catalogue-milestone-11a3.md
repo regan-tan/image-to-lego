@@ -59,6 +59,3 @@ git add backend/tests/test_independent_source_preflight.py backend/tests/test_in
 ```
 
 The branch is ready for a human-reviewed **experimental checkpoint**, subject to the skipped database tests, historical saved-fixture reuse and the retrospective-seal and partial-corpus limitations above. This is not production readiness or an approval to stage, commit or deploy.
-
-
-
