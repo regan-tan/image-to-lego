@@ -133,7 +133,7 @@ For part evidence, use [catalogue provenance](../../lego_catalogue/README.md),
 [mechanical metadata](mechanical-connector-metadata.md), and
 [V8 architecture](geometry-first-v8.md). Implementation evidence includes the two catalogue
 JSONs and builder, importer, coordinates, geometry, physical geometry, connectors, opportunity
-classifier, colors, core, buildability, all V8.2–V8.19 modules and their runner/report families.
+classifier, colors, core, buildability, all V8.2â€“V8.19 modules and their runner/report families.
 Relevant frontend mechanisms and focused tests are identified below.
 
 Keep these stages distinct in every future report:
@@ -148,8 +148,8 @@ Keep these stages distinct in every future report:
 | Independent fidelity comparison | A matched evaluation improved | Generalization to other sources/scales |
 
 Units are 8 mm per horizontal stud, 3.2 mm per plate, 20 LDU per stud and 8 LDU per
-plate. Local coordinates are length X, width Y, up Z. Dimensions below use **length × width
-× body-height in plates** unless explicitly marked LDU. Visual bounds can include studs.
+plate. Local coordinates are length X, width Y, up Z. Dimensions below use **length Ã— width
+Ã— body-height in plates** unless explicitly marked LDU. Visual bounds can include studs.
 Do not infer an LDraw origin from visual minima or change physical scale to win an A/B test.
 
 ## Exhaustive existing inventory
@@ -170,7 +170,7 @@ runtime flags or a proposed registry.
 * **Q**: upright integer-grid quarter turns 0/90/180/270 supported by metadata/transforms.
   Rectangular enumerators deduplicate symmetry: 0 for square, 0/90 otherwise. No generic
   sideways, inverted, half-stud or tilted production support follows from Q.
-* **F**: central fitter-enabled; usable rectangular candidates in V4–V7 and V8 structural
+* **F**: central fitter-enabled; usable rectangular candidates in V4â€“V7 and V8 structural
   packing when their other gates pass. It is eligibility, not a guarantee of use.
 * **V**: authored browser asset registered in `frontend/src/legoRenderGeometry.ts`.
   **B**: browser box-and-studs fallback only; no registered authored mesh.
@@ -190,36 +190,36 @@ metadata. A dash in those columns means absent in that record, not absent on dis
 
 | Canonical ID | BrickLink ID | LDraw root selected on disk / central ldrawId | Family; dimensions | Central geometryAsset | Visual / body / mechanics | Colours | Production / experimental candidates | Browser |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 3001 | 3001 | 3001 / 3001 | brick; 4×2×3 | 3001 | asset; R; M,Q | P | C,F; V8 structural | V |
-| 3002 | 3002 | 3002 / 3002 | brick; 3×2×3 | — | asset; R; M,Q | P14 | C,F; V8 structural | B |
-| 3003 | 3003 | 3003 / 3003 | brick; 2×2×3 | — | asset; R; M,Q | P | C,F; V8 structural | B |
-| 3010 | 3010 | 3010 / 3010 | brick; 4×1×3 | — | asset; R; M,Q | P | C,F; V8 structural | B |
-| 3622 | 3622 | 3622 / — | brick; 3×1×3 | — | asset; R; M,Q | P | C,F; V8 structural | B |
-| 3004 | 3004 | 3004 / — | brick; 2×1×3 | — | asset; R; M,Q | P | C,F; V8 structural | B |
-| 3005 | 3005 | 3005 / — | brick; 1×1×3 | — | asset; R; M,Q | P | C,F; V8 structural; V8.17 sideways leaf fixture | B |
-| 3020 | 3020 | 3020 / 3020 | plate; 4×2×1 | — | asset; R; M,Q | P | C,F; V8 structural/foundation | B |
-| 3021 | 3021 | 3021 / 3021 | plate; 3×2×1 | — | asset; R; M,Q | P | C,F; V8 structural/foundation | B |
-| 3022 | 3022 | 3022 / 3022 | plate; 2×2×1 | — | asset; R; M,Q | P | C,F; V8 structural | B |
-| 3710 | 3710 | 3710 / — | plate; 4×1×1 | — | asset; R; M,Q | P | C,F; V8 structural | B |
-| 3623 | 3623 | 3623 / — | plate; 3×1×1 | — | asset; R; M,Q | P | C,F; V8 structural | B |
-| 3023 | 3023 | 3023b / 3023b | plate; 2×1×1 | — | asset; R; M,Q | P | C,F; V8 structural and jumper anchor | B |
-| 3024 | 3024 | 3024 / — | plate; 1×1×1 | — | asset; R; M,Q | P | C,F; V8 structural; offset cap/sideways screens | B |
-| 4286 | 4286 | 4286 / 4286 | slope_33; 3×1×3 | 4286 | asset; S below; curated vertical,Q | P | C, enabled; locked slope/refinement, not structural pack_volume stock | V |
-| 15068 | 15068 | 15068 / 15068 | curved_slope; 2×2×2 | 15068 | asset; C2 below; V8-only low-row receivers,Q | P | C, disabled; V8.4 expanded local trials | W |
-| 41769 | 41769 | 41769a / 41769a | wedge_plate right; 4×2×1 | 41769 | asset; WR below; M12A/B/C only,Q | P15 | C, disabled; staged/M12C fitting; later geometry screens | W |
-| 41770 | 41770 | 41770a / 41770a | wedge_plate left; 4×2×1 | 41770 | asset; WL below; central mechanics unevaluated,Q geometry only | P15 | C, disabled; staged fitting and later geometry screens | W |
-| 11477 | 11477 | 11477 / no central record | curved_slope; 2×1×2 | X:11477 | asset; C1 below; V8-only low receiver,Q | 0,15,19,70,71 | X; V8.4 expanded local fitting; V8.17 tilted body screen only | W |
-| 3040b | 3040 | 3040b / no central record | slope_45; 2×1×3 | X:3040b | asset; S45 below; V8-only vertical,Q | 0,15,19,71 | X; V8.4 expanded local fitting | W |
-| 15573 | 15573 (external mapping not stored as LegoPart) | 15573 / no central record | modified jumper plate; 2×1×1 | — | local DAT only, no generated asset/frame; J below | black fixture; element 6092587 | X; V8.8–V8.10 scoped offset trials, never generic fitter | W |
-| 4070 | 4070 (not central) | installed Studio 4070 / no central record | modified headlight brick; nominal 1×1×3 with recessed side | — | external authored DAT; A below | V8.17 installed element catalogue, per-pair digest evidence | X; reviewed upright anchor + sideways 3005 only | W |
-| 87087 | 87087 (not central) | installed Studio 87087 / no central record | modified side-stud brick; nominal 1×1×3 | — | external authored DAT; A below | V8.17 installed element catalogue, per-pair digest evidence | X; reviewed upright anchor + sideways 3005 only | W |
-| 99207 | 99207 (not central) | installed Studio 99207 / no central record | inverted bracket; 2×1 base, 2×2 flange | — | external authored DAT; D below | V8.17 installed element catalogue evidence, no central colour set | D; compound geometry probes only, not verified assembly stock | W |
+| 3001 | 3001 | 3001 / 3001 | brick; 4Ã—2Ã—3 | 3001 | asset; R; M,Q | P | C,F; V8 structural | V |
+| 3002 | 3002 | 3002 / 3002 | brick; 3Ã—2Ã—3 | â€” | asset; R; M,Q | P14 | C,F; V8 structural | B |
+| 3003 | 3003 | 3003 / 3003 | brick; 2Ã—2Ã—3 | â€” | asset; R; M,Q | P | C,F; V8 structural | B |
+| 3010 | 3010 | 3010 / 3010 | brick; 4Ã—1Ã—3 | â€” | asset; R; M,Q | P | C,F; V8 structural | B |
+| 3622 | 3622 | 3622 / â€” | brick; 3Ã—1Ã—3 | â€” | asset; R; M,Q | P | C,F; V8 structural | B |
+| 3004 | 3004 | 3004 / â€” | brick; 2Ã—1Ã—3 | â€” | asset; R; M,Q | P | C,F; V8 structural | B |
+| 3005 | 3005 | 3005 / â€” | brick; 1Ã—1Ã—3 | â€” | asset; R; M,Q | P | C,F; V8 structural; V8.17 sideways leaf fixture | B |
+| 3020 | 3020 | 3020 / 3020 | plate; 4Ã—2Ã—1 | â€” | asset; R; M,Q | P | C,F; V8 structural/foundation | B |
+| 3021 | 3021 | 3021 / 3021 | plate; 3Ã—2Ã—1 | â€” | asset; R; M,Q | P | C,F; V8 structural/foundation | B |
+| 3022 | 3022 | 3022 / 3022 | plate; 2Ã—2Ã—1 | â€” | asset; R; M,Q | P | C,F; V8 structural | B |
+| 3710 | 3710 | 3710 / â€” | plate; 4Ã—1Ã—1 | â€” | asset; R; M,Q | P | C,F; V8 structural | B |
+| 3623 | 3623 | 3623 / â€” | plate; 3Ã—1Ã—1 | â€” | asset; R; M,Q | P | C,F; V8 structural | B |
+| 3023 | 3023 | 3023b / 3023b | plate; 2Ã—1Ã—1 | â€” | asset; R; M,Q | P | C,F; V8 structural and jumper anchor | B |
+| 3024 | 3024 | 3024 / â€” | plate; 1Ã—1Ã—1 | â€” | asset; R; M,Q | P | C,F; V8 structural; offset cap/sideways screens | B |
+| 4286 | 4286 | 4286 / 4286 | slope_33; 3Ã—1Ã—3 | 4286 | asset; S below; curated vertical,Q | P | C, enabled; locked slope/refinement, not structural pack_volume stock | V |
+| 15068 | 15068 | 15068 / 15068 | curved_slope; 2Ã—2Ã—2 | 15068 | asset; C2 below; V8-only low-row receivers,Q | P | C, disabled; V8.4 expanded local trials | W |
+| 41769 | 41769 | 41769a / 41769a | wedge_plate right; 4Ã—2Ã—1 | 41769 | asset; WR below; M12A/B/C only,Q | P15 | C, disabled; staged/M12C fitting; later geometry screens | W |
+| 41770 | 41770 | 41770a / 41770a | wedge_plate left; 4Ã—2Ã—1 | 41770 | asset; WL below; central mechanics unevaluated,Q geometry only | P15 | C, disabled; staged fitting and later geometry screens | W |
+| 11477 | 11477 | 11477 / no central record | curved_slope; 2Ã—1Ã—2 | X:11477 | asset; C1 below; V8-only low receiver,Q | 0,15,19,70,71 | X; V8.4 expanded local fitting; V8.17 tilted body screen only | W |
+| 3040b | 3040 | 3040b / no central record | slope_45; 2Ã—1Ã—3 | X:3040b | asset; S45 below; V8-only vertical,Q | 0,15,19,71 | X; V8.4 expanded local fitting | W |
+| 15573 | 15573 (external mapping not stored as LegoPart) | 15573 / no central record | modified jumper plate; 2Ã—1Ã—1 | â€” | local DAT only, no generated asset/frame; J below | black fixture; element 6092587 | X; V8.8â€“V8.10 scoped offset trials, never generic fitter | W |
+| 4070 | 4070 (not central) | installed Studio 4070 / no central record | modified headlight brick; nominal 1Ã—1Ã—3 with recessed side | â€” | external authored DAT; A below | V8.17 installed element catalogue, per-pair digest evidence | X; reviewed upright anchor + sideways 3005 only | W |
+| 87087 | 87087 (not central) | installed Studio 87087 / no central record | modified side-stud brick; nominal 1Ã—1Ã—3 | â€” | external authored DAT; A below | V8.17 installed element catalogue, per-pair digest evidence | X; reviewed upright anchor + sideways 3005 only | W |
+| 99207 | 99207 (not central) | installed Studio 99207 / no central record | inverted bracket; 2Ã—1 base, 2Ã—2 flange | â€” | external authored DAT; D below | V8.17 installed element catalogue evidence, no central colour set | D; compound geometry probes only, not verified assembly stock | W |
 
 The last four rows are real identities defined outside the central catalogue. Their external
 source evidence is not checked in to the same completeness as the 20 generated parts.
 Do not claim that installed Studio DATs or `.conn` files are portable project assets.
-The 99207 proxy is explicitly represented in LDU: base `[0,0,0]–[40,20,8]`, flange
-`[0,-4,0]–[40,0,40]`; it is not a full 2×1×5 solid box.
+The 99207 proxy is explicitly represented in LDU: base `[0,0,0]â€“[40,20,8]`, flange
+`[0,-4,0]â€“[40,0,40]`; it is not a full 2Ã—1Ã—5 solid box.
 
 ### Nonrectangular geometry, occupancy and mechanical limitations
 
@@ -259,7 +259,7 @@ The 99207 proxy is explicitly represented in LDU: base `[0,0,0]–[40,20,8]`, fl
   positions; `v817_lateral.py` admits only upright anchor turns with one sideways 3005 leaf,
   matching source basis/origin, element-verified colour, exact opposing contact and a unique
   reviewed upright anchor. Local side studs are `(10,4,14)` and `(10,0,14)` LDU respectively,
-  facing −Y. The support contract includes nominal clearance and stud sweeps. It does not
+  facing âˆ’Y. The support contract includes nominal clearance and stud sweeps. It does not
   license all SNOT configurations. Occupancy uses positive-volume box buckets; visual detail
   is loaded from installed Studio rather than generated JSON.
 * **D / 99207:** screened base/flange boxes and four hypothetical side stud coordinates
@@ -399,7 +399,7 @@ it does not create a new surface profile. The bracket remains a disabled evidenc
 All 24 audited identities are included once. The 26 additions below complete the list.
 Proposed canonical IDs are stable candidates, not newly registered runtime IDs. Dimensions
 are nominal, with exact body bounds/underside/profile still to be measured during qualification.
-For 3037, the catalogue describes **2×4**, a short slope run across a wide roof; do not assume
+For 3037, the catalogue describes **2Ã—4**, a short slope run across a wide roof; do not assume
 the longer bounding axis is the slope direction.
 
 ### External identifier verification
@@ -435,32 +435,32 @@ Profiles below also define per-row geometry/mechanical requirements and fitting 
 
 | Proposed canonical | BrickLink reference | LDraw reference / variant status | Nominal dimensions | Expected reconstruction benefit | Requirements / likely strategy |
 | --- | --- | --- | --- | --- | --- |
-| 3009 | [3009](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3009) | [3009](https://library.ldraw.org/library/official/parts/3009.dat), L+B | 6×1×3 | Long narrow internal bonds; fewer pieces leave budget for exterior detail | R; long-span support regression |
-| 3008 | [3008](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3008) | [3008](https://library.ldraw.org/library/official/parts/3008.dat), L+B | 8×1×3 | Longer backing/seam bridges at fixed budget | R; permission and retained-interface checks |
-| 2456 | [2456](https://www.bricklink.com/v2/catalog/catalogitem.page?P=2456) | 2456 proposed; official root retrieval failed, B only | 6×2×3 | Compact broad interior mass/support | R; root/mould unresolved until pinned |
-| 3007 | [3007](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3007) | [3007](https://library.ldraw.org/library/official/parts/3007.dat), L only; BrickLink maintenance | 8×2×3 | Broad economical support stock; test rather than assume benefit | R; verify BrickLink mapping before admission |
-| 3666 | [3666](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3666) | [3666](https://library.ldraw.org/library/official/parts/3666.dat), L+B | 6×1×1 | Thin continuous reinforcement and seam bonds | R; small-height exact contact tests |
-| 3460 | [3460](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3460) | [3460](https://library.ldraw.org/library/official/parts/3460.dat), L only; BrickLink maintenance | 8×1×1 | Longer thin backing under exterior detail | R; verify BrickLink mapping; reserve clearance |
-| 3795 | [3795](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3795) | [3795](https://library.ldraw.org/library/official/parts/3795.dat), L+B | 6×2×1 | Lower-cost broad bonds/foundation | R; no unsupported bridging claim |
-| 3034 | [3034](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3034) | [3034](https://library.ldraw.org/library/official/parts/3034.dat), L+B | 8×2×1 | Long broad plate bonds, budget savings | R; foundation interface preservation |
-| 3039 | [3039](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3039) | [3039](https://library.ldraw.org/library/official/parts/3039.dat), L+B | 2×2×3 | Wider 45° roofs/cheek planes | S; source plateau/receivers required |
-| 3298 | [3298](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3298) | [3298](https://library.ldraw.org/library/official/parts/3298.dat), L+B | 3×2×3 | Wide shallow plane, fewer seams than two 4286s | S; potential rise_33_3 reuse only after body proof |
-| 3037 | [3037](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3037) | 3037 proposed; root unavailable, B only; multiple underside variants | roof run 2, width 4, height 3 | Broad short-run 45° roof without narrow-piece seams | S; select exact underside variant before frame/receivers |
-| 54200 | [54200](https://www.bricklink.com/v2/catalog/catalogitem.page?P=54200) | [54200](https://library.ldraw.org/library/official/parts/54200.dat), L only; BrickLink timeout | 1×1×2 | Small bevels and facial/roof transitions below full-brick height | S; cap-only contact review, no inferred top stud |
-| 50950 | [50950](https://www.bricklink.com/v2/catalog/catalogitem.page?P=50950) | [50950](https://library.ldraw.org/library/official/parts/50950.dat), L+B | 3×1×3 | Longer narrow curvature than 11477 | C; pin current corrected curvature/source closure |
-| 93273 | [93273](https://www.bricklink.com/v2/catalog/catalogitem.page?P=93273) | [93273](https://library.ldraw.org/library/official/parts/93273.dat), L only; BrickLink maintenance | 4×1; height pending source-bound review | Double-ended narrow curved crest | C; two-direction crest and underside review |
-| 93606 | [93606](https://www.bricklink.com/v2/catalog/catalogitem.page?P=93606) | [93606](https://library.ldraw.org/library/official/parts/93606.dat), L+B | 4×2×3 | Broad longer curved shoulder/hull | C; reject if budget/clearance makes it redundant |
-| 88930 | [88930](https://www.bricklink.com/v2/catalog/catalogitem.page?P=88930) | 88930 proposed; root unavailable, B only | 2×4×2; profile axis pending | Wide low curved finish distinct from taller 93606 | C; bottom-tube mould variant and curve direction must be pinned |
-| 43722 | [43722](https://www.bricklink.com/v2/catalog/catalogitem.page?P=43722) | [43722 redirect](https://library.ldraw.org/library/official/parts/43722.dat) → 43722a; target retrieval failed; L redirect+B | 3×2×1, right | Shorter diagonal roof/plan contour than 41769 | W; a-root closure and handed contacts pending |
-| 43723 | [43723](https://www.bricklink.com/v2/catalog/catalogitem.page?P=43723) | [43723a](https://library.ldraw.org/library/official/parts/43723a.dat), compatibility redirect checked; L+B | 3×2×1, left | Opposite contour at same smaller extent | W; mirror visual source is not mirrored mechanical proof |
-| 24299 | [24299](https://www.bricklink.com/v2/catalog/catalogitem.page?P=24299) | [24299](https://library.ldraw.org/library/official/parts/24299.dat), L; BrickLink item page maintenance | 2×2×1, left | Tight diagonal steps/small asymmetric surfaces | W; catalogue set-inventory corroboration below |
-| 24307 | [24307](https://www.bricklink.com/v2/catalog/catalogitem.page?P=24307) | [24307](https://library.ldraw.org/library/official/parts/24307.dat), L; BrickLink item page maintenance | 2×2×1, right | Matching opposite small diagonal | W; catalogue set-inventory corroboration below |
-| 3062b | [3062](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3062) | [3062b](https://library.ldraw.org/library/official/parts/3062b.dat), L+B; LDraw explicitly names BrickLink 3062 | 1×1×3, round | Narrow cylinders/protrusions | O; hollow-stud source, no inferred bar interface |
-| 3941 | [3941](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3941) | [3941](https://library.ldraw.org/library/official/parts/3941.dat), L+B; selected without-reinforcement source | 2×2×3, round | Small columns and rounded mass instead of square corners | O; source underside/axle-hole variant review |
-| 4032 | [4032](https://www.bricklink.com/v2/catalog/catalogitem.page?P=4032) | [4032 redirect](https://library.ldraw.org/library/official/parts/4032.dat) → [4032a](https://library.ldraw.org/library/official/parts/4032a.dat), L+B | 2×2×1, round | Thin circular slices/caps at plate resolution | O; pin Type 1 variant, exclude axle engagement |
-| 3070b | [3070](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3070) | [3070b](https://library.ldraw.org/library/official/parts/3070b.dat), L only; BrickLink maintenance; LDraw keyword maps 3070 | 1×1×1 | Small flat exposed finish without stud protrusion | T; grooved mould receiver review |
-| 3069b | [3069](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3069) | [3069b](https://library.ldraw.org/library/official/parts/3069b.dat), L+B; LDraw keyword maps 3069 | 2×1×1 | Narrow smooth surface strips | T; never inherit plate's top studs |
-| 2431 | [2431](https://www.bricklink.com/v2/catalog/catalogitem.page?P=2431) | 2431 proposed; root unavailable, B only | 4×1×1 | Longer smooth plane with fewer seams | T; source groove/underside variant pending |
+| 3009 | [3009](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3009) | [3009](https://library.ldraw.org/library/official/parts/3009.dat), L+B | 6Ã—1Ã—3 | Long narrow internal bonds; fewer pieces leave budget for exterior detail | R; long-span support regression |
+| 3008 | [3008](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3008) | [3008](https://library.ldraw.org/library/official/parts/3008.dat), L+B | 8Ã—1Ã—3 | Longer backing/seam bridges at fixed budget | R; permission and retained-interface checks |
+| 2456 | [2456](https://www.bricklink.com/v2/catalog/catalogitem.page?P=2456) | 2456 proposed; official root retrieval failed, B only | 6Ã—2Ã—3 | Compact broad interior mass/support | R; root/mould unresolved until pinned |
+| 3007 | [3007](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3007) | [3007](https://library.ldraw.org/library/official/parts/3007.dat), L only; BrickLink maintenance | 8Ã—2Ã—3 | Broad economical support stock; test rather than assume benefit | R; verify BrickLink mapping before admission |
+| 3666 | [3666](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3666) | [3666](https://library.ldraw.org/library/official/parts/3666.dat), L+B | 6Ã—1Ã—1 | Thin continuous reinforcement and seam bonds | R; small-height exact contact tests |
+| 3460 | [3460](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3460) | [3460](https://library.ldraw.org/library/official/parts/3460.dat), L only; BrickLink maintenance | 8Ã—1Ã—1 | Longer thin backing under exterior detail | R; verify BrickLink mapping; reserve clearance |
+| 3795 | [3795](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3795) | [3795](https://library.ldraw.org/library/official/parts/3795.dat), L+B | 6Ã—2Ã—1 | Lower-cost broad bonds/foundation | R; no unsupported bridging claim |
+| 3034 | [3034](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3034) | [3034](https://library.ldraw.org/library/official/parts/3034.dat), L+B | 8Ã—2Ã—1 | Long broad plate bonds, budget savings | R; foundation interface preservation |
+| 3039 | [3039](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3039) | [3039](https://library.ldraw.org/library/official/parts/3039.dat), L+B | 2Ã—2Ã—3 | Wider 45Â° roofs/cheek planes | S; source plateau/receivers required |
+| 3298 | [3298](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3298) | [3298](https://library.ldraw.org/library/official/parts/3298.dat), L+B | 3Ã—2Ã—3 | Wide shallow plane, fewer seams than two 4286s | S; potential rise_33_3 reuse only after body proof |
+| 3037 | [3037](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3037) | 3037 proposed; root unavailable, B only; multiple underside variants | roof run 2, width 4, height 3 | Broad short-run 45Â° roof without narrow-piece seams | S; select exact underside variant before frame/receivers |
+| 54200 | [54200](https://www.bricklink.com/v2/catalog/catalogitem.page?P=54200) | [54200](https://library.ldraw.org/library/official/parts/54200.dat), L only; BrickLink timeout | 1Ã—1Ã—2 | Small bevels and facial/roof transitions below full-brick height | S; cap-only contact review, no inferred top stud |
+| 50950 | [50950](https://www.bricklink.com/v2/catalog/catalogitem.page?P=50950) | [50950](https://library.ldraw.org/library/official/parts/50950.dat), L+B | 3Ã—1Ã—3 | Longer narrow curvature than 11477 | C; pin current corrected curvature/source closure |
+| 93273 | [93273](https://www.bricklink.com/v2/catalog/catalogitem.page?P=93273) | [93273](https://library.ldraw.org/library/official/parts/93273.dat), L only; BrickLink maintenance | 4Ã—1; height pending source-bound review | Double-ended narrow curved crest | C; two-direction crest and underside review |
+| 93606 | [93606](https://www.bricklink.com/v2/catalog/catalogitem.page?P=93606) | [93606](https://library.ldraw.org/library/official/parts/93606.dat), L+B | 4Ã—2Ã—3 | Broad longer curved shoulder/hull | C; reject if budget/clearance makes it redundant |
+| 88930 | [88930](https://www.bricklink.com/v2/catalog/catalogitem.page?P=88930) | 88930 proposed; root unavailable, B only | 2Ã—4Ã—2; profile axis pending | Wide low curved finish distinct from taller 93606 | C; bottom-tube mould variant and curve direction must be pinned |
+| 43722 | [43722](https://www.bricklink.com/v2/catalog/catalogitem.page?P=43722) | [43722 redirect](https://library.ldraw.org/library/official/parts/43722.dat) â†’ 43722a; target retrieval failed; L redirect+B | 3Ã—2Ã—1, right | Shorter diagonal roof/plan contour than 41769 | W; a-root closure and handed contacts pending |
+| 43723 | [43723](https://www.bricklink.com/v2/catalog/catalogitem.page?P=43723) | [43723a](https://library.ldraw.org/library/official/parts/43723a.dat), compatibility redirect checked; L+B | 3Ã—2Ã—1, left | Opposite contour at same smaller extent | W; mirror visual source is not mirrored mechanical proof |
+| 24299 | [24299](https://www.bricklink.com/v2/catalog/catalogitem.page?P=24299) | [24299](https://library.ldraw.org/library/official/parts/24299.dat), L; BrickLink item page maintenance | 2Ã—2Ã—1, left | Tight diagonal steps/small asymmetric surfaces | W; catalogue set-inventory corroboration below |
+| 24307 | [24307](https://www.bricklink.com/v2/catalog/catalogitem.page?P=24307) | [24307](https://library.ldraw.org/library/official/parts/24307.dat), L; BrickLink item page maintenance | 2Ã—2Ã—1, right | Matching opposite small diagonal | W; catalogue set-inventory corroboration below |
+| 3062b | [3062](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3062) | [3062b](https://library.ldraw.org/library/official/parts/3062b.dat), L+B; LDraw explicitly names BrickLink 3062 | 1Ã—1Ã—3, round | Narrow cylinders/protrusions | O; hollow-stud source, no inferred bar interface |
+| 3941 | [3941](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3941) | [3941](https://library.ldraw.org/library/official/parts/3941.dat), L+B; selected without-reinforcement source | 2Ã—2Ã—3, round | Small columns and rounded mass instead of square corners | O; source underside/axle-hole variant review |
+| 4032 | [4032](https://www.bricklink.com/v2/catalog/catalogitem.page?P=4032) | [4032 redirect](https://library.ldraw.org/library/official/parts/4032.dat) â†’ [4032a](https://library.ldraw.org/library/official/parts/4032a.dat), L+B | 2Ã—2Ã—1, round | Thin circular slices/caps at plate resolution | O; pin Type 1 variant, exclude axle engagement |
+| 3070b | [3070](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3070) | [3070b](https://library.ldraw.org/library/official/parts/3070b.dat), L only; BrickLink maintenance; LDraw keyword maps 3070 | 1Ã—1Ã—1 | Small flat exposed finish without stud protrusion | T; grooved mould receiver review |
+| 3069b | [3069](https://www.bricklink.com/v2/catalog/catalogitem.page?P=3069) | [3069b](https://library.ldraw.org/library/official/parts/3069b.dat), L+B; LDraw keyword maps 3069 | 2Ã—1Ã—1 | Narrow smooth surface strips | T; never inherit plate's top studs |
+| 2431 | [2431](https://www.bricklink.com/v2/catalog/catalogitem.page?P=2431) | 2431 proposed; root unavailable, B only | 4Ã—1Ã—1 | Longer smooth plane with fewer seams | T; source groove/underside variant pending |
 
 BrickLink's [75438 inventory](https://www.bricklink.com/catalogItemInv.asp?S=75438-1&bt=1&sortAsc=A&sortBy=0)
 corroborates 24299 Left and 24307 Right identity when the item pages were unavailable.
@@ -492,11 +492,11 @@ Use final metric tables and verified replay artifacts, not a favorable early par
 
 | Experiment / evidence | Observed result | Limiting factor and consequence for expansion |
 | --- | --- | --- |
-| [M7B fixed-grid](../testing/milestone-7b-fixed-grid-experiment.md), [M8A](../testing/milestone-8a-source-aware-fitting-results.md) | More evidence/source-aware selection changed geometry but mean silhouette gains were Duck −.001892, Mansion 0, Realistic man 0. | Coarse physical lattice and vocabulary limit outline precision; three-view projection hull is depth ambiguous. A part-count-first source-cell tie-break is insufficient. |
+| [M7B fixed-grid](../testing/milestone-7b-fixed-grid-experiment.md), [M8A](../testing/milestone-8a-source-aware-fitting-results.md) | More evidence/source-aware selection changed geometry but mean silhouette gains were Duck âˆ’.001892, Mansion 0, Realistic man 0. | Coarse physical lattice and vocabulary limit outline precision; three-view projection hull is depth ambiguous. A part-count-first source-cell tie-break is insufficient. |
 | [M8B attribution](../testing/milestone-8b-fidelity-attribution-results.md) | Voxel/hull alternatives did not automatically beat packed V6; catalogue optimum not computed. | Do not infer that catalogue diversity alone dominates or that denser observations alone fix continuous geometry. |
-| [M8C](../testing/milestone-8c-catalogue-silhouette-results.md) | Duck mean IoU .591700→.578348, other two unchanged; Duck components 1→2. | TP−FP surrogate, different raster frame/slope rendering and post-solve repair disagree with frozen IoU. Bounded FEASIBLE incumbents are not global optima. |
+| [M8C](../testing/milestone-8c-catalogue-silhouette-results.md) | Duck mean IoU .591700â†’.578348, other two unchanged; Duck components 1â†’2. | TPâˆ’FP surrogate, different raster frame/slope rendering and post-solve repair disagree with frozen IoU. Bounded FEASIBLE incumbents are not global optima. |
 | [M9B](../testing/milestone-9b-geometry-family-results.md) | Stopped before fitting: no mechanically qualified new inactive family. | Mechanical evidence was an admission blocker, not a negative fidelity test. Later scoped contracts do not retroactively change that result. |
-| [M12A](../testing/milestone-12a-verified-part-mechanics-results.md), [M12B](../testing/milestone-12b-wedge-assembly-validation-results.md), [M12C](../testing/milestone-12c-wedge-fidelity-results.md) | Final matched wedge deltas Duck −.002346, Mansion −.011119, man 0; wedges 1/1/0. | Initial solver omitted rectangle-before-wedge collision pairs and elevated locked support; independent validation caught both. After fixes, safe nominal integration still lost fidelity. Mansion TP−FP improved 9204→9242 while frozen mean IoU fell. |
+| [M12A](../testing/milestone-12a-verified-part-mechanics-results.md), [M12B](../testing/milestone-12b-wedge-assembly-validation-results.md), [M12C](../testing/milestone-12c-wedge-fidelity-results.md) | Final matched wedge deltas Duck âˆ’.002346, Mansion âˆ’.011119, man 0; wedges 1/1/0. | Initial solver omitted rectangle-before-wedge collision pairs and elevated locked support; independent validation caught both. After fixes, safe nominal integration still lost fidelity. Mansion TPâˆ’FP improved 9204â†’9242 while frozen mean IoU fell. |
 | [M13 objective audit](../testing/milestone-13a-objective-alignment-audit-results.md), [M13B](../testing/milestone-13b-iou-objective-results.md), [M13C](../testing/milestone-13c-silhouette-equivalence-results.md), [M13F consistency](../testing/milestone-13f-evaluation-consistency-audit.md) | Follow-ups isolate objective, masks, feasible-set and evaluation consistency. | Preserve source/evaluator frames and baseline feasibility; exact optimization of an intermediate objective is not proof of original-mesh improvement. |
 | [V8.2](../testing/geometry-first-v82-results.md), [V8.3](../testing/geometry-first-v83-results.md) | 48-stud packing left disconnected components; slope trials were dominated by protected mask/retained rectangles. V8.4 replay found surviving 4286-only proposals had no continuous gain. | Candidate anchors/search scope and early layout matter; don't blame only a gain threshold or missing asset. |
 | [V8.4](../testing/geometry-first-v84-results.md) | Mixed local patches reduced summed head loss 5.80%, full loss 1.10%; 3040b/11477 used, 15068 not retained. Still 90 components. | Useful diversity needs matching support/retiling and continuous scoring. These are combined interventions; the report is not a catalogue-only ablation or buildability proof. |
@@ -625,7 +625,7 @@ not production enablement.
 
 For bust experimental selection, retain the established at-least-5% relative head depth gain,
 at-most-2% relative full depth regression, at-most-.005 applicable IoU loss, historical coverage,
-appearance and complete adaptive-demand requirements from V8.12–V8.18. Preserve exact
+appearance and complete adaptive-demand requirements from V8.12â€“V8.18. Preserve exact
 foundation/material constraints; inherited cavity anomalies must be reproduced and reported,
 with **zero new** violations. Require zero new collisions, unsupported/invalid/unevaluated
 configurations and no connectivity regression. Do not call a connected incomplete model complete.
@@ -794,3 +794,19 @@ milestone, followed by further catalogue expansion. B1 remains the preferred
 experimental configuration, while B0 remains the unchanged default. Neither
 this downstream work nor the limited Duck result establishes production
 readiness or generalised fidelity.
+
+### Independent corpus preparation (M11A.1)
+
+The [M11A.1 assessment](../testing/expanded-lego-catalogue-milestone-11a1.md) found no demonstrated independent real source among the inspected documented local inputs. Eight new distinct, provenance-reviewed sources are needed across the four intended categories. The historical 10,000-part construction cap and later 2,500-part qualification cap are distinct; at that stage the source-independent baseline and region freeze were unfinished, and no independent baseline or treatment had been run. The proposed matched four-arm design and decision threshold are recorded there; they are not evidence of generalisation or production readiness.
+
+M11A.1B subsequently acquired three pinned CC0 public sources and added a source preflight. One source exceeds the existing triangle limit; the other two have not been independently qualified. At that stage the corpus, general baseline preparation, protection and region rules were incomplete, and no independent baseline or treatment had been run. See the appended M11A.1B assessment for provenance and exact blockers.
+
+M11A.1C constructed and independently audited Avocado and Lantern conventional pilot assemblies, and saved fixed regional and whole-model evidence. The two pilots are preparation-exposed, not a completed eight-model benchmark. At that stage the new residual region rule and evidence still required focused tests and treatment-loader replay verification before matched evaluation; see the M11A.1C report.
+
+M11A.1D froze a six-source partial corpus and replayed three audited baselines (Avocado, Lantern and Boom Box). Two architectural sources remain missing and three selected sources are blocked by construction or cap failures. At that stage only the baseline consumer and Arm A had been exercised; B/C/D integration and several negative tests remained unverified, and no specialised treatment had been run. See the M11A.1D report for the retrospective-seal limitation and coverage diagnostics.
+
+M11A.2 ran all nine matched refinement arms on three replay-qualified sources. All final audits passed; median whole-authored improvements were 0% for Bâ€“A, Câ€“B and Dâ€“C, with one small expanded-stock gain on Boom Box and tiny model-specific differences. The six-of-eight engineering criterion cannot be met with the three retained source failures, and no generalisation follows from three cases. See the [M11A.2 report](../testing/expanded-lego-catalogue-milestone-11a2.md) for fixed-view evidence, coverage, limitations and the bounded joint surface/structure hypothesis.
+
+### M11A.3 decision: close the local-replacement investigation
+
+The independent evaluation remains an exploratory partial corpus: three of six selected sources were treated and two architectural source slots remain missing. Median paired whole-model authored improvement was 0% for B versus A, C versus B and D versus C. Because three selected sources are blocked, the proposed six-of-eight engineering criterion cannot currently be met. The experimental local-replacement configurations are not promoted. Further candidate scheduling, support-planning and scoring tuning, and further catalogue expansion, are deferred. The next engineering hypothesis is bounded joint surface-and-structure reconstruction; it remains untested and is not established as superior. These findings do not show that the existing architecture is universally ineffective.
