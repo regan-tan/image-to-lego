@@ -80,13 +80,82 @@ def test_complete_audit_traverses_rebuilt_graph_once(monkeypatch: pytest.MonkeyP
     assert calls == [state.edges, state.edges]
 
 
+LONG_DIMENSIONS = {
+    "3009": (6, 1, 3),
+    "3008": (8, 1, 3),
+    "2456": (6, 2, 3),
+    "3007": (8, 2, 3),
+    "3666": (6, 1, 1),
+    "3460": (8, 1, 1),
+    "3795": (6, 2, 1),
+    "3034": (8, 2, 1),
+}
+
+
+def nominal_box_triangles(key: str, angle: int) -> np.ndarray:
+    # Independent box faces in local units, then the documented clockwise pose.
+    length, width, height = LONG_DIMENSIONS[key]
+    corners = [
+        (x, y, z)
+        for x, y, z in (
+            (0, 0, 0),
+            (0, 0, 1),
+            (0, 1, 1),
+            (0, 1, 0),
+            (1, 0, 0),
+            (1, 1, 0),
+            (1, 1, 1),
+            (1, 0, 1),
+        )
+    ]
+    faces = ((0, 1, 2, 3), (4, 5, 6, 7), (0, 4, 7, 1), (3, 2, 6, 5), (0, 3, 5, 4), (1, 7, 6, 2))
+    points = []
+    for x, y, z in corners:
+        x, y, z = x * length, y * width, z * height
+        x, y = {0: (x, y), 90: (y, length - x), 180: (length - x, width - y), 270: (width - y, x)}[
+            angle
+        ]
+        points.append(((x + 3) * 8, (y + 2) * 8, (z + 5) * 3.2))
+    return np.asarray(
+        [
+            [points[i] for i in triangle]
+            for face in faces
+            for triangle in ((face[0], face[1], face[2]), (face[0], face[2], face[3]))
+        ]
+    )
+
+
 @pytest.mark.parametrize("key", sorted(a.REVIEWED_IDS))
 def test_cached_mesh_is_exact_and_readonly(key: str) -> None:
     cache = a.GeometryCache()
     for angle in (0, 90, 180, 270):
         placement = stock(key, x=3, y=2, z=5, angle=angle)
         geometry = cache.get(placement, a.Work())
-        assert np.array_equal(geometry.triangles, old.placement_triangles(placement))
+        if key in LONG_DIMENSIONS:
+            part = placement.brick_type
+            assert (part.length_studs, part.width_studs, part.height_plates) == LONG_DIMENSIONS[key]
+            expected = nominal_box_triangles(key, angle)
+            # The two valid triangulations may choose different face diagonals.
+            for axis in range(3):
+                for boundary in (expected[..., axis].min(), expected[..., axis].max()):
+                    face = geometry.triangles[
+                        np.all(np.isclose(geometry.triangles[..., axis], boundary), axis=1)
+                    ]
+                    reference = expected[np.all(np.isclose(expected[..., axis], boundary), axis=1)]
+                    assert len(face) == len(reference) == 2
+                    np.testing.assert_allclose(
+                        np.array(sorted(set(map(tuple, face.reshape(-1, 3))))),
+                        np.array(sorted(set(map(tuple, reference.reshape(-1, 3))))),
+                        rtol=0,
+                        atol=1e-12,
+                    )
+                    shared = set(map(tuple, face[0])) & set(map(tuple, face[1]))
+                    assert len(shared) == 2
+                    diagonal = np.array(tuple(shared))
+                    assert np.count_nonzero(diagonal[0] != diagonal[1]) == 2
+        else:
+            assert np.array_equal(geometry.triangles, old.placement_triangles(placement))
+        assert cache.get(placement, a.Work()) is geometry
         assert not geometry.triangles.flags.writeable
 
 

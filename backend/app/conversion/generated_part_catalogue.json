@@ -91,6 +91,24 @@
     "widthStuds": 2
   },
   {
+    "bricklinkId": "2456",
+    "family": "brick",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "2456",
+    "heightPlates": 3,
+    "ldrawId": "2456",
+    "lengthStuds": 6,
+    "name": "Brick 2 x 6",
+    "partId": "2456",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
     "bricklinkId": "3001",
     "family": "brick",
     "fitterEnabled": true,
@@ -250,6 +268,60 @@
       "ldraw:27",
       "ldraw:1",
       "ldraw:272"
+    ],
+    "widthStuds": 1
+  },
+  {
+    "bricklinkId": "3007",
+    "family": "brick",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3007",
+    "heightPlates": 3,
+    "ldrawId": "3007",
+    "lengthStuds": 8,
+    "name": "Brick 2 x 8",
+    "partId": "3007",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
+    "bricklinkId": "3008",
+    "family": "brick",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3008",
+    "heightPlates": 3,
+    "ldrawId": "3008",
+    "lengthStuds": 8,
+    "name": "Brick 1 x 8",
+    "partId": "3008",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 1
+  },
+  {
+    "bricklinkId": "3009",
+    "family": "brick",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3009",
+    "heightPlates": 3,
+    "ldrawId": "3009",
+    "lengthStuds": 6,
+    "name": "Brick 1 x 6",
+    "partId": "3009",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
     ],
     "widthStuds": 1
   },
@@ -452,6 +524,24 @@
     "widthStuds": 1
   },
   {
+    "bricklinkId": "3034",
+    "family": "plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3034",
+    "heightPlates": 1,
+    "ldrawId": "3034",
+    "lengthStuds": 8,
+    "name": "Plate 2 x 8",
+    "partId": "3034",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
     "bricklinkId": "3039",
     "family": "slope_45",
     "fitterEnabled": false,
@@ -536,6 +626,24 @@
     "widthStuds": 2
   },
   {
+    "bricklinkId": "3460",
+    "family": "plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3460",
+    "heightPlates": 1,
+    "ldrawId": "3460",
+    "lengthStuds": 8,
+    "name": "Plate 1 x 8",
+    "partId": "3460",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 1
+  },
+  {
     "bricklinkId": "3622",
     "family": "brick",
     "fitterEnabled": true,
@@ -602,6 +710,24 @@
     "widthStuds": 1
   },
   {
+    "bricklinkId": "3666",
+    "family": "plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3666",
+    "heightPlates": 1,
+    "ldrawId": "3666",
+    "lengthStuds": 6,
+    "name": "Plate 1 x 6",
+    "partId": "3666",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 1
+  },
+  {
     "bricklinkId": "3710",
     "family": "plate",
     "fitterEnabled": true,
@@ -633,6 +759,24 @@
       "ldraw:272"
     ],
     "widthStuds": 1
+  },
+  {
+    "bricklinkId": "3795",
+    "family": "plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3795",
+    "heightPlates": 1,
+    "ldrawId": "3795",
+    "lengthStuds": 6,
+    "name": "Plate 2 x 6",
+    "partId": "3795",
+    "shape": "rectangular",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
   },
   {
     "bricklinkId": "3941",

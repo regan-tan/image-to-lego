@@ -52,6 +52,14 @@ class LDrawSourceFrame:
 
 _LDRAW_SOURCE_FRAMES = (
     LDrawSourceFrame("3001", "3001", "x", (2.0, 1.0, 3.0)),
+    LDrawSourceFrame("3009", "3009", "x", (3.0, 0.5, 3.0)),
+    LDrawSourceFrame("3008", "3008", "x", (4.0, 0.5, 3.0)),
+    LDrawSourceFrame("2456", "2456", "x", (3.0, 1.0, 3.0)),
+    LDrawSourceFrame("3007", "3007", "x", (4.0, 1.0, 3.0)),
+    LDrawSourceFrame("3666", "3666", "x", (3.0, 0.5, 1.0)),
+    LDrawSourceFrame("3460", "3460", "x", (4.0, 0.5, 1.0)),
+    LDrawSourceFrame("3795", "3795", "x", (3.0, 1.0, 1.0)),
+    LDrawSourceFrame("3034", "3034", "x", (4.0, 1.0, 1.0)),
     LDrawSourceFrame("3002", "3002", "x", (1.5, 1.0, 3.0)),
     LDrawSourceFrame("3003", "3003", "x", (1.0, 1.0, 3.0)),
     LDrawSourceFrame("3004", "3004", "x", (1.0, 0.5, 3.0)),

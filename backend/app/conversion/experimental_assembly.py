@@ -31,8 +31,10 @@ from app.conversion.v83_mechanics import components, envelope
 from app.conversion.v83_palette import REFINEMENT_COLORS_BY_KEY, verified
 from app.conversion.v84_reconstruction import MAX_REMOVED_PARTS
 
+LONG_RECTANGULAR_IDS = frozenset(("3009", "3008", "2456", "3007", "3666", "3460", "3795", "3034"))
 REVIEWED_IDS = (
-    legacy.COUNTERPART_IDS
+    LONG_RECTANGULAR_IDS
+    | legacy.COUNTERPART_IDS
     | m.COMPATIBLE_HISTORICAL_IDS
     | frozenset(legacy.ALL_WEDGE_EXPERIMENTAL_IDS)
 )
@@ -249,7 +251,11 @@ def geometry(placement: BrickPlacement) -> Geometry:
         coverage,
         (tuple(vertices.min(0)), tuple(vertices.max(0))),
         positive_volume,
-        freeze(legacy.placement_triangles(placement)),
+        freeze(
+            q.body_triangles_mm(placement)
+            if placement.brick_type.part_id in LONG_RECTANGULAR_IDS
+            else legacy.placement_triangles(placement)
+        ),
     )
 
 
@@ -319,7 +325,11 @@ class GeometryCache:
                 (x + offset[0] * 4, y + offset[1] * 4, z + offset[2] * 4)
                 for x, y, z in base.positive_volume
             ),
-            freeze(legacy.placement_triangles(placement)),
+            freeze(
+                q.body_triangles_mm(placement)
+                if placement.brick_type.part_id in LONG_RECTANGULAR_IDS
+                else legacy.placement_triangles(placement)
+            ),
         )
         self.entries[key] = result
         self.misses += 1

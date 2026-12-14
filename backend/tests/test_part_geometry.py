@@ -65,6 +65,14 @@ def test_catalogue_geometry_references_resolve() -> None:
         "24299",
         "24307",
         "3941",
+        "3009",
+        "3008",
+        "2456",
+        "3007",
+        "3666",
+        "3460",
+        "3795",
+        "3034",
     }
     for part_id, part in supported.items():
         assert load_part_geometry(part.geometry_asset) is not None

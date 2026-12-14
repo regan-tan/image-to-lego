@@ -1,5 +1,21 @@
 # Expanded LEGO catalogue: audit and implementation plan
 
+**M12A experimental implementation is consolidated:** all eight longer parts passed controlled automatic selection and automated downstream checks; the 22-part stock is opt-in and the corrected real-model runs produced eight audited assemblies. BoomBox met the frozen utility gate, without establishing general superiority. No further conventional packing tuning is planned here; M12B targets straight and curved surface geometry. Full backend regression, Docker packaging and interactive browser verification remain open before a reviewed checkpoint. No production promotion is implied. See the [checkpoint report](../testing/expanded-lego-catalogue-milestone-12a3.md).
+
+**M12A.2B:** An opt-in bounded candidate protection check produced audited corrected pairs for four development models. BoomBox met the frozen measured utility thresholds; WaterBottle remained over cap. See the [corrective evaluation](../testing/expanded-lego-catalogue-milestone-12a2b.md).
+
+**M12A.2 is incomplete:** all eight matched constructions ran, but no pair passed the frozen completion and cavity-audit requirements. See the [real-model report](../testing/expanded-lego-catalogue-milestone-12a2.md).
+
+**M12A.1C:** Eight saved expanded-stock assemblies have audited canonical, LDraw and GLB exports and frontend geometry/inventory/instruction tests. Interactive browser rendering remains unverified; see the [downstream report](../testing/expanded-lego-catalogue-milestone-12a1c.md).
+
+**M12A.1B.2:** An opt-in 22-part conventional packer stock selected all eight longer identities in dimension-matched fixtures; historical stock remains the default. See the [packing report](../testing/expanded-lego-catalogue-milestone-12a1b2.md).
+
+**M12A.1B.1:** Eight longer conventional identities are admitted to the offline experimental assembly validator after source and independent receiver review. Historical packing and production stock remain unchanged. See the [mechanical report](../testing/expanded-lego-catalogue-milestone-12a1b1.md).
+
+**M12A.1B checkpoint:** black design-family colour and source-interface evidence are recorded in the [follow-up](../testing/expanded-lego-catalogue-milestone-12a1b.md); mechanical admission was completed in M12A.1B.1 above.
+
+**M12A.1 checkpoint:** eight longer rectangular identities were initially registered as restricted visual-only source imports. See the [partial qualification report](../testing/expanded-lego-catalogue-milestone-12a1.md); later mechanical admission is described above.
+
 **Current status:** M9A is closed within its offline experimental scope; see the
 [M9A report](../testing/expanded-lego-catalogue-milestone-9a.md). The
 [M9B evaluation](../testing/expanded-lego-catalogue-milestone-9b.md) produced
@@ -828,3 +844,9 @@ Joint specialised/support selection and voluntary 54200 selection were demonstra
 ### M11C.3 structural recovery investigation closure
 
 The pinned Boom Box handle was identified, and bounded whole-owner retiling produced a six-cell recovery with an independent mechanical audit. The permission prefilter is retained for offline investigation; the treatment did not meet its fidelity gate, does not prove global infeasibility or broad hierarchical benefit, and is not promoted. Further Boom Box tuning and Lantern transfer are deferred. The next unproven development direction, M12, is targeted reviewed part-vocabulary expansion toward approximately 50 usable identities, starting with conventional dimension gaps and structurally useful pieces. See the [M11C.3 checkpoint](../testing/expanded-lego-catalogue-milestone-11c3.md) and [structure-first note](structure-first-reconstruction.md).
+
+
+M12A.3B follow-up: the ten host-reported regressions were corrected in tests;
+the affected files now pass. User-observed Docker and browser checks are recorded
+in [M12A.3B](../testing/expanded-lego-catalogue-milestone-12a3b.md). A fresh full
+backend regression remains required before the checkpoint is fully verified.
