@@ -848,5 +848,12 @@ The pinned Boom Box handle was identified, and bounded whole-owner retiling prod
 
 M12A.3B follow-up: the ten host-reported regressions were corrected in tests;
 the affected files now pass. User-observed Docker and browser checks are recorded
-in [M12A.3B](../testing/expanded-lego-catalogue-milestone-12a3b.md). A fresh full
-backend regression remains required before the checkpoint is fully verified.
+in [M12A.3B](../testing/expanded-lego-catalogue-milestone-12a3b.md). The user subsequently ran the full backend regression outside the sandbox:
+1,697 passed, 45 skipped, zero failures in 1,560.39 seconds (0:26:00). The
+skips were one Linux procfs test and 44 PostgreSQL integration tests requiring
+`TEST_DATABASE_URL`. After the omitted source dependencies were committed, the
+user ran the source, specialised geometry and part geometry test files: 34 passed
+in 4.44 seconds. Both staged and cumulative Git whitespace checks passed. M12A
+is closed as an experimental checkpoint ready for push; M12B straight and curved
+surface geometry qualification is the next development phase. This does not
+establish production readiness or general real-model superiority.

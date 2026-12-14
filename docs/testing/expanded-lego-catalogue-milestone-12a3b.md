@@ -1,12 +1,23 @@
 # M12A.3B: regression corrections and checkpoint status
 
-**Full regression remains outstanding.** The user?s host run reported 10 failed,
+**M12A is closed as an experimental checkpoint ready for push.** The user subsequently
+ran the full backend regression outside the sandbox: **1,697 passed, 45 skipped,
+zero failures in 1,560.39 seconds (0:26:00)**. The skips comprise one Linux
+procfs test and 44 PostgreSQL integration tests requiring `TEST_DATABASE_URL`.
+After the omitted source dependencies were committed, the user ran
+`tests/test_catalogue_12a1_sources.py`, `tests/test_catalogue_specialised_geometry.py`
+and `tests/test_part_geometry.py`: **34 passed in 4.44 seconds**. Both staged and
+cumulative Git whitespace checks passed. M12B straight and curved surface geometry
+qualification is the next development phase. This checkpoint does not establish
+production readiness or general real-model superiority.
+
+Earlier, the user?s host run reported 10 failed,
 1,687 passed and 45 skipped in 1,658.69 seconds. The skips were one Linux procfs
 case and 44 PostgreSQL tests without TEST_DATABASE_URL. Codex reproduced all ten
 in the three affected files: 10 failed, 57 passed. After correction those same
 files passed 67 tests in 16.62 seconds. A new full run in this sandbox again
 stopped producing output after three progress markers and was interrupted; no
-full-suite pass is claimed. No verified disposable PostgreSQL database was used.
+full-suite pass was claimed from that attempt. No verified disposable PostgreSQL database was used.
 
 Eight failures came from asking the historical V8.3 reference to resolve new
 identities outside its historical stock. The reference remains unchanged. The
@@ -68,17 +79,16 @@ automated authored-geometry tests are separate evidence.
 
 Prior frontend results remain 229 passed, two fixture-dependent skips, lint and
 production build passed; no frontend input changed in this correction. Preserve
-the previous unsuccessful Codex verification in M12A.3. To complete the required
-full regression, run from the repository root in Windows CMD:
+the previous unsuccessful Codex verification in M12A.3. The following command was provided for the subsequent full regression, from the
+repository root in Windows CMD:
 
 ```cmd
 cd backend
 .venv\Scripts\python.exe -m pytest -q -ra
 ```
 
-If counts remain unchanged, 1,697 passed and 45 skipped is expected, not yet
-verified. PostgreSQL tests need a verified disposable local test database. Record
-the actual output before calling the checkpoint fully verified.
+The actual subsequent result is recorded above. PostgreSQL tests still need a
+verified disposable local test database.
 
 Files changed by M12A.3B: `backend/tests/test_catalogue_performance.py`,
 `backend/tests/test_catalogue_specialised_geometry.py`,

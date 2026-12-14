@@ -1,10 +1,20 @@
 # M12A.3: consolidated experimental checkpoint
 
-**Not yet ready for a fully verified experimental checkpoint.** The eight parts
-are qualified within the documented nominal experimental scope, but the complete
-backend suite stalled in this environment and Docker images could not be built or
-inspected. Interactive browser/WebGL verification is also outstanding. No staging,
-commit or deployment was performed.
+**M12A is closed as an experimental checkpoint ready for push.** The user reports
+a subsequent full backend regression outside the sandbox: **1,697 passed, 45
+skipped, zero failures in 1,560.39 seconds (0:26:00)**. One skip was a Linux
+procfs test and 44 were PostgreSQL integration tests requiring `TEST_DATABASE_URL`.
+After the omitted source dependencies were committed, the user ran the source,
+specialised geometry and part geometry test files: **34 passed in 4.44 seconds**.
+Both staged and cumulative Git whitespace checks passed. See [M12A.3B](expanded-lego-catalogue-milestone-12a3b.md)
+for the earlier failures and subsequent verification. M12B straight and curved
+surface geometry qualification is the next development phase. This checkpoint
+does not establish production readiness or general real-model superiority.
+
+At the original M12A.3 review, the complete backend suite stalled in this
+environment, Docker images could not be built or inspected, and interactive
+browser/WebGL verification was outstanding. The later user-observed Docker and
+browser checks and their limitations are recorded in M12A.3B.
 
 | Identity | Catalogue / authored asset | Black design-family colour | Nominal mechanics / assembly | Controlled automatic selection | Automated downstream |
 | --- | --- | --- | --- | --- | --- |
@@ -92,7 +102,7 @@ Frontend lint and production build passed (Vite reported runtime-config and
 large-chunk warnings). Backend collection found 1,741 tests, but the full run
 stalled after three progress markers; the first in-process artifact-read API test
 also stalled in isolation and both runs were interrupted. No full-suite pass or
-skip count is claimed. No verified disposable PostgreSQL database was available.
+skip count was claimed from those attempts. No verified disposable PostgreSQL database was available.
 Focused backend checks passed 146 tests after the protection fix; Ruff, format
 check, strict mypy, deterministic catalogue regeneration and `git diff --check`
 passed. Historical npm security findings remain a separate pre-production review.
