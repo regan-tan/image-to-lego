@@ -26,4 +26,3 @@ export function CheckpointFixture() {
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<CheckpointFixture />);
-
