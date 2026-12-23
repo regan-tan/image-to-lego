@@ -42,6 +42,8 @@ ROUND_EXPERIMENTAL_IDS = ("4032",)
 ALL_EXPERIMENTAL_IDS = EXPERIMENTAL_IDS + ROUND_EXPERIMENTAL_IDS
 ALL_REVIEWED_EXPERIMENTAL_IDS = ALL_EXPERIMENTAL_IDS + ("93606",)
 ALL_WEDGE_EXPERIMENTAL_IDS = ALL_REVIEWED_EXPERIMENTAL_IDS + q.WEDGE_PART_IDS
+M12B_SURFACE_IDS = ("3037", "93273", "88930")
+CANDIDATE_IDS = ALL_WEDGE_EXPERIMENTAL_IDS + M12B_SURFACE_IDS
 # Upper bound on body/contact/stud pair visits across hard gates, dependency
 # graphs and the independent rebuild (stock has at most eight studs per part).
 PAIR_VISITS_PER_ASSEMBLY_PAIR = 64
@@ -88,7 +90,7 @@ class Admission:
     part_ids: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
-        if not self.part_ids <= frozenset(ALL_WEDGE_EXPERIMENTAL_IDS):
+        if not self.part_ids <= frozenset(CANDIDATE_IDS):
             raise ValueError("Only explicitly reviewed specialised parts may be admitted.")
 
 
@@ -221,7 +223,7 @@ class Result:
 
 
 def placement_triangles(placement: BrickPlacement) -> np.ndarray:
-    if placement.brick_type.part_id in ALL_WEDGE_EXPERIMENTAL_IDS:
+    if placement.brick_type.part_id in CANDIDATE_IDS:
         return q.body_triangles_mm(placement)
     return _triangles(placement)
 
@@ -234,7 +236,7 @@ def candidates_near(
     limits: Limits,
 ) -> Iterator[BrickPlacement]:
     """Same local envelope-covering anchors as V8.4; all four directional turns."""
-    for key in ALL_WEDGE_EXPERIMENTAL_IDS:
+    for key in CANDIDATE_IDS:
         if key not in admission.part_ids:
             continue
         part = PART_BY_ID[key]
@@ -297,8 +299,7 @@ def validate_trial(
     passed: list[str] = []
     trial = retained + added
     if any(
-        p.brick_type.part_id
-        not in COUNTERPART_IDS | frozenset(ALL_WEDGE_EXPERIMENTAL_IDS) | historical
+        p.brick_type.part_id not in COUNTERPART_IDS | frozenset(CANDIDATE_IDS) | historical
         for p in trial
     ):
         return "unevaluated retained stock", passed
@@ -324,7 +325,7 @@ def validate_trial(
     passed.append("manufactured colour eligible")
     cells: set[MicroCell] = set()
     for p in added:
-        if p.brick_type.part_id in ALL_WEDGE_EXPERIMENTAL_IDS:
+        if p.brick_type.part_id in CANDIDATE_IDS:
             cells.update(q.world_occupancy(p, positive_volume=True))
         elif mixed_stock and p.brick_type.part_id in mixed.CURVED_IDS:
             cells.update(mixed.curved_permission_cells(p))
@@ -378,7 +379,7 @@ def validate_trial(
     grounded: set[int] = set()
     for i in sorted(range(len(trial)), key=lambda k: trial[k].position.z):
         p = trial[i]
-        if p.brick_type.part_id in ALL_WEDGE_EXPERIMENTAL_IDS and p.position.z == 0:
+        if p.brick_type.part_id in CANDIDATE_IDS and p.position.z == 0:
             return "support unreachable", passed
         if p.position.z == 0 or any(geometry.nominal_contact(trial[j], p) for j in grounded):
             grounded.add(i)

@@ -9,7 +9,7 @@ export function CheckpointFixture() {
   const [error, setError] = useState("");
   return <main style={{ margin: "1rem" }}>
     <h1>Local experimental artifact check</h1>
-    <p>Select a saved canonical artifact from the local M12A.1C evidence folder. This page is for manual inspection only.</p>
+    <p>Select a saved canonical artifact from a local checkpoint evidence folder.</p>
     <input type="file" accept="application/json,.json" aria-label="Canonical artifact" onChange={async (event) => {
       const file = event.target.files?.[0];
       if (!file) return;

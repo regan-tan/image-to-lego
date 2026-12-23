@@ -12,6 +12,7 @@ const reviewedOrigins: Record<string, "legacy" | "canonical" | "canonical-only">
   "24307": "canonical-only", "3941": "canonical-only",
   "3009": "canonical-only", "3008": "canonical-only", "2456": "canonical-only", "3007": "canonical-only",
   "3666": "canonical-only", "3460": "canonical-only", "3795": "canonical-only", "3034": "canonical-only",
+  "3037": "canonical-only", "93273": "canonical-only", "88930": "canonical-only",
 };
 const offsetsRequired = new Set(["4032", "93606", "24299", "24307", "3941"]);
 

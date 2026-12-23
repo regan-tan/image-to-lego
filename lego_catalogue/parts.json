@@ -291,6 +291,20 @@
     "fitterEnabled": false
   },
   {
+    "partId": "3037",
+    "name": "Slope Brick 45 2 x 4",
+    "family": "slope_45",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 4,
+    "heightPlates": 3,
+    "ldrawId": "3037",
+    "bricklinkId": "3037",
+    "geometryAsset": "3037",
+    "verifiedColorIds": ["ldraw:0"],
+    "fitterEnabled": false
+  },
+  {
     "partId": "3039",
     "name": "Slope 45 2 x 2",
     "family": "slope_45",
@@ -330,6 +344,34 @@
     "bricklinkId": "50950",
     "geometryAsset": "50950",
     "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "88930",
+    "name": "Slope Curved 2 x 4 x 2/3 with Bottom Tubes",
+    "family": "curved_slope",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 4,
+    "heightPlates": 2,
+    "ldrawId": "88930",
+    "bricklinkId": "88930",
+    "geometryAsset": "88930",
+    "verifiedColorIds": ["ldraw:0"],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "93273",
+    "name": "Slope Curved 4 x 1 x 2/3 Double",
+    "family": "curved_slope",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 4,
+    "heightPlates": 2,
+    "ldrawId": "93273",
+    "bricklinkId": "93273",
+    "geometryAsset": "93273",
+    "verifiedColorIds": ["ldraw:0"],
     "fitterEnabled": false
   },
   {

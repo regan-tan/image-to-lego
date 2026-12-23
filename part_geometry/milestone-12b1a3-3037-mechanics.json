@@ -1,0 +1,114 @@
+{
+  "source": "https://github.com/RolandMelkert/LDCadShadowLibrary/tree/9b1131fb1991f8c0bfc072325e4e12f6271aba35",
+  "revision": "9b1131fb1991f8c0bfc072325e4e12f6271aba35",
+  "archiveSha256": "eb62298a8f6aaff1d2ca143807d588f3477b3e83f886c8581afe960995be663a",
+  "record": "parts/s/3037s01.dat",
+  "recordSha256": "d36ce999af99604a783da5fe3b47db9a16c87460d921f3f8c4bdc9e27b5c1194",
+  "recordAuthor": "LDCad Shadow Library; initial record Roland Melkert, 2014-02-07",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "malePrimitive": "p/stud.dat",
+  "malePrimitiveSha256": "15baeb9414a00fac4d1614f97abdc5c6350df7c8a22a2daa4c369f66e611d4db",
+  "rootToSubpart": "identity",
+  "femaleGrids": [
+    {
+      "sourceCenter": [
+        0,
+        24,
+        0
+      ],
+      "count": [
+        4,
+        1
+      ],
+      "spacing": [
+        20,
+        0
+      ],
+      "radiusLdu": 6,
+      "depthLdu": 20
+    },
+    {
+      "sourceCenter": [
+        0,
+        24,
+        -20
+      ],
+      "count": [
+        4,
+        1
+      ],
+      "spacing": [
+        20,
+        0
+      ],
+      "radiusLdu": 6,
+      "depthLdu": 4
+    }
+  ],
+  "canonicalReceivers": [
+    [
+      0.5,
+      0.5,
+      0
+    ],
+    [
+      0.5,
+      1.5,
+      0
+    ],
+    [
+      1.5,
+      0.5,
+      0
+    ],
+    [
+      1.5,
+      1.5,
+      0
+    ],
+    [
+      2.5,
+      0.5,
+      0
+    ],
+    [
+      2.5,
+      1.5,
+      0
+    ],
+    [
+      3.5,
+      0.5,
+      0
+    ],
+    [
+      3.5,
+      1.5,
+      0
+    ]
+  ],
+  "canonicalStuds": [
+    [
+      0.5,
+      1.5,
+      3
+    ],
+    [
+      1.5,
+      1.5,
+      3
+    ],
+    [
+      2.5,
+      1.5,
+      3
+    ],
+    [
+      3.5,
+      1.5,
+      3
+    ]
+  ],
+  "scope": "Nominal upright vertical stud mating only; no sideways, raised or unlisted interfaces. Conservative body fills hollow spaces; matching receivers permit nominal stud intrusion."
+}

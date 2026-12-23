@@ -1,0 +1,85 @@
+{
+  "archiveSha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241",
+  "archiveUrl": "https://library.ldraw.org/library/updates/complete.zip",
+  "root": "parts/3037.dat",
+  "assetSha256": "8d7f663d261415fd799c37702349db3d01082a31aa878f6a131f7458fd392550",
+  "files": {
+    "p/1-4cyls.dat": {
+      "archiveSha256": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621",
+      "retainedSha256": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4cyli.dat": {
+      "archiveSha256": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6",
+      "retainedSha256": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2005-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4edge.dat": {
+      "archiveSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+      "retainedSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2017-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4cyli.dat": {
+      "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+      "retainedSha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2005-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4disc.dat": {
+      "archiveSha256": "a00b5547776f61a7389d303616987c76b3c4de86ad8ec32f22857e1bd5e5e40f",
+      "retainedSha256": "8853bc34639ef69cdaf1e2c0b090597415cec2fefe56eb93f7915e48b5782dcf",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2002-02",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4edge.dat": {
+      "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+      "retainedSha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2017-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4ring3.dat": {
+      "archiveSha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd",
+      "retainedSha256": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2009-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/stud.dat": {
+      "archiveSha256": "db037d518d7c08bcdc1f0e7497f4f98e97d99850531dd62d602965520f3bf8f4",
+      "retainedSha256": "67c0b504502e97e2f61879ca0f740d101264474b4b95702176ee4685dd1a592a",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/stud4a.dat": {
+      "archiveSha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+      "retainedSha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2009-02",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/3037.dat": {
+      "archiveSha256": "879b9e1226d6cccfde2779877489c184db02d2f926ddf069f674bf6057230909",
+      "retainedSha256": "879b9e1226d6cccfde2779877489c184db02d2f926ddf069f674bf6057230909",
+      "author": "James Jessiman",
+      "revision": "Part UPDATE 2009-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/s/3037s01.dat": {
+      "archiveSha256": "2f508bdabed2f88761f033ee1e319dd05250c4d7f3cb25e35f22fb368ed05a96",
+      "retainedSha256": "2f508bdabed2f88761f033ee1e319dd05250c4d7f3cb25e35f22fb368ed05a96",
+      "author": "Orion Pobursky [OrionP]",
+      "revision": "Subpart UPDATE 2009-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    }
+  }
+}

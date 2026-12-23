@@ -35,8 +35,10 @@ from app.conversion.physical_geometry import (
 )
 
 QUALIFICATION_PART_IDS = ("54200", "3039", "3298", "50950")
+TRANSVERSE_PART_IDS = ("3037",)
 ROUND_PART_IDS = ("4032", "3941")
 CURVED_PART_IDS = ("93606",)
+LOW_CURVED_PART_IDS = ("93273", "88930")
 WEDGE_PART_IDS = ("24299", "24307")
 QUARTER_TURNS = (0, 90, 180, 270)
 MM_SCALE = (STUD_WIDTH_MM, STUD_WIDTH_MM, PLATE_HEIGHT_MM)
@@ -46,6 +48,8 @@ SEPARATION_ROUNDOFF_MM = 1e-10
 CURVE_ROOF_PAD_PLATES = 2e-6
 # Accounts for the separately authored edge/chord decimal transforms in 93606.
 CURVE_93606_PAD_PLATES = 0.0001
+# Bounds importer rounding in the two low curved source profiles.
+LOW_CURVE_ROOF_PAD_PLATES = 0.00002
 # Standard stud.dat / LDCad studC: radius 6 LDU, height 4 LDU.
 STUD_RADIUS_MM = 2.4
 STUD_HEIGHT_MM = 1.6
@@ -196,6 +200,7 @@ class QualifiedBody:
     frame: PartLocalFrame
     # x0, x1, roof0, roof1, bottom, in local stud/plate units.
     facets: tuple[tuple[float, float, float, float, float], ...]
+    transverse: bool = False
 
     @property
     def volume_mm3(self) -> float:
@@ -204,7 +209,7 @@ class QualifiedBody:
                 (end - start) * ((low + high) / 2 - bottom)
                 for start, end, low, high, bottom in self.facets
             )
-            * self.frame.width_studs
+            * (self.frame.length_studs if self.transverse else self.frame.width_studs)
             * STUD_WIDTH_MM**2
             * PLATE_HEIGHT_MM
         )
@@ -213,35 +218,100 @@ class QualifiedBody:
         x, y, z = point
         if not all(isfinite(value) for value in point):
             raise ValueError("Body query must be finite.")
-        return 0 <= y <= self.frame.width_studs and any(
+        if self.transverse:
+            x, y = y, x
+        span = self.frame.length_studs if self.transverse else self.frame.width_studs
+        return 0 <= y <= span and any(
             start <= x <= end and bottom <= z <= low + (high - low) * (x - start) / (end - start)
             for start, end, low, high, bottom in self.facets
         )
 
     def prisms(self) -> tuple[FloatArray, ...]:
-        return tuple(
+        span = self.frame.length_studs if self.transverse else self.frame.width_studs
+        prisms = tuple(
             np.asarray(
                 [(start, 0, bottom), (end, 0, bottom), (end, 0, high), (start, 0, low)]
                 + [
-                    (start, self.frame.width_studs, bottom),
-                    (end, self.frame.width_studs, bottom),
-                    (end, self.frame.width_studs, high),
-                    (start, self.frame.width_studs, low),
+                    (start, span, bottom),
+                    (end, span, bottom),
+                    (end, span, high),
+                    (start, span, low),
                 ],
                 dtype=float,
             )
             for start, end, low, high, bottom in self.facets
         )
+        # Swap and reverse the loops to preserve the prism's outward winding.
+        if self.transverse:
+            return tuple(prism[[4, 5, 6, 7, 0, 1, 2, 3]][:, [1, 0, 2]] for prism in prisms)
+        return prisms
 
 
 @cache
 def qualified_body(part_id: str) -> QualifiedBody:
     """Explicitly reviewed source variants, not a catalogue fallback."""
-    if part_id not in QUALIFICATION_PART_IDS + CURVED_PART_IDS:
+    if (
+        part_id
+        not in QUALIFICATION_PART_IDS + CURVED_PART_IDS + TRANSVERSE_PART_IDS + LOW_CURVED_PART_IDS
+    ):
         raise ValueError(f"No Milestone 4A body for {part_id!r}.")
     part = PART_BY_ID[part_id]
     frame = PartLocalFrame(part.length_studs, part.width_studs, part.height_plates)
     profile: tuple[tuple[float, float], ...]
+    if part_id == "88930":
+        transverse_points = (
+            (0.0, 0.5),
+            (0.2782, 0.941447),
+            (0.5858, 1.313736),
+            (0.9176, 1.610336),
+            (1.268, 1.825452),
+            (1.6308, 1.95655),
+            (2.0, 2.000008),
+        )
+        return QualifiedBody(
+            part_id,
+            frame,
+            tuple(
+                (a, b, za + LOW_CURVE_ROOF_PAD_PLATES, zb + LOW_CURVE_ROOF_PAD_PLATES, 0.0)
+                for (a, za), (b, zb) in zip(
+                    transverse_points[:-1], transverse_points[1:], strict=True
+                )
+            ),
+            True,
+        )
+    if part_id == "93273":
+        # Decimal vertices from the transformed 48/1-4cyli source, padded to
+        # cover importer rounding. Split at both raised-underside boundaries.
+        left = (
+            (0.0, 0.5),
+            (0.2782, 0.941459),
+            (0.5858, 1.313748),
+            (0.9176, 1.610348),
+            (1.268, 1.825464),
+            (1.6308, 1.956562),
+            (2.0, 2.00002),
+        )
+        points = list(left) + [(4 - x, z) for x, z in reversed(left[:-1])]
+        for split in (1.0, 3.0):
+            for (a, za), (b, zb) in zip(points[:-1], points[1:], strict=True):
+                if a < split < b:
+                    points.append((split, za + (zb - za) * (split - a) / (b - a)))
+                    points.sort()
+                    break
+        return QualifiedBody(
+            part_id,
+            frame,
+            tuple(
+                (
+                    a,
+                    b,
+                    za + LOW_CURVE_ROOF_PAD_PLATES,
+                    zb + LOW_CURVE_ROOF_PAD_PLATES,
+                    1.0 if 1 <= a < 3 else 0.0,
+                )
+                for (a, za), (b, zb) in zip(points[:-1], points[1:], strict=True)
+            ),
+        )
     if part_id == "93606":
         curve_93606 = (
             (0.866, 0.5),
@@ -270,6 +340,8 @@ def qualified_body(part_id: str) -> QualifiedBody:
                 bottom = 2.0
             stepped_facets.append((start, end, low, high, bottom))
         return QualifiedBody(part_id, frame, tuple(stepped_facets))
+    if part_id == "3037":
+        return QualifiedBody(part_id, frame, ((0, 1, 0.5, 3, 0), (1, 2, 3, 3, 0)), True)
     if part_id == "54200":
         # Projection of the actual rounded/flattened source roof across its width.
         # The intermediate rounded-corner vertex (.9175, 1.87625) lies just
@@ -322,7 +394,12 @@ def _validate_placement(placement: BrickPlacement) -> None:
         raise ValueError("Qualification requires the exact central catalogue record.")
     if (
         part.part_id
-        not in QUALIFICATION_PART_IDS + ROUND_PART_IDS + CURVED_PART_IDS + WEDGE_PART_IDS
+        not in QUALIFICATION_PART_IDS
+        + ROUND_PART_IDS
+        + CURVED_PART_IDS
+        + WEDGE_PART_IDS
+        + TRANSVERSE_PART_IDS
+        + LOW_CURVED_PART_IDS
         and not (part.shape == "rectangular" and part.family in {"brick", "plate"})
     ):
         raise ValueError("Unreviewed qualification counterpart.")
@@ -337,7 +414,10 @@ def body_prisms_mm(placement: BrickPlacement) -> tuple[FloatArray, ...]:
     body: RoundBody | QualifiedBody
     if part.part_id in ROUND_PART_IDS:
         body = RoundBody(PartLocalFrame(part.length_studs, part.width_studs, part.height_plates))
-    elif part.part_id in QUALIFICATION_PART_IDS + CURVED_PART_IDS:
+    elif (
+        part.part_id
+        in QUALIFICATION_PART_IDS + CURVED_PART_IDS + TRANSVERSE_PART_IDS + LOW_CURVED_PART_IDS
+    ):
         body = qualified_body(part.part_id)
     else:
         body = QualifiedBody(
@@ -446,9 +526,13 @@ def local_occupancy(part_id: str, *, positive_volume: bool) -> frozenset[MicroCe
         return frozenset(cells)
     body = qualified_body(part_id)
     cells = set()
+    height = body.frame.height_plates * SUBDIVISIONS_PER_PLATE
+    if positive_volume and part_id in LOW_CURVED_PART_IDS:
+        # Include the authored decimal overrun only where a padded facet reaches it.
+        height += 1
     for x in range(body.frame.length_studs * SUBDIVISIONS_PER_STUD):
         for y in range(body.frame.width_studs * SUBDIVISIONS_PER_STUD):
-            for z in range(body.frame.height_plates * SUBDIVISIONS_PER_PLATE):
+            for z in range(height):
                 if not positive_volume:
                     occupied = body.contains(
                         (
@@ -460,9 +544,11 @@ def local_occupancy(part_id: str, *, positive_volume: bool) -> frozenset[MicroCe
                 else:
                     occupied = False
                     for start, end, low, high, bottom in body.facets:
-                        left = max(start, x / SUBDIVISIONS_PER_STUD)
-                        right = min(end, (x + 1) / SUBDIVISIONS_PER_STUD)
-                        roof = low + (high - low) * (right - start) / (end - start)
+                        coordinate = y if body.transverse else x
+                        left = max(start, coordinate / SUBDIVISIONS_PER_STUD)
+                        right = min(end, (coordinate + 1) / SUBDIVISIONS_PER_STUD)
+                        upper_at = right if high >= low else left
+                        roof = low + (high - low) * (upper_at - start) / (end - start)
                         if (
                             left < right
                             and bottom < (z + 1) / SUBDIVISIONS_PER_PLATE
@@ -572,9 +658,19 @@ def nominal_contact(lower: BrickPlacement, upper: BrickPlacement) -> bool:
     )
     if (
         lower.brick_type.part_id
-        in QUALIFICATION_PART_IDS + ROUND_PART_IDS + CURVED_PART_IDS + WEDGE_PART_IDS
+        in QUALIFICATION_PART_IDS
+        + ROUND_PART_IDS
+        + CURVED_PART_IDS
+        + WEDGE_PART_IDS
+        + TRANSVERSE_PART_IDS
+        + LOW_CURVED_PART_IDS
         and upper.brick_type.part_id
-        in QUALIFICATION_PART_IDS + ROUND_PART_IDS + CURVED_PART_IDS + WEDGE_PART_IDS
+        in QUALIFICATION_PART_IDS
+        + ROUND_PART_IDS
+        + CURVED_PART_IDS
+        + WEDGE_PART_IDS
+        + TRANSVERSE_PART_IDS
+        + LOW_CURVED_PART_IDS
     ):
         return False
     return bool(

@@ -1,0 +1,204 @@
+{
+  "archiveSha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241",
+  "root": "parts/88930.dat",
+  "files": {
+    "p/1-4cyls2.dat": {
+      "archiveSha256": "77a3bf3859fa972a5d047721ef18603694f1a6f83543f955240990be9c9ee9bd",
+      "retainedSha256": "77a3bf3859fa972a5d047721ef18603694f1a6f83543f955240990be9c9ee9bd",
+      "author": "Chris Dee [cwdee]",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4chrd.dat": {
+      "archiveSha256": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f",
+      "retainedSha256": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f",
+      "author": "Philippe Hurbain [Philo]",
+      "revision": "Primitive UPDATE 2014-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4edge.dat": {
+      "archiveSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+      "retainedSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2017-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4ndis.dat": {
+      "archiveSha256": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925",
+      "retainedSha256": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4cyli.dat": {
+      "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+      "retainedSha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2005-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4cyls.dat": {
+      "archiveSha256": "eb26a554261899f82fda150ee70827a010b7d29206b5b577b2ee5831851d8f29",
+      "retainedSha256": "c826552096a03c1cf48d531f99204dc73581b8fe00b711b1de88ead3b8a3be46",
+      "author": "Donald Sutter [technog]",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4edge.dat": {
+      "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+      "retainedSha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2017-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4ring3.dat": {
+      "archiveSha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd",
+      "retainedSha256": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2009-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/48/1-8chrd.dat": {
+      "archiveSha256": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426",
+      "retainedSha256": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426",
+      "author": "Willy Tschager [Holly-Wood]",
+      "revision": "48_Primitive UPDATE 2024-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/48/1-8cyli.dat": {
+      "archiveSha256": "494069ca353e41885bf8f5b6b3ddc9b62aabeca3eedfe6aa5597ac8f12ca12b9",
+      "retainedSha256": "494069ca353e41885bf8f5b6b3ddc9b62aabeca3eedfe6aa5597ac8f12ca12b9",
+      "author": "Steve Bliss [sbliss]",
+      "revision": "48_Primitive UPDATE 2004-04",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/48/1-8cylo.dat": {
+      "archiveSha256": "bc5df94184d568c4b032959d7ec8fb138adc17acf14d8f9b4d41b69e96bc9f5f",
+      "retainedSha256": "bc5df94184d568c4b032959d7ec8fb138adc17acf14d8f9b4d41b69e96bc9f5f",
+      "author": "Max Martin Richter [MMR1988]",
+      "revision": "48_Primitive UPDATE 2014-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/48/1-8edge.dat": {
+      "archiveSha256": "eec30153f06bac336ca71ae16b31c5d0c7ae432acb5e91befe37fdb7b6bb1c8e",
+      "retainedSha256": "eec30153f06bac336ca71ae16b31c5d0c7ae432acb5e91befe37fdb7b6bb1c8e",
+      "author": "[PTadmin]",
+      "revision": "48_Primitive UPDATE 2017-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/rect3.dat": {
+      "archiveSha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+      "retainedSha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+      "author": "Mark Kennedy [mkennedy]",
+      "revision": "Primitive UPDATE 2010-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/recte3.dat": {
+      "archiveSha256": "e7f5ccbb040191aaa4cd469a25b086299cba4a3eaa8d3b0fbf71240e3de0359a",
+      "retainedSha256": "d767ca10b43d839c2b4839d9bd7777734c79ddef7c4984d48bd7bdc25cd9fa42",
+      "author": "Steffen [Steffen]",
+      "revision": "Primitive UPDATE 2011-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/recte4.dat": {
+      "archiveSha256": "183b28b7586ffce3049e9248301668b4e16a84671b0f423efd792fb84a969dfe",
+      "retainedSha256": "183b28b7586ffce3049e9248301668b4e16a84671b0f423efd792fb84a969dfe",
+      "author": "Steffen [Steffen]",
+      "revision": "Primitive UPDATE 2010-03",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/stud4a.dat": {
+      "archiveSha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+      "retainedSha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2009-02",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/88930.dat": {
+      "archiveSha256": "5fff0f1c9b836b7736e65afe09d4a885cddedd39a3d87f94419e1669a785708d",
+      "retainedSha256": "5fff0f1c9b836b7736e65afe09d4a885cddedd39a3d87f94419e1669a785708d",
+      "author": "Magnus Forsberg [MagFors]",
+      "revision": "Part UPDATE 2022-06",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/s/61068s01.dat": {
+      "archiveSha256": "0d8164eacba96872518acf625f84678fa17a798b1446786aa28204fadff94bfe",
+      "retainedSha256": "0d8164eacba96872518acf625f84678fa17a798b1446786aa28204fadff94bfe",
+      "author": "Philippe Hurbain [Philo]",
+      "revision": "Subpart UPDATE 2022-06",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/s/61068s02.dat": {
+      "archiveSha256": "563d10187865fe97737015fc5ef0613656d41a130f3a7c613f23e201cf84e42d",
+      "retainedSha256": "563d10187865fe97737015fc5ef0613656d41a130f3a7c613f23e201cf84e42d",
+      "author": "Massimo Maso [Sirio]",
+      "revision": "Subpart UPDATE 2022-06",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/s/88930s01.dat": {
+      "archiveSha256": "f245547e8327f885db47a08cab4aecff2bb210ff6314697c7c11585002533c38",
+      "retainedSha256": "f245547e8327f885db47a08cab4aecff2bb210ff6314697c7c11585002533c38",
+      "author": "J.C. Tchang [tchang]",
+      "revision": "Subpart UPDATE 2013-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    }
+  },
+  "colorEvidence": "https://www.bricklink.com/v2/catalog/catalogitem.page?P=88930",
+  "colorScope": "design family; underside variants exist",
+  "assetSha256": "4dfcf19c6e0f869e075f82e028c4fbd0c4b7f3acf64ee2feb061fdf0caf34a88",
+  "shadow": {
+    "revision": "9b1131fb1991f8c0bfc072325e4e12f6271aba35",
+    "archiveSha256": "eb62298a8f6aaff1d2ca143807d588f3477b3e83f886c8581afe960995be663a",
+    "record": "parts/s/61068s01.dat",
+    "sha256": "9aa8b54bb5bfa1250f73b319ac49ff7c026e24b41f1002ccb972865f944fb172",
+    "author": "LDCad Shadow Library; Roland Melkert 2014-02-19",
+    "license": "CC BY-SA 4.0",
+    "rootToRecord": "identity",
+    "baseSourceCentres": [
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ]
+    ],
+    "depthLdu": [
+      4,
+      10
+    ]
+  }
+}

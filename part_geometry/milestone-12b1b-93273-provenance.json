@@ -1,0 +1,188 @@
+{
+  "archiveSha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241",
+  "root": "parts/93273.dat",
+  "files": {
+    "p/1-4cyls2.dat": {
+      "archiveSha256": "77a3bf3859fa972a5d047721ef18603694f1a6f83543f955240990be9c9ee9bd",
+      "retainedSha256": "77a3bf3859fa972a5d047721ef18603694f1a6f83543f955240990be9c9ee9bd",
+      "author": "Chris Dee [cwdee]",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4chrd.dat": {
+      "archiveSha256": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f",
+      "retainedSha256": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f",
+      "author": "Philippe Hurbain [Philo]",
+      "revision": "Primitive UPDATE 2014-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4edge.dat": {
+      "archiveSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+      "retainedSha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2017-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/2-4ndis.dat": {
+      "archiveSha256": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925",
+      "retainedSha256": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4cyli.dat": {
+      "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+      "retainedSha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2005-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4disc.dat": {
+      "archiveSha256": "a00b5547776f61a7389d303616987c76b3c4de86ad8ec32f22857e1bd5e5e40f",
+      "retainedSha256": "8853bc34639ef69cdaf1e2c0b090597415cec2fefe56eb93f7915e48b5782dcf",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2002-02",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/4-4edge.dat": {
+      "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+      "retainedSha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2017-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/48/1-4cyli.dat": {
+      "archiveSha256": "e2ed297feaf608b7319c2e54cd81dcb653fbb3d87b5a8e48ab2f54b32953fc6b",
+      "retainedSha256": "e2ed297feaf608b7319c2e54cd81dcb653fbb3d87b5a8e48ab2f54b32953fc6b",
+      "author": "Magnus Forsberg [MagFors]",
+      "revision": "48_Primitive UPDATE 2024-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/48/1-4edge.dat": {
+      "archiveSha256": "e4ebabd21711f16411b3c8b8b278995a56c5f25919cd424976357da5b19943c6",
+      "retainedSha256": "e4ebabd21711f16411b3c8b8b278995a56c5f25919cd424976357da5b19943c6",
+      "author": "Magnus Forsberg [MagFors]",
+      "revision": "48_Primitive UPDATE 2024-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/48/1-8chrd.dat": {
+      "archiveSha256": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426",
+      "retainedSha256": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426",
+      "author": "Willy Tschager [Holly-Wood]",
+      "revision": "48_Primitive UPDATE 2024-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/box2-5.dat": {
+      "archiveSha256": "8f297b754f87da1dbe19eec8704a5ce03a23b794ccd7cd015508e3758a206174",
+      "retainedSha256": "6ce3937a30798c2812e512d827c581869ce731fca1e6eb350082bc7918a57eb5",
+      "author": "Steffen [Steffen]",
+      "revision": "Primitive UPDATE 2003-03",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/box4-1.dat": {
+      "archiveSha256": "2ed58df5da841827dfc5f9ac11c0bd7ffd8a455e46f166638e635f61a014b44d",
+      "retainedSha256": "2ed58df5da841827dfc5f9ac11c0bd7ffd8a455e46f166638e635f61a014b44d",
+      "author": "Tore Eriksson [Tore_Eriksson]",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/rect.dat": {
+      "archiveSha256": "ffeb2dd3d9b83c38841f18f1f74800fbba9e90c5fb6badfff2a795f08a96cb71",
+      "retainedSha256": "ba5d3fe77207c29c4994e353b5a01cc2e9cec840b023bbe49838f436a7f0086c",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2010-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/rect1.dat": {
+      "archiveSha256": "48fdcd3181587b4bdc89d356a5aee21268688f3f2fcdd4d6f5c1a3d49b1a1ceb",
+      "retainedSha256": "48fdcd3181587b4bdc89d356a5aee21268688f3f2fcdd4d6f5c1a3d49b1a1ceb",
+      "author": "Chris Dee [cwdee]",
+      "revision": "Primitive UPDATE 2010-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/rect2a.dat": {
+      "archiveSha256": "6d75ffb88e705a35f34e095ec0848a7bb70b577a376fdae05804da214b0d6369",
+      "retainedSha256": "6d75ffb88e705a35f34e095ec0848a7bb70b577a376fdae05804da214b0d6369",
+      "author": "Chris Dee [cwdee]",
+      "revision": "Primitive UPDATE 2010-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/rect2p.dat": {
+      "archiveSha256": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc",
+      "retainedSha256": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc",
+      "author": "Donald Sutter [technog]",
+      "revision": "Primitive UPDATE 2010-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/rect3.dat": {
+      "archiveSha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+      "retainedSha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865",
+      "author": "Mark Kennedy [mkennedy]",
+      "revision": "Primitive UPDATE 2010-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/recte3.dat": {
+      "archiveSha256": "e7f5ccbb040191aaa4cd469a25b086299cba4a3eaa8d3b0fbf71240e3de0359a",
+      "retainedSha256": "d767ca10b43d839c2b4839d9bd7777734c79ddef7c4984d48bd7bdc25cd9fa42",
+      "author": "Steffen [Steffen]",
+      "revision": "Primitive UPDATE 2011-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "p/stud3.dat": {
+      "archiveSha256": "d29e9160faeaf85b2b72a098e89a81f41e0082517a82065d7b1f149b5fd2addd",
+      "retainedSha256": "d29e9160faeaf85b2b72a098e89a81f41e0082517a82065d7b1f149b5fd2addd",
+      "author": "James Jessiman",
+      "revision": "Primitive UPDATE 2012-01",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/93273.dat": {
+      "archiveSha256": "14bec7745fd39abc663d276997724137dbe2c927d4658ea36730213b3df81eef",
+      "retainedSha256": "14bec7745fd39abc663d276997724137dbe2c927d4658ea36730213b3df81eef",
+      "author": "Magnus Forsberg [MagFors]",
+      "revision": "Part UPDATE 2011-02",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    },
+    "parts/s/93273s01.dat": {
+      "archiveSha256": "95d97ee75937fa8baa4b0fca339143ed3a5d1b812e4b2e76ef20d2a4c4622489",
+      "retainedSha256": "95d97ee75937fa8baa4b0fca339143ed3a5d1b812e4b2e76ef20d2a4c4622489",
+      "author": "Magnus Forsberg [MagFors]",
+      "revision": "Subpart UPDATE 2023-04",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt"
+    }
+  },
+  "assetSha256": "ca9bf9e0a02c7aafb8e0620aff4eb2c81299e11b24708298aa161cc61340bae0",
+  "colorEvidence": "https://www.bricklink.com/catalogItemIn.asp?P=93273&colorID=11&in=S&ov=Y&srt=0&srtAsc=A&v=2",
+  "colorScope": "design family, not exact mould",
+  "shadow": {
+    "revision": "9b1131fb1991f8c0bfc072325e4e12f6271aba35",
+    "archiveSha256": "eb62298a8f6aaff1d2ca143807d588f3477b3e83f886c8581afe960995be663a",
+    "record": "parts/s/93273s01.dat",
+    "sha256": "fc81a1a5456bba100a778d57c8ce180931a0157733d83e86f1603661481e9283",
+    "author": "LDCad Shadow Library; Roland Melkert 2014-02-19",
+    "license": "CC BY-SA 4.0",
+    "baseReceivers": [
+      [
+        0,
+        0,
+        -30
+      ],
+      [
+        0,
+        0,
+        30
+      ]
+    ],
+    "raisedReceiversDisabled": [
+      [
+        0,
+        -8,
+        -10
+      ],
+      [
+        0,
+        -8,
+        10
+      ]
+    ]
+  }
+}

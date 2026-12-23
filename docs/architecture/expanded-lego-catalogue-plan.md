@@ -1,6 +1,17 @@
 # Expanded LEGO catalogue: audit and implementation plan
 
-**M12A experimental implementation is consolidated:** all eight longer parts passed controlled automatic selection and automated downstream checks; the 22-part stock is opt-in and the corrected real-model runs produced eight audited assemblies. BoomBox met the frozen utility gate, without establishing general superiority. No further conventional packing tuning is planned here; M12B targets straight and curved surface geometry. Full backend regression, Docker packaging and interactive browser verification remain open before a reviewed checkpoint. No production promotion is implied. See the [checkpoint report](../testing/expanded-lego-catalogue-milestone-12a3.md).
+**M12B experimental checkpoint is closed for planning.** Three straight and curved
+identities passed explicit offline mechanical qualification. All six browser
+fixtures are assumed to render correctly for planning; interactive WebGL and
+console observations remain independently unverified. The human Git checkpoint
+is ready. Verification and limitations are recorded in the
+[M12B.4 report](../testing/expanded-lego-catalogue-milestone-12b4.md).
+
+**M12A experimental checkpoint is closed.** All eight longer parts passed
+controlled automatic selection and downstream checks. The 22-part stock is
+opt-in. The corrected real-model runs produced eight audited assemblies and
+BoomBox met the frozen utility gate. Host verification is recorded in the
+[M12A.3B report](../testing/expanded-lego-catalogue-milestone-12a3b.md).
 
 **M12A.2B:** An opt-in bounded candidate protection check produced audited corrected pairs for four development models. BoomBox met the frozen measured utility thresholds; WaterBottle remained over cap. See the [corrective evaluation](../testing/expanded-lego-catalogue-milestone-12a2b.md).
 
@@ -857,3 +868,86 @@ in 4.44 seconds. Both staged and cumulative Git whitespace checks passed. M12A
 is closed as an experimental checkpoint ready for push; M12B straight and curved
 surface geometry qualification is the next development phase. This does not
 establish production readiness or general real-model superiority.
+
+M12B.1A investigation is incomplete: neither 3037 nor 50950 has been admitted.
+The source review and outstanding mechanical evidence are recorded in the
+[M12B.1A report](../testing/expanded-lego-catalogue-milestone-12b1a.md).
+
+M12B.1A.2 added the authored 3037 visual record. The subsequent M12B.1A.3
+qualifies its upright nominal interfaces and transverse body for explicit offline
+assembly validation. 3037 does not enter a stock configuration or the fitter;
+50950 remains restricted. See the [qualification report](../testing/expanded-lego-catalogue-milestone-12b1a.md).
+
+M12B.1B adds source-backed 93273 and 88930 with restricted upright base-plane
+connections in explicit offline assembly validation. Their automated selection
+and any production fitting remain outside this slice. See the [M12B.1B report](../testing/expanded-lego-catalogue-milestone-12b1b.md).
+
+### M12B.2 automated offline selection
+
+The explicit specialised candidate configuration admits 3037, 93273 and
+88930. The existing iterative selector uses their reviewed nominal bodies for
+scoring and validation, and positive-volume permission cells include the actual
+roof fringe and underside steps. The synthetic comparison used the same 14
+conventional retiling identities in all three arms. All twelve final assemblies
+passed independent nominal audit. B2 committed 3037 on the incline and 88930 on
+the broad curve. Both met the frozen authored-fidelity gate against B1, and the
+flat control retained its conventional assembly. The 93273 bridge attempt
+failed before scoring because the existing retiler preserved an upper plate
+that intersected the nominal roof. 50950 remains restricted. The experimental
+results inform later downstream qualification and bounded real-model evaluation.
+[M12B.2 protocol and results](../testing/expanded-lego-catalogue-milestone-12b2.md)
+
+### M12B.3 downstream qualification and bounded real-model comparison
+
+The canonical offline adapter, development fixture viewer, inventory, layer
+instructions, offline sourcing and authored LDraw/GLB exports were verified
+through 14 saved assemblies. The two automatically reconstructed fixtures
+contain 3037 on the incline and 88930 on the broad curve. The four 93273 turns
+use grounded mechanical fixtures. The synthetic bridge's two aligned 93273
+candidates both collided with the 3710 upper plate preserved by the retiler.
+Support-aware reconstruction is a possible future investigation. The two raised
+receivers and all upper connections remain disabled for 93273.
+
+All four frozen Duck/Mansion B1 and B2 searches completed with independently
+audited assemblies. Neither expanded-stock run committed a new identity. Duck
+changed its conventional and existing wedge placements and recorded a small
+authored loss increase. Mansion had identical final poses. Neither model met
+the frozen utility gate. The comparison is closed and the next phase is
+M12B.4 consolidated regression and Git checkpoint. Production fitter and
+purchase-ready eligibility retain their historical boundaries.
+[M12B.3 protocol, measurements and reproduction](../testing/expanded-lego-catalogue-milestone-12b3.md)
+
+### M12B.4 experimental checkpoint verification
+
+The executable inventory has 40 catalogue identities and authored assets,
+36 nominally reviewed identities and 35 experimental assembly identities.
+Conventional packing retains 14 historical identities and 22 in the explicit
+opt-in stock. The production fitter retains 15. The saved canonical read-back
+reconciled 14 assemblies and 36 placements. 3037 and 88930 passed their
+synthetic selection gates, 93273 passed grounded mechanical qualification
+and failed the synthetic bridge utility gate, and 50950 remains restricted.
+The real-model utility result was zero of two passes. The full Windows backend
+suite passed with 1,741 passed, 45 skipped and zero failures (one Linux procfs
+test and 44 disposable PostgreSQL tests requiring `TEST_DATABASE_URL`). The
+focused suites passed 527 and 98 tests; Ruff lint and format and strict mypy
+passed. Frontend verification passed 249 tests across 23 files plus the separate
+93606 fixture, lint and production build. Both local Docker builds and image
+content inspections passed. The Docker npm audit reported 17 findings (12
+moderate, three high and two critical). Source integrity, byte-identical
+regeneration and downstream reconciliation passed. Historical fitter order,
+conventional defaults, joint stock and frozen retiling order remain unchanged.
+All six browser fixtures are assumed correct for planning at the user's direction;
+independent interactive WebGL and console observations remain unverified. The
+experimental checkpoint is closed for planning and the 50-file human Git
+checkpoint is ready. See the
+[M12B.4 report](../testing/expanded-lego-catalogue-milestone-12b4.md).
+
+M13 may investigate candidate budget allocation, geometric suitability
+filtering and material-aware enumeration. The three new identities generated
+560 proposals across Duck and Mansion. Material permissions rejected 406,
+bounds rejected 146 and body collisions rejected eight. The Duck candidate cap
+bound both treatments. On the bridge, both aligned 93273 candidates failed
+under a conservative nominal overlap of 0.000128 mm between the 12.800128 mm
+reviewed roof and the preserved plate starting at 12.8 mm. The overlap
+describes the numerical envelope. Physical compatibility needs separate
+evidence.

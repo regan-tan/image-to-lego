@@ -36,7 +36,7 @@ REVIEWED_IDS = (
     LONG_RECTANGULAR_IDS
     | legacy.COUNTERPART_IDS
     | m.COMPATIBLE_HISTORICAL_IDS
-    | frozenset(legacy.ALL_WEDGE_EXPERIMENTAL_IDS)
+    | frozenset(legacy.CANDIDATE_IDS)
 )
 # A process-local cache cannot outlive these imported qualification definitions.
 CONTRACT = "M4A-continuous-prisms+M6AC-curved-vertical-v1"
@@ -209,7 +209,7 @@ def geometry(placement: BrickPlacement) -> Geometry:
     bodies = tuple(freeze(p) for p in m.body_prisms_mm(placement))
     studs = tuple((s, freeze(box)) for s, box in m.stud_clearance_boxes_mm(placement))
     vertices = np.concatenate((*bodies, *(box for _, box in studs)))
-    if placement.brick_type.part_id in legacy.ALL_WEDGE_EXPERIMENTAL_IDS:
+    if placement.brick_type.part_id in legacy.CANDIDATE_IDS:
         coverage = q.world_occupancy(placement, positive_volume=True)
     else:
         # M6A.1 permission/retiling reserves complete historical envelopes.
@@ -576,7 +576,7 @@ def graph_state(
     for i in sorted(placements, key=lambda k: (placements[k].position.z, k)):
         work.charge("graph visits", 1 + len(lower[i]))
         p = placements[i]
-        if p.position.z == 0 and p.brick_type.part_id in legacy.ALL_WEDGE_EXPERIMENTAL_IDS:
+        if p.position.z == 0 and p.brick_type.part_id in legacy.CANDIDATE_IDS:
             raise ValueError("support unreachable")
         if p.position.z == 0 or lower[i] & grounded:
             grounded.add(i)
