@@ -65,6 +65,19 @@ def test_catalogue_geometry_references_resolve() -> None:
         "93606",
         "93273",
         "88930",
+        "3070b",
+        "6141",
+        "3062b",
+        "30357",
+        "43722",
+        "43723",
+        "3068b",
+        "3069b",
+        "14769",
+        "3063b",
+        "3747b",
+        "60474",
+        "98138",
         "24299",
         "24307",
         "3941",
@@ -79,7 +92,7 @@ def test_catalogue_geometry_references_resolve() -> None:
     }
     for part_id, part in supported.items():
         assert load_part_geometry(part.geometry_asset) is not None
-        if part_id in {"41769", "41770", "4032"}:
+        if part_id in {"41769", "41770", "4032", "43722", "43723"}:
             assert part.geometry_asset == part_id
             assert part.ldraw_id == f"{part_id}a"
         else:

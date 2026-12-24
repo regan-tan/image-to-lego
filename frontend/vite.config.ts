@@ -13,8 +13,12 @@ const reviewedOrigins: Record<string, "legacy" | "canonical" | "canonical-only">
   "3009": "canonical-only", "3008": "canonical-only", "2456": "canonical-only", "3007": "canonical-only",
   "3666": "canonical-only", "3460": "canonical-only", "3795": "canonical-only", "3034": "canonical-only",
   "3037": "canonical-only", "93273": "canonical-only", "88930": "canonical-only",
+  "3070b": "canonical-only", "6141": "canonical-only", "3062b": "canonical-only", "30357": "canonical-only",
+  "43722": "canonical-only", "43723": "canonical-only",
+  "3068b": "canonical-only", "3069b": "canonical-only", "14769": "canonical-only",
+  "3063b": "canonical-only", "3747b": "canonical-only", "60474": "canonical-only", "98138": "canonical-only",
 };
-const offsetsRequired = new Set(["4032", "93606", "24299", "24307", "3941"]);
+const offsetsRequired = new Set(["4032", "93606", "24299", "24307", "3941", "14769", "60474"]);
 
 export function reviewedGeometryRegistry(read: typeof readFileSync = readFileSync) {
   const virtualId = "virtual:reviewed-lego-geometry";

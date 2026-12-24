@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cache
-from math import isfinite, sqrt
+from math import cos, isfinite, pi, sin, sqrt
 
 import numpy as np
 from numpy.typing import NDArray
@@ -40,6 +40,21 @@ ROUND_PART_IDS = ("4032", "3941")
 CURVED_PART_IDS = ("93606",)
 LOW_CURVED_PART_IDS = ("93273", "88930")
 WEDGE_PART_IDS = ("24299", "24307")
+# Explicit assembly-only identities; keep reconstruction candidate stock frozen.
+M12C_PART_IDS = (
+    "3070b",
+    "6141",
+    "3062b",
+    "30357",
+    "43722",
+    "43723",
+    "3068b",
+    "3069b",
+    "14769",
+    "3063b",
+    "3747b",
+    "98138",
+)
 QUARTER_TURNS = (0, 90, 180, 270)
 MM_SCALE = (STUD_WIDTH_MM, STUD_WIDTH_MM, PLATE_HEIGHT_MM)
 # Reject uncertain sub-nanometre separation conservatively; never erase a small overlap.
@@ -58,6 +73,10 @@ FloatArray = NDArray[np.float64]
 # Source decimal vertices overshoot the nominal 20 LDU radius by under 0.00006
 # stud. This circumscribed octagon bounds that overshoot as well as the circle.
 ROUND_RADIUS_STUDS = 1.00006
+# Exact 3063b top ring decimals reach radius 2.000120997 studs.
+CORNER_3063B_OUTER_RADIUS_STUDS = 2.00013
+# 3747b underside notch decimals extend 0.000053125 plate below the main plane.
+INVERTED_3747B_UNDERSIDE_PAD_PLATES = 0.00006
 
 # Vertex order for each convex longitudinal prism: near XZ loop, then far loop.
 _FACES = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
@@ -96,6 +115,131 @@ class HorizontalPolygonBody:
                 )
             )
         return tuple(components)
+
+
+def m12c_local_prisms(part_id: str) -> tuple[FloatArray, ...]:
+    """Reviewed conservative outer strata, filling only internal mould cavities."""
+    frame = PartLocalFrame(1, 1, 1)
+    if part_id == "3063b":
+        return corner_brick_prisms()
+    if part_id == "3747b":
+        # Source side joins (Z=-50,Y=3) to (Z=-10,Y=24).
+        # In canonical XZ the underside rises from 0 to 2.625 plates.
+        # Reverse the vertical axis of a roof prism; preserve its SAT winding.
+        join = (2.625 - INVERTED_3747B_UNDERSIDE_PAD_PLATES) / 1.3125
+        roof = QualifiedBody(
+            part_id,
+            PartLocalFrame(3, 2, 3),
+            (
+                (0, join, 0.375 + INVERTED_3747B_UNDERSIDE_PAD_PLATES, 3, 0),
+                (join, 3, 3, 3, 0),
+            ),
+        )
+        return tuple(p[[3, 2, 1, 0, 7, 6, 5, 4]] * (1, 1, -1) + (0, 0, 3) for p in roof.prisms())
+    if part_id == "98138":
+        # The exact inherited stud4o opening is at Y=8, groove shoulder Y=7.
+        return tuple(
+            p * (1, 1, top - bottom) + (-0.5, -0.5, bottom)
+            for radius, bottom, top in ((0.45, 0, 0.125), (0.5, 0.125, 1))
+            for p in RoundBody(frame, radius).prisms()
+        )
+    if part_id == "3070b":
+        # Source groove reduces the bottom 1 LDU to an 18 LDU square.
+        strata = ((0.45, 0.0, 0.125), (0.5, 0.125, 1.0))
+        return tuple(
+            prism * (2 * radius, 2 * radius, top - bottom) + (0.5 - radius, 0.5 - radius, bottom)
+            for radius, bottom, top in strata
+            for prism in HorizontalPolygonBody(frame, ((0, 0), (1, 0), (1, 1), (0, 1))).prisms()
+        )
+    if part_id in ("3068b", "3069b"):
+        # Both grooved tiles inset each edge by 1 LDU over the bottom 1 LDU.
+        width = 2 if part_id == "3068b" else 1
+        square = HorizontalPolygonBody(frame, ((0, 0), (1, 0), (1, 1), (0, 1)))
+        return tuple(
+            prism * (2 - 2 * inset, width - 2 * inset, top - bottom) + (inset, inset, bottom)
+            for inset, bottom, top in ((0.05, 0.0, 0.125), (0.0, 0.125, 1.0))
+            for prism in square.prisms()
+        )
+    if part_id == "14769":
+        # Source y=7 marks the 1 LDU groove: outer radii 19/20 LDU.
+        # The existing source-decimal radius pad bounds the authored rim.
+        strata = ((ROUND_RADIUS_STUDS - 0.05, 0.0, 0.125), (ROUND_RADIUS_STUDS, 0.125, 1.0))
+        return tuple(
+            prism * (1, 1, top - bottom) + (0, 0, bottom)
+            for radius, bottom, top in strata
+            for prism in RoundBody(PartLocalFrame(2, 2, 1), radius).prisms()
+        )
+    if part_id in ("6141", "3062b"):
+        # R8 lower collar, R10 outer cylinder. Heights follow the exact source planes.
+        strata = (
+            ((0.4, 0.0, 0.625), (0.5, 0.625, 1.0))
+            if part_id == "6141"
+            else ((0.4, 0.0, 0.625), (0.5, 0.625, 3.0))
+        )
+        return tuple(
+            prism * (1, 1, top - bottom) + (-0.5, -0.5, bottom)
+            for radius, bottom, top in strata
+            for prism in RoundBody(frame, radius).prisms()
+        )
+    if part_id == "30357":
+        # Circumscribed arc of radius 2 studs centred at (1, 1), clipped to
+        # the two straight edges. The rounded decimal tangent intersections
+        # are outward of the authored 48-segment arc, including its joins.
+        polygon = (
+            (0.0, 0.0),
+            (3.0, 0.0),
+            (3.0, 1.398),
+            (2.696, 2.134),
+            (2.134, 2.696),
+            (1.398, 3.0),
+            (0.0, 3.0),
+        )
+        return HorizontalPolygonBody(PartLocalFrame(3, 3, 1), polygon).prisms()
+    if part_id == "43722":
+        # 43722a: source Z follows the long axis; the diagonal joins (0,1) to (3,0).
+        return HorizontalPolygonBody(
+            PartLocalFrame(3, 2, 1), ((0, 1), (3, 0), (3, 2), (0, 2))
+        ).prisms()
+    if part_id == "43723":
+        # 43723a reflects source X, i.e. canonical width. Keep its own identity.
+        return HorizontalPolygonBody(
+            PartLocalFrame(3, 2, 1), ((0, 0), (3, 0), (3, 2), (0, 1))
+        ).prisms()
+    raise ValueError("No M12C reviewed body.")
+
+
+def corner_brick_prisms() -> tuple[FloatArray, ...]:
+    """Conservative quarter annulus, retaining a bounded basal notch clearance.
+
+    Source centre (-10,10) is canonical (0,2). The inner R20 polygon is
+    conservatively inset to 0.98 studs. Twelve 7.5-degree tangent sectors
+    bound the R40 outer arc. Only the interior 37.5..52.5 degree part of
+    the authored notch is opened, over Y=20..24 (bottom half plate).
+    """
+    components: list[FloatArray] = []
+    sector = pi / 24
+    for index in range(12):
+        a, b = index * sector, (index + 1) * sector
+        middle = (a + b) / 2
+        for bottom, top in ((0.0, 0.5), (0.5, 3.0)):
+            radius = 1.89 if bottom == 0 and index in (5, 6) else CORNER_3063B_OUTER_RADIUS_STUDS
+            # Tangent intersection encloses the authored arc; straight end
+            # edges clip the tiny numerical overrun to the source frame.
+            polygon = (
+                (0.98 * cos(a), 2 - 0.98 * sin(a)),
+                (min(2, radius * cos(a)), max(0, 2 - radius * sin(a))),
+                (
+                    min(2, radius / cos(sector / 2) * cos(middle)),
+                    max(0, 2 - radius / cos(sector / 2) * sin(middle)),
+                ),
+                (min(2, radius * cos(b)), max(0, 2 - radius * sin(b))),
+                (0.98 * cos(b), 2 - 0.98 * sin(b)),
+            )
+            components.extend(
+                p * (1, 1, top - bottom) + (0, 0, bottom)
+                for p in HorizontalPolygonBody(PartLocalFrame(2, 2, 1), polygon).prisms()
+            )
+    return tuple(components)
 
 
 def wedge_body(part_id: str) -> HorizontalPolygonBody:
@@ -400,6 +544,7 @@ def _validate_placement(placement: BrickPlacement) -> None:
         + WEDGE_PART_IDS
         + TRANSVERSE_PART_IDS
         + LOW_CURVED_PART_IDS
+        + M12C_PART_IDS
         and not (part.shape == "rectangular" and part.family in {"brick", "plate"})
     ):
         raise ValueError("Unreviewed qualification counterpart.")
@@ -411,6 +556,22 @@ def body_prisms_mm(placement: BrickPlacement) -> tuple[FloatArray, ...]:
     part = placement.brick_type
     if part.part_id in WEDGE_PART_IDS:
         return wedge_prisms_mm(placement)
+    if part.part_id in M12C_PART_IDS:
+        frame = PartLocalFrame(part.length_studs, part.width_studs, part.height_plates)
+        offset = (placement.position.x, placement.position.y, placement.position.z)
+        return tuple(
+            (
+                np.asarray(
+                    [
+                        rotate_part_local(tuple(v), frame, placement.orientation_degrees)
+                        for v in prism
+                    ]
+                )
+                + offset
+            )
+            * MM_SCALE
+            for prism in m12c_local_prisms(part.part_id)
+        )
     body: RoundBody | QualifiedBody
     if part.part_id in ROUND_PART_IDS:
         body = RoundBody(PartLocalFrame(part.length_studs, part.width_studs, part.height_plates))
@@ -503,10 +664,35 @@ def bodies_overlap(first: BrickPlacement, second: BrickPlacement) -> bool:
 @cache
 def local_occupancy(part_id: str, *, positive_volume: bool) -> frozenset[MicroCell]:
     """Quarter-stud/quarter-plate cells; positive coverage is not a centre test."""
+    if part_id in ("43722", "43723"):
+        # Exact integer quarter-cell test of y >= 1 - x/3 for the right
+        # wing. The left wing mirrors cell indices across the width. Strict
+        # inequality excludes zero-area touches at the diagonal, so reflected
+        # cells cannot differ merely because of floating-point SAT roundoff.
+        length = 3 * SUBDIVISIONS_PER_STUD
+        width = 2 * SUBDIVISIONS_PER_STUD
+        return frozenset(
+            (x, y if part_id == "43722" else width - 1 - y, z)
+            for x in range(length)
+            for y in range(width)
+            for z in range(SUBDIVISIONS_PER_PLATE)
+            if x + 1 + 3 * (y + 1) > length
+        )
+    if part_id in M12C_PART_IDS and part_id != "14769":
+        part = PART_BY_ID[part_id]
+        box = QualifiedBody("cell", PartLocalFrame(1, 1, 1), ((0, 1, 1, 1, 0),)).prisms()[0] / 4
+        prisms = m12c_local_prisms(part_id)
+        return frozenset(
+            (x, y, z)
+            for x in range(part.length_studs * 4)
+            for y in range(part.width_studs * 4)
+            for z in range(part.height_plates * 4)
+            if any(_prisms_overlap(box + (x / 4, y / 4, z / 4), prism) for prism in prisms)
+        )
     if part_id in WEDGE_PART_IDS:
         # Both modes reserve the conservative polygon until exact material is reviewed.
         return wedge_local_coverage(part_id)
-    if part_id in ROUND_PART_IDS:
+    if part_id in ROUND_PART_IDS or part_id == "14769":
         part = PART_BY_ID[part_id]
         round_body = RoundBody(
             PartLocalFrame(part.length_studs, part.width_studs, part.height_plates)
@@ -515,7 +701,9 @@ def local_occupancy(part_id: str, *, positive_volume: bool) -> frozenset[MicroCe
         r = round_body.radius
         for x in range(-1, 9):
             for y in range(-1, 9):
-                if positive_volume:
+                # For the round tile the lower groove is shorter than a cell;
+                # every z cell intersects the larger stratum. Reserve its rim.
+                if positive_volume or part_id == "14769":
                     # Minimum distance to each octagon half-plane over this cell.
                     dx = max(0.0, abs((x + 0.5) / 4 - 1) - 0.125)
                     dy = max(0.0, abs((y + 0.5) / 4 - 1) - 0.125)
@@ -594,8 +782,32 @@ def qualification_connectors(placement: BrickPlacement) -> tuple[WorldMechanical
     part = placement.brick_type
     if part.part_id == "50950":
         return ()
-    if part.part_id in QUALIFICATION_PART_IDS + ROUND_PART_IDS + CURVED_PART_IDS + WEDGE_PART_IDS:
+    if (
+        part.part_id
+        in QUALIFICATION_PART_IDS
+        + ROUND_PART_IDS
+        + CURVED_PART_IDS
+        + WEDGE_PART_IDS
+        + M12C_PART_IDS
+    ):
         receivers = {
+            "3063b": ((1.5, 1.5, 0), (0.5, 0.5, 0)),
+            "3747b": ((2.5, 0.5, 0), (2.5, 1.5, 0)),
+            "98138": ((0.5, 0.5, 0),),
+            # The older s/43722s01 shadow has the same numeric records as the
+            # renamed authored subpart. Three on the straight row, one at the wide end.
+            "43722": ((0.5, 1.5, 0), (1.5, 1.5, 0), (2.5, 1.5, 0), (2.5, 0.5, 0)),
+            "43723": ((0.5, 0.5, 0), (1.5, 0.5, 0), (2.5, 0.5, 0), (2.5, 1.5, 0)),
+            # Inherited Shadow grids; central and barrel snaps are disabled.
+            "3068b": ((0.5, 0.5, 0), (0.5, 1.5, 0), (1.5, 0.5, 0), (1.5, 1.5, 0)),
+            "3069b": ((0.5, 0.5, 0), (1.5, 0.5, 0)),
+            "14769": ((0.5, 0.5, 0), (0.5, 1.5, 0), (1.5, 0.5, 0), (1.5, 1.5, 0)),
+            "3070b": ((0.5, 0.5, 0.0),),
+            "6141": ((0.5, 0.5, 0.0),),
+            "3062b": ((0.5, 0.5, 0.0),),
+            "30357": tuple(
+                (x + 0.5, y + 0.5, 0.0) for x in range(3) for y in range(3) if (x, y) != (2, 2)
+            ),
             "54200": ((0.5, 0.5, 0.0),),
             "3039": ((0.5, 0.5, 0.0), (0.5, 1.5, 0.0), (1.5, 0.5, 0.0), (1.5, 1.5, 0.0)),
             "3298": (
@@ -613,6 +825,21 @@ def qualification_connectors(placement: BrickPlacement) -> tuple[WorldMechanical
             "24307": ((1.5, 0.5, 0.0), (1.5, 1.5, 0.0)),
         }[part.part_id]
         studs = {
+            "3063b": ((1.5, 1.5, 3), (0.5, 0.5, 3)),
+            "3747b": tuple((x + 0.5, y + 0.5, 3) for x in range(3) for y in range(2)),
+            "98138": (),
+            # Only the authored straight-row stud group exists on top.
+            "43722": ((0.5, 1.5, 1), (1.5, 1.5, 1), (2.5, 1.5, 1)),
+            "43723": ((0.5, 0.5, 1), (1.5, 0.5, 1), (2.5, 0.5, 1)),
+            "3068b": (),
+            "3069b": (),
+            "14769": (),
+            "3070b": (),
+            "6141": ((0.5, 0.5, 1.0),),
+            "3062b": ((0.5, 0.5, 3.0),),
+            "30357": tuple(
+                (x + 0.5, y + 0.5, 1.0) for x in range(3) for y in range(3) if (x, y) != (2, 2)
+            ),
             "54200": (),
             "3039": ((1.5, 0.5, 3.0), (1.5, 1.5, 3.0)),
             "3298": ((2.5, 0.5, 3.0), (2.5, 1.5, 3.0)),
@@ -664,6 +891,7 @@ def nominal_contact(lower: BrickPlacement, upper: BrickPlacement) -> bool:
         + WEDGE_PART_IDS
         + TRANSVERSE_PART_IDS
         + LOW_CURVED_PART_IDS
+        + M12C_PART_IDS
         and upper.brick_type.part_id
         in QUALIFICATION_PART_IDS
         + ROUND_PART_IDS
@@ -671,6 +899,7 @@ def nominal_contact(lower: BrickPlacement, upper: BrickPlacement) -> bool:
         + WEDGE_PART_IDS
         + TRANSVERSE_PART_IDS
         + LOW_CURVED_PART_IDS
+        + M12C_PART_IDS
     ):
         return False
     return bool(

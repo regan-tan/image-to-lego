@@ -153,6 +153,8 @@ def test_cached_mesh_is_exact_and_readonly(key: str) -> None:
                     assert len(shared) == 2
                     diagonal = np.array(tuple(shared))
                     assert np.count_nonzero(diagonal[0] != diagonal[1]) == 2
+        elif key in q.M12C_PART_IDS:
+            np.testing.assert_array_equal(geometry.triangles, q.body_triangles_mm(placement))
         else:
             assert np.array_equal(geometry.triangles, old.placement_triangles(placement))
         assert cache.get(placement, a.Work()) is geometry

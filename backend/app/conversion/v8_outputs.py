@@ -433,6 +433,18 @@ def canonical_ldraw_export(artifact: dict[str, object]) -> str:
             "24307",
             "93273",
             "88930",
+            "3070b",
+            "6141",
+            "3062b",
+            "30357",
+            "43722",
+            "43723",
+            "3068b",
+            "3069b",
+            "14769",
+            "3063b",
+            "3747b",
+            "98138",
         }:
             raise ValueError(f"Unreviewed canonical LDraw identity: {part.part_id}.")
         source = LDRAW_SOURCE_FRAME_BY_PART_ID.get(part.part_id)

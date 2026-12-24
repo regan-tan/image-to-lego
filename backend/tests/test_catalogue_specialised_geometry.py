@@ -35,6 +35,25 @@ EVIDENCE = json.loads((ROOT / "part_geometry/milestone-3a-provenance.json").read
 NEW_IDS = ("54200", "3039", "3298", "50950")
 M12_IDS = ("3009", "3008", "2456", "3007", "3666", "3460", "3795", "3034")
 M12B_IDS = ("3037", "93273", "88930")
+M12C_IDS = (
+    "3070b",
+    "6141",
+    "3062b",
+    "30357",
+    "43722",
+    "43723",
+    "3068b",
+    "3069b",
+    "14769",
+    "3063b",
+    "3747b",
+    "60474",
+    "98138",
+)
+M12C_SOURCES = json.loads((ROOT / "part_geometry/milestone-12c2-provenance.json").read_text())
+M12C3_SOURCES = json.loads((ROOT / "part_geometry/milestone-12c3-provenance.json").read_text())
+M12C4_SOURCES = json.loads((ROOT / "part_geometry/milestone-12c4-provenance.json").read_text())
+M12C5_SOURCES = json.loads((ROOT / "part_geometry/milestone-12c5-provenance.json").read_text())
 M12B_SOURCES = json.loads(
     (ROOT / "part_geometry/milestone-12b1a2-3037-provenance.json").read_text()
 )
@@ -84,20 +103,20 @@ def test_historical_records_frames_colours_order_and_source_bytes_are_preserved(
     current = json.loads(json.dumps([asdict(p) for p in ALL_PARTS], default=sorted))
     old_ids = [p["part_id"] for p in BEFORE["allParts"]]
     assert [p for p in current if p["part_id"] in old_ids] == BEFORE["allParts"]
-    assert set(old_ids) | set(NEW_IDS) | set(M9_IDS) | set(M12_IDS) | set(M12B_IDS) == {
-        p.part_id for p in ALL_PARTS
-    }
+    assert set(old_ids) | set(NEW_IDS) | set(M9_IDS) | set(M12_IDS) | set(M12B_IDS) | set(
+        M12C_IDS
+    ) == {p.part_id for p in ALL_PARTS}
     assert [p.part_id for p in FITTER_PARTS] == BEFORE["fitterIds"]
     for key, frame in BEFORE["frames"].items():
         assert json.loads(json.dumps(asdict(ldraw_source_frame(key)))) == frame
-    assert set(BEFORE["frames"]) | set(NEW_IDS) | set(M9_IDS) | set(M12_IDS) | set(M12B_IDS) == set(
-        LDRAW_SOURCE_FRAME_BY_PART_ID
-    )
+    assert set(BEFORE["frames"]) | set(NEW_IDS) | set(M9_IDS) | set(M12_IDS) | set(M12B_IDS) | set(
+        M12C_IDS
+    ) == set(LDRAW_SOURCE_FRAME_BY_PART_ID)
     for name, digest in BEFORE["hashes"].items():
         assert sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
-    assert set(old_ids) | set(NEW_IDS) | set(M9_IDS) | set(M12_IDS) | set(M12B_IDS) == {
-        p.stem for p in ASSET_DIRECTORY.glob("*.json")
-    }
+    assert set(old_ids) | set(NEW_IDS) | set(M9_IDS) | set(M12_IDS) | set(M12B_IDS) | set(
+        M12C_IDS
+    ) == {p.stem for p in ASSET_DIRECTORY.glob("*.json")}
     old_sources = {name for name in BEFORE["hashes"] if name.startswith("part_geometry/")}
     new_sources = {
         "part_geometry/ldraw_source/" + name
@@ -110,9 +129,12 @@ def test_historical_records_frames_colours_order_and_source_bytes_are_preserved(
         for p in record["sources"]
     } | {"part_geometry/ldraw_source/" + p for p in M12B_SOURCES["files"]} | {
         "part_geometry/ldraw_source/" + p for p in M12B1B_SOURCES["files"]
-    } | {"part_geometry/ldraw_source/" + p for p in M12B1B_88930_SOURCES["files"]} == {
-        p.relative_to(ROOT).as_posix() for p in SOURCE.rglob("*.dat")
-    }
+    } | {"part_geometry/ldraw_source/" + p for p in M12B1B_88930_SOURCES["files"]} | {
+        "part_geometry/ldraw_source/" + p
+        for manifest in (M12C_SOURCES, M12C3_SOURCES, M12C4_SOURCES, M12C5_SOURCES)
+        for record in manifest["parts"].values()
+        for p in record["files"]
+    } == {p.relative_to(ROOT).as_posix() for p in SOURCE.rglob("*.dat")}
 
 
 @pytest.mark.parametrize("key", NEW_IDS)

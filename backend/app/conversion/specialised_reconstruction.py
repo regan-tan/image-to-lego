@@ -88,9 +88,14 @@ STAGES = (
 @dataclass(frozen=True, slots=True)
 class Admission:
     part_ids: frozenset[str] = frozenset()
+    m12c: bool = False
+
+    @property
+    def ordered_stock(self) -> tuple[str, ...]:
+        return CANDIDATE_IDS + q.M12C_PART_IDS if self.m12c else CANDIDATE_IDS
 
     def __post_init__(self) -> None:
-        if not self.part_ids <= frozenset(CANDIDATE_IDS):
+        if not self.part_ids <= frozenset(self.ordered_stock):
             raise ValueError("Only explicitly reviewed specialised parts may be admitted.")
 
 
@@ -223,7 +228,7 @@ class Result:
 
 
 def placement_triangles(placement: BrickPlacement) -> np.ndarray:
-    if placement.brick_type.part_id in CANDIDATE_IDS:
+    if placement.brick_type.part_id in CANDIDATE_IDS + q.M12C_PART_IDS:
         return q.body_triangles_mm(placement)
     return _triangles(placement)
 
@@ -236,7 +241,7 @@ def candidates_near(
     limits: Limits,
 ) -> Iterator[BrickPlacement]:
     """Same local envelope-covering anchors as V8.4; all four directional turns."""
-    for key in CANDIDATE_IDS:
+    for key in admission.ordered_stock:
         if key not in admission.part_ids:
             continue
         part = PART_BY_ID[key]
@@ -449,6 +454,8 @@ def reconstruct(
     mixed_stock: bool = False,
 ) -> Result:
     """Return a new assembly or the exact original baseline; never mutate index."""
+    if admission.m12c:
+        raise ValueError("M12C selection requires the independent iterative assembly engine.")
     geometry = mixed if mixed_stock else q
     historical = mixed.COMPATIBLE_HISTORICAL_IDS if mixed_stock else frozenset()
     started = monotonic()

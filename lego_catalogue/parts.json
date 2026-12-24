@@ -10,7 +10,24 @@
     "ldrawId": "3001",
     "bricklinkId": "3001",
     "geometryAsset": "3001",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 0
   },
@@ -24,7 +41,22 @@
     "heightPlates": 3,
     "ldrawId": "3002",
     "bricklinkId": "3002",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:2",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 1
   },
@@ -38,7 +70,24 @@
     "heightPlates": 3,
     "ldrawId": "3003",
     "bricklinkId": "3003",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 2
   },
@@ -52,7 +101,24 @@
     "heightPlates": 3,
     "ldrawId": "3010",
     "bricklinkId": "3010",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 3
   },
@@ -65,7 +131,24 @@
     "lengthStuds": 3,
     "heightPlates": 3,
     "bricklinkId": "3622",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 4
   },
@@ -79,7 +162,24 @@
     "heightPlates": 1,
     "ldrawId": "3020",
     "bricklinkId": "3020",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 5
   },
@@ -93,7 +193,24 @@
     "heightPlates": 1,
     "ldrawId": "3021",
     "bricklinkId": "3021",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 6
   },
@@ -106,7 +223,24 @@
     "lengthStuds": 2,
     "heightPlates": 3,
     "bricklinkId": "3004",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 7
   },
@@ -120,7 +254,24 @@
     "heightPlates": 1,
     "ldrawId": "3022",
     "bricklinkId": "3022",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 8
   },
@@ -133,7 +284,24 @@
     "lengthStuds": 4,
     "heightPlates": 1,
     "bricklinkId": "3710",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 9
   },
@@ -146,7 +314,24 @@
     "lengthStuds": 1,
     "heightPlates": 3,
     "bricklinkId": "3005",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 10
   },
@@ -159,7 +344,24 @@
     "lengthStuds": 3,
     "heightPlates": 1,
     "bricklinkId": "3623",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 11
   },
@@ -173,7 +375,24 @@
     "heightPlates": 1,
     "ldrawId": "3023b",
     "bricklinkId": "3023",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 12
   },
@@ -186,7 +405,24 @@
     "lengthStuds": 1,
     "heightPlates": 1,
     "bricklinkId": "3024",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 13
   },
@@ -202,7 +438,24 @@
     "ldrawId": "4286",
     "bricklinkId": "4286",
     "geometryAsset": "4286",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": true,
     "fitterOrder": 14
   },
@@ -217,7 +470,13 @@
     "ldrawId": "11477",
     "bricklinkId": "11477",
     "geometryAsset": "11477",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:19", "ldraw:70", "ldraw:71"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:71"
+    ],
     "fitterEnabled": false
   },
   {
@@ -231,7 +490,12 @@
     "ldrawId": "3040b",
     "bricklinkId": "3040",
     "geometryAsset": "3040b",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:19", "ldraw:71"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:19",
+      "ldraw:71"
+    ],
     "fitterEnabled": false
   },
   {
@@ -245,7 +509,24 @@
     "ldrawId": "15068",
     "bricklinkId": "15068",
     "geometryAsset": "15068",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": false
   },
   {
@@ -259,7 +540,23 @@
     "ldrawId": "41769a",
     "bricklinkId": "41769",
     "geometryAsset": "41769",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": false
   },
   {
@@ -273,7 +570,23 @@
     "ldrawId": "41770a",
     "bricklinkId": "41770",
     "geometryAsset": "41770",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": false
   },
   {
@@ -287,7 +600,24 @@
     "ldrawId": "54200",
     "bricklinkId": "54200",
     "geometryAsset": "54200",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": false
   },
   {
@@ -301,7 +631,9 @@
     "ldrawId": "3037",
     "bricklinkId": "3037",
     "geometryAsset": "3037",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -315,7 +647,23 @@
     "ldrawId": "3039",
     "bricklinkId": "3039",
     "geometryAsset": "3039",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": false
   },
   {
@@ -329,7 +677,22 @@
     "ldrawId": "3298",
     "bricklinkId": "3298",
     "geometryAsset": "3298",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:2", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:2",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": false
   },
   {
@@ -343,7 +706,24 @@
     "ldrawId": "50950",
     "bricklinkId": "50950",
     "geometryAsset": "50950",
-    "verifiedColorIds": ["ldraw:0", "ldraw:15", "ldraw:71", "ldraw:72", "ldraw:4", "ldraw:320", "ldraw:25", "ldraw:14", "ldraw:19", "ldraw:70", "ldraw:308", "ldraw:2", "ldraw:288", "ldraw:27", "ldraw:1", "ldraw:272"],
+    "verifiedColorIds": [
+      "ldraw:0",
+      "ldraw:15",
+      "ldraw:71",
+      "ldraw:72",
+      "ldraw:4",
+      "ldraw:320",
+      "ldraw:25",
+      "ldraw:14",
+      "ldraw:19",
+      "ldraw:70",
+      "ldraw:308",
+      "ldraw:2",
+      "ldraw:288",
+      "ldraw:27",
+      "ldraw:1",
+      "ldraw:272"
+    ],
     "fitterEnabled": false
   },
   {
@@ -357,7 +737,9 @@
     "ldrawId": "88930",
     "bricklinkId": "88930",
     "geometryAsset": "88930",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -371,7 +753,9 @@
     "ldrawId": "93273",
     "bricklinkId": "93273",
     "geometryAsset": "93273",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -385,7 +769,9 @@
     "ldrawId": "93606",
     "bricklinkId": "93606",
     "geometryAsset": "93606",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -399,7 +785,9 @@
     "ldrawId": "24299",
     "bricklinkId": "24299",
     "geometryAsset": "24299",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -413,7 +801,9 @@
     "ldrawId": "24307",
     "bricklinkId": "24307",
     "geometryAsset": "24307",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -441,7 +831,9 @@
     "ldrawId": "4032a",
     "bricklinkId": "4032",
     "geometryAsset": "4032",
-    "verifiedColorIds": ["ldraw:14"],
+    "verifiedColorIds": [
+      "ldraw:14"
+    ],
     "fitterEnabled": false
   },
   {
@@ -455,7 +847,9 @@
     "ldrawId": "3009",
     "bricklinkId": "3009",
     "geometryAsset": "3009",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -469,7 +863,9 @@
     "ldrawId": "3008",
     "bricklinkId": "3008",
     "geometryAsset": "3008",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -483,7 +879,9 @@
     "ldrawId": "2456",
     "bricklinkId": "2456",
     "geometryAsset": "2456",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -497,7 +895,9 @@
     "ldrawId": "3007",
     "bricklinkId": "3007",
     "geometryAsset": "3007",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -511,7 +911,9 @@
     "ldrawId": "3666",
     "bricklinkId": "3666",
     "geometryAsset": "3666",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -525,7 +927,9 @@
     "ldrawId": "3460",
     "bricklinkId": "3460",
     "geometryAsset": "3460",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -539,7 +943,9 @@
     "ldrawId": "3795",
     "bricklinkId": "3795",
     "geometryAsset": "3795",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   },
   {
@@ -553,7 +959,217 @@
     "ldrawId": "3034",
     "bricklinkId": "3034",
     "geometryAsset": "3034",
-    "verifiedColorIds": ["ldraw:0"],
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3070b",
+    "name": "Tile 1 x 1 with Groove",
+    "family": "tile",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 1,
+    "heightPlates": 1,
+    "ldrawId": "3070b",
+    "bricklinkId": "3070",
+    "geometryAsset": "3070b",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "6141",
+    "name": "Plate 1 x 1 Round",
+    "family": "plate",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 1,
+    "heightPlates": 1,
+    "ldrawId": "6141",
+    "bricklinkId": "4073",
+    "geometryAsset": "6141",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3062b",
+    "name": "Brick 1 x 1 Round with Hollow Stud",
+    "family": "brick",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 1,
+    "heightPlates": 3,
+    "ldrawId": "3062b",
+    "bricklinkId": "3062",
+    "geometryAsset": "3062b",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "30357",
+    "name": "Plate 3 x 3 with 2 x 2 Corner Round",
+    "family": "plate",
+    "shape": "visual_only",
+    "widthStuds": 3,
+    "lengthStuds": 3,
+    "heightPlates": 1,
+    "ldrawId": "30357",
+    "bricklinkId": "30357",
+    "geometryAsset": "30357",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "43722",
+    "name": "Wedge, Plate 3 x 2 Right",
+    "family": "wedge_plate",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 3,
+    "heightPlates": 1,
+    "ldrawId": "43722a",
+    "bricklinkId": "43722",
+    "geometryAsset": "43722",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "43723",
+    "name": "Wedge, Plate 3 x 2 Left",
+    "family": "wedge_plate",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 3,
+    "heightPlates": 1,
+    "ldrawId": "43723a",
+    "bricklinkId": "43723",
+    "geometryAsset": "43723",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3068b",
+    "name": "Tile 2 x 2 with Groove",
+    "family": "tile",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 2,
+    "heightPlates": 1,
+    "ldrawId": "3068b",
+    "bricklinkId": "3068",
+    "geometryAsset": "3068b",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3069b",
+    "name": "Tile 1 x 2 with Groove",
+    "family": "tile",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 2,
+    "heightPlates": 1,
+    "ldrawId": "3069b",
+    "bricklinkId": "3069",
+    "geometryAsset": "3069b",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "14769",
+    "name": "Tile 2 x 2 Round with Round Underside Stud",
+    "family": "tile",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 2,
+    "heightPlates": 1,
+    "ldrawId": "14769",
+    "bricklinkId": "14769",
+    "geometryAsset": "14769",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3063b",
+    "name": "Brick 2 x 2 Corner Round with Stud Notch",
+    "family": "brick",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 2,
+    "heightPlates": 3,
+    "ldrawId": "3063b",
+    "bricklinkId": "3063b",
+    "geometryAsset": "3063b",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "3747b",
+    "name": "Slope Brick 33 3 x 2 Inverted with Ribs between Studs",
+    "family": "slope_33",
+    "shape": "visual_only",
+    "widthStuds": 2,
+    "lengthStuds": 3,
+    "heightPlates": 3,
+    "ldrawId": "3747b",
+    "bricklinkId": "3747b",
+    "geometryAsset": "3747b",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "60474",
+    "name": "Plate 4 x 4 Round with Hole and Snapstud",
+    "family": "plate",
+    "shape": "visual_only",
+    "widthStuds": 4,
+    "lengthStuds": 4,
+    "heightPlates": 1,
+    "ldrawId": "60474",
+    "bricklinkId": "60474",
+    "geometryAsset": "60474",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "fitterEnabled": false
+  },
+  {
+    "partId": "98138",
+    "name": "Tile 1 x 1 Round with Groove",
+    "family": "tile",
+    "shape": "visual_only",
+    "widthStuds": 1,
+    "lengthStuds": 1,
+    "heightPlates": 1,
+    "ldrawId": "98138",
+    "bricklinkId": "98138",
+    "geometryAsset": "98138",
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
     "fitterEnabled": false
   }
 ]

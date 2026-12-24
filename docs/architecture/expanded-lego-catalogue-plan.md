@@ -1,5 +1,17 @@
 # Expanded LEGO catalogue: audit and implementation plan
 
+**M12C.5 upright vocabulary recommendation: close at 47 explicit experimental
+assembly identities.** 3063b, 3747b and 98138 pass the scoped mechanical and
+downstream gates. The catalogue has 53 registered/authored identities and 48
+nominally reviewed identities. 60474 has source-backed visual geometry but
+remains outside nominal assembly: its eight outer receiver walls intrude into
+the conventional stud incircle, while its central snap has an authored decimal
+fringe below the base plane under the other four conventional supports. Existing
+tolerances are retained. 3941 still lacks credible exact unreinforced-mould
+colour evidence; 15573 remains deferred. Production fitting, purchase-ready
+eligibility and all historical reconstruction stocks retain their boundaries.
+See the [M12C.5 report](../testing/expanded-lego-catalogue-milestone-12c5.md).
+
 **M12B experimental checkpoint is closed for planning.** Three straight and curved
 identities passed explicit offline mechanical qualification. All six browser
 fixtures are assumed to render correctly for planning; interactive WebGL and
@@ -951,3 +963,193 @@ under a conservative nominal overlap of 0.000128 mm between the 12.800128 mm
 reviewed roof and the preserved plate starting at 12.8 mm. The overlap
 describes the numerical envelope. Physical compatibility needs separate
 evidence.
+
+### M12C.1 geometric gap analysis and part selection
+
+The M12B checkpoint is committed at `36eb79b`. M12C starts with 40 registered
+and authored identities, 36 nominally reviewed and 35 explicit offline assembly
+identities. Aim for approximately 50 independently qualified experimental
+assembly identities. The first implementation batch is 3070b (smooth square
+tile), 6141 (small round plate), 3062b (narrow round brick) and 30357 (round
+corner plate). All four exact LDraw closures and direct or inherited Shadow
+Library evidence are available in the verified pinned archives; colour and
+variant evidence and nominal interfaces still require qualification.
+
+M12C.2 should qualify source/frame and manufactured colours first, then explicit
+nominal body and stud/receiver contracts, positive and adversarial assembly
+fixtures, and canonical downstream parity. Keep automated selection behind a
+separate, frozen utility comparison with bounded candidate work. Plan for up to
+39 assembly identities after this batch. Review both intermediate mirrored wings
+43722/43723 together after independent receiver evidence is obtained. Larger
+tiles, partial cylinders, inverted contours and round finishing pieces follow
+according to evidence and demonstrated geometric capability. The 3941 colour
+block, 50950 restrictions, 93273 raised receivers, historical packing/retiling
+stocks and production fitter remain in force. Offset and side-facing interfaces
+need separate reviewed contracts. The existing M13 optimisation questions
+remain open.
+
+See the [M12C.1 investigation and ranked candidate matrix](../testing/expanded-lego-catalogue-milestone-12c1.md)
+for evidence, fixtures, risks, implementation sequence and measurable gates.
+This is a planning checkpoint only.
+
+### M12C.2 explicit offline mechanical and downstream qualification
+
+3070b, 6141, 3062b and 30357 have passed the scoped nominal mechanical and
+canonical downstream gates. The catalogue now has 44 authored identities and
+39 explicit offline assembly identities. All four retain black design-family
+colour scope, with exact manufactured mould inspection outstanding. The tile
+has only a base receiver; the round plate and brick use separately reviewed
+lower collar and upright top-stud geometry; the rounded corner plate has eight
+reviewed base/top positions and a conservative partial-plan body. The existing
+specialised contact restrictions, historical packing and candidate stocks, and
+production fitter are preserved. All 16 grounded assemblies and 100 placements
+reconciled through the independent audit and canonical export/readback. Later
+M12C work can separately assess automated utility. No automated selection of
+these identities is admitted in this slice. See the
+[M12C.2 qualification report](../testing/expanded-lego-catalogue-milestone-12c2.md).
+
+### M12C.3 intermediate mirrored wedge qualification
+
+The 43722 and 43723 mirrored 3 x 2 wedge plates pass the scoped offline nominal
+assembly and canonical downstream gates. The formerly missing Shadow receiver
+record was located under the older `s/43722s01.dat` subpart name. All 65 numeric
+geometry/BFC records match the renamed `s/43722as01.dat`; the exact authored left
+source reflects that subpart. Independent snap records and authored source
+clearance corroborate four base receivers and three upper studs per hand.
+The exact partial-plan diagonal coverage is mirrored, with 312 positive-volume
+microcells for each identity. Both handed geometries are retained independently.
+
+The catalogue now has 46 registered and authored identities, 42 nominally
+reviewed identities and 41 explicit experimental assembly identities. All eight
+four-turn fixtures (64 placements) passed independent audit and export readback.
+The earlier four M12C.2 identities and their saved assemblies were preserved and
+re-audited. The contingency tile batch was not needed. Historical production,
+packing, candidate ordering, specialised contact and cavity protection contracts
+remain in force. Automated selection and utility treatments are deferred. See
+the [M12C.3 qualification report](../testing/expanded-lego-catalogue-milestone-12c3.md).
+
+### M12C.4 smooth surface and round finishing geometry qualification
+
+3068b, 3069b and 14769 pass scoped nominal terminal-tile mechanics and
+canonical downstream qualification. The independently inherited Shadow grids
+establish four, two and four conventional lower receivers respectively. The
+three authored upper faces are studless, and central/barrel snaps on the round
+and square tile remain outside the ordinary contact contract. The lower
+1-LDU groove is retained for each; the round tile conservatively reserves the
+source-decimal rim fringe and excludes empty corner microcells. All 12 audited
+assemblies (52 placements) pass the existing mechanical and downstream gates.
+Both earlier M12C batches were re-audited from their original saved poses.
+
+The catalogue now contains 49 registered and authored identities, 45 nominally
+reviewed and 44 explicit experimental assembly identities. The existing
+production fitter, historical candidate/packing stocks, mirrored wedge
+occupancy and restricted interfaces retain their contracts. The round 98138 is
+still deferred for independent connector investigation. Automated selection
+and real-model utility comparisons remain for a separate milestone. See the
+[M12C.4 qualification report](../testing/expanded-lego-catalogue-milestone-12c4.md).
+
+### M12C.5 final structural and curved geometry decision
+
+3063b uses a conservative quarter-annular partial body with its basal stud-notch
+clearance retained. Its exact Shadow source includes 3063a at identity transform;
+two receivers and two separately source-backed upper studs are admitted. 3747b
+uses an inverted sloping underside and a narrow basal footprint, two independent
+basal receivers and six upper studs. Source-decimal body bounds are named
+per-identity geometry envelopes, without changes to shared collision tolerances.
+The new structural studs reserve their clearance volumes against material denial;
+historical material permission contracts remain frozen.
+
+98138's bounded investigation resolved its receiver blocker in the exact inherited
+`p/stud4o.dat` Shadow primitive, reached through `s/98138s01.dat` and
+`s/98138s02.dat`. The transformed female R6 depth-four-LDU record agrees with
+the authored cavity opening and source-section clearance. Its one lower receiver,
+grooved round body and zero ordinary upper studs make it a terminal tile.
+
+60474's independent twelve-position grid and upper stud layout were recorded,
+but its exact authored geometry does not pass the unchanged nominal clearance
+gate. The outer eight walls enter the conventional stud's incircle by about
+0.000196 LDU. The central snap extends 0.0003 LDU below the base plane beneath
+the other four conventional supports. No contact or hole-clearance exception is
+granted, and the visual asset remains available for inspection only. These are
+digital source-envelope restrictions, not a claim of physical incompatibility.
+3941's original asset and colour restriction remain intact. No half-stud,
+side-facing or specialised-to-specialised contacts are added.
+
+All 12 new four-turn assemblies and 64 placements reconcile through independent
+complete audits, authored viewer geometry, inventory, layer instructions,
+offline sourcing JSON/CSV, LDraw and GLB readback. All 49 earlier assets, complete
+source closures and 36 saved M12C.2–M12C.4 assemblies were preserved and checked.
+Focused verification passed; interactive WebGL and browser-console observations
+remain unverified. Close upright vocabulary expansion at 47 qualified assembly
+identities, with subsequent automated utility admission requiring its own frozen
+protocol. No further arbitrary identities are proposed to reach a round number.
+### M12C.6A controlled automated selection qualification
+
+A sealed offline comparison evaluated the 12 mechanically qualified new
+identities singly and together against the ten-identity historical default.
+3747b and 98138 passed the isolated and combined synthetic gates. 3062b was
+selected in both arms but exceeded the per-view silhouette regression limit.
+All three negative controls retained their baseline assemblies. On the
+studded round-plate target, combined-stock selection of 98138 improved the
+nominal objective and worsened authored depth loss. This is a concrete
+competition failure for the combined stock.
+
+Advance 3747b and 98138 to individually controlled real-model evaluation in
+M12C.6B, with a combined arm to measure competition. The offline opt-in uses
+the independently audited iterative selector and preserves the production
+fitter, historical stock order and mechanical contracts. The two candidates'
+automatically selected assemblies passed downstream reconciliation. See the
+[M12C.6A protocol and results](../testing/expanded-lego-catalogue-milestone-12c6a.md).
+
+### M12C.6B controlled real-model evaluation
+
+Avocado, Lantern and BoomBox passed baseline replay and complete independent
+mechanical audit before four matched stock arms ran. All 12 arms reached the
+existing screening limit and yielded audited incumbents. Neither 3747b nor
+98138 survived an automated transaction. On BoomBox the control retained a
+24299 replacement. All expanded-stock arms kept the original assembly and
+lost 0.00759 IoU against the control in one frozen region view.
+
+The studded 6141 sentinel reproduced the 98138 authored-fidelity regression
+with and without 3747b. Both configurations improved nominal depth loss and
+increased whole authored depth loss by 270.49%. Keep 3747b in scoped
+experiments and 98138 restricted to explicitly studless experimental uses.
+Broader automated admission remains deferred. Future experiments can test
+screening order under the same allowance and evaluate a stud-aware fidelity
+check against the sentinel. The three development models offer limited evidence
+for transfer to other sources. [M12C.6B protocol and results](../testing/expanded-lego-catalogue-milestone-12c6b.md)
+
+### M12C.7 upright catalogue experimental checkpoint
+
+Close the upright catalogue expansion at 53 registered and authored identities,
+48 with nominal mechanical review and 47 with explicit offline assembly
+admission. The starting catalogue had 40 authored identities and 35 explicit
+assembly identities. Twelve additional identities passed scoped mechanics and
+downstream checks. Keep 60474 visual-only and retain the restrictions on 3941,
+15573, 50950 and unresolved interfaces. Production reconstruction retains its
+15-identity fitter and historical ordering.
+
+Retain 3747b for scoped offline experimental development. Restrict 98138 to
+explicitly studless experimental applications and defer broader automatic
+admission. Both passed their isolated and combined-stock synthetic utility
+gates, but neither earned a qualified real-model success. On the studded
+sentinel, the 98138 substitution increased authored local depth loss by
+315.18% and reduced worst-view IoU by 0.24038. All 12 real-model treatments
+ended at the screening limit with audited incumbents. The expanded BoomBox
+arms kept the starting assembly and lost 0.00759 regional IoU against R0.
+The findings support scoped experimental use only. Physical buildability,
+exact mould manufacture and broader real-model utility remain unverified.
+
+The checkpoint leaves four M13 hypotheses open:
+
+1. Authored-stud and silhouette-aware acceptance checks may prevent fidelity
+   regressions when the nominal body objective improves.
+2. Geometry-aware and permission-aware screening may reach meaningful poses
+   within the existing work allowance.
+3. Allocating candidate budget across stocks may preserve strong historical
+   opportunities when additional identities compete.
+4. Coordinating support and structure planning may make local candidates
+   feasible where they depend on surrounding conventional pieces.
+
+The [M12C.7 verification report](../testing/expanded-lego-catalogue-milestone-12c7.md)
+records the evidence, regression results and review instructions.

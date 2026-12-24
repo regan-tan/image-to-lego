@@ -318,7 +318,7 @@ class Result:
         """Explicit detailed geometry export, kept out of candidate search logs."""
         shape = (
             q.body_prisms_mm(placement)
-            if placement.brick_type.part_id in old.CANDIDATE_IDS
+            if placement.brick_type.part_id in old.CANDIDATE_IDS + q.M12C_PART_IDS
             else mixed.body_prisms_mm(placement)
         )
         return {
@@ -358,11 +358,12 @@ def enumerate_screening_poses(
     """Enumerate the existing deterministic B1 pose domain once."""
     # Original poses retain access; the alternative domain cycles through
     # heights, turns and identities before advancing the horizontal anchor.
+    ordered_stock = admission.ordered_stock
     originals = sorted(
         old.candidates_near(seed, missing, admission, colour, limits),
         key=lambda p: (
             p.orientation_degrees,
-            old.CANDIDATE_IDS.index(p.brick_type.part_id),
+            ordered_stock.index(p.brick_type.part_id),
             p.position.z,
             p.position.x,
             p.position.y,
@@ -375,7 +376,7 @@ def enumerate_screening_poses(
             range(seed[1] - 1, seed[1] + 2),
             range(seed[2] - 3, seed[2] + 4),
             q.QUARTER_TURNS[: limits.orientations],
-            old.CANDIDATE_IDS,
+            ordered_stock,
         )
         if key in admission.part_ids
     )
@@ -386,7 +387,7 @@ def enumerate_screening_poses(
             p.position.y,
             p.position.z - seed[2],
             p.orientation_degrees,
-            old.CANDIDATE_IDS.index(p.brick_type.part_id),
+            ordered_stock.index(p.brick_type.part_id),
         ),
     )
     work.charge("screening original enumerated", len(originals))

@@ -1,0 +1,661 @@
+{
+  "archiveSha256": "5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241",
+  "shadowSha256": "eb62298a8f6aaff1d2ca143807d588f3477b3e83f886c8581afe960995be663a",
+  "parts": {
+    "3070b": {
+      "root": "parts/3070b.dat",
+      "files": {
+        "parts/3070b.dat": {
+          "archiveSha256": "c7608c7e9f40c61747fb46c7107ef141b0a441e381768d2cdac0129f8ad03752",
+          "retainedSha256": "c7608c7e9f40c61747fb46c7107ef141b0a441e381768d2cdac0129f8ad03752",
+          "header": [
+            "0 Author: Chris Dee [cwdee]",
+            "0 !LDRAW_ORG Part UPDATE 2025-09",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "parts/s/3070bs01.dat": {
+          "archiveSha256": "34d2f42bf42b1c22a184fbbfea6f51412a0f49def10157b2d472f3f6faf1a304",
+          "retainedSha256": "34d2f42bf42b1c22a184fbbfea6f51412a0f49def10157b2d472f3f6faf1a304",
+          "header": [
+            "0 Author: Chris Dee [cwdee]",
+            "0 !LDRAW_ORG Subpart UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/box4.dat": {
+          "archiveSha256": "2cbfcf075ef5c87c6a5f543f837972a78d43274ac7771b92229b5fe5da797c1e",
+          "retainedSha256": "2cbfcf075ef5c87c6a5f543f837972a78d43274ac7771b92229b5fe5da797c1e",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/box5.dat": {
+          "archiveSha256": "ccb7b8a1d36692335b10ea6aa196849afcad4b15331683ed8112a10b50977318",
+          "retainedSha256": "1f9b3c5e092c0fdcaa3f34aac48d8e3d25cd1f4bc42db2589390091162c949df",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        }
+      },
+      "shadowFiles": {
+        "parts/3070b.dat": "d297a685321e98e41716ae9077716c86b92da1478fcb253e8ca9294cd1774fd2",
+        "parts/s/3070bs01.dat": "6a96e1fecbcaa244bf6b3dda3d3a469a572b1ca67ae3f12e3aa27141ff8d621c"
+      },
+      "assetSha256": "5e8e3dda3d1063c1003d9e9d2547ca1bd77ce11099f6ed08c5e1699aceceea2f",
+      "archiveAssetSha256": "5e8e3dda3d1063c1003d9e9d2547ca1bd77ce11099f6ed08c5e1699aceceea2f",
+      "shadowEvidence": {
+        "parts/3070b.dat": {
+          "sha256": "d297a685321e98e41716ae9077716c86b92da1478fcb253e8ca9294cd1774fd2",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2014-02-08 {Roland Melkert} Initial info for 3070b.dat"
+          ]
+        },
+        "parts/s/3070bs01.dat": {
+          "sha256": "6a96e1fecbcaa244bf6b3dda3d3a469a572b1ca67ae3f12e3aa27141ff8d621c",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2014-02-08 {Roland Melkert} Initial info for s\\3070bs01.dat"
+          ]
+        }
+      },
+      "sourceFrame": {
+        "longAxis": "x",
+        "origin": [
+          0.5,
+          0.5,
+          1
+        ]
+      },
+      "colourScope": "black design-family evidence; exact manufactured mould not independently inspected"
+    },
+    "6141": {
+      "root": "parts/6141.dat",
+      "files": {
+        "parts/6141.dat": {
+          "archiveSha256": "fb2cd4fad207392508bd2ca8b5469b1c351b692e111aa06b55da55d53fd44dd7",
+          "retainedSha256": "fb2cd4fad207392508bd2ca8b5469b1c351b692e111aa06b55da55d53fd44dd7",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Part UPDATE 2015-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stud.dat": {
+          "archiveSha256": "db037d518d7c08bcdc1f0e7497f4f98e97d99850531dd62d602965520f3bf8f4",
+          "retainedSha256": "67c0b504502e97e2f61879ca0f740d101264474b4b95702176ee4685dd1a592a",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4disc.dat": {
+          "archiveSha256": "a00b5547776f61a7389d303616987c76b3c4de86ad8ec32f22857e1bd5e5e40f",
+          "retainedSha256": "8853bc34639ef69cdaf1e2c0b090597415cec2fefe56eb93f7915e48b5782dcf",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2002-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4cyli.dat": {
+          "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+          "retainedSha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4edge.dat": {
+          "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+          "retainedSha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4ring3.dat": {
+          "archiveSha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd",
+          "retainedSha256": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4ring4.dat": {
+          "archiveSha256": "e046737f05ca843c7fc32bbfe9f5b26f3409c5b42b786d8809aa789faf761154",
+          "retainedSha256": "e046737f05ca843c7fc32bbfe9f5b26f3409c5b42b786d8809aa789faf761154",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4cylo.dat": {
+          "archiveSha256": "d6ca97ee2e75918b3309a5c88aafcd2455b3a316f7cef8963517c19f1d86b38f",
+          "retainedSha256": "d6ca97ee2e75918b3309a5c88aafcd2455b3a316f7cef8963517c19f1d86b38f",
+          "header": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stud4.dat": {
+          "archiveSha256": "871cdcab26e7f5113488a24c453d6fabda75b275b06de592e0bfaad4292c12a3",
+          "retainedSha256": "4a2e3bbd0da208cbd15f5af14e2ddd28be4ac006657141b7be305a74e6dfc076",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        }
+      },
+      "shadowFiles": {
+        "parts/6141.dat": "db5d34deb581ac7712b2116ceb929fd6752cfd56a008335378c8b08c08d64592",
+        "p/stud.dat": "15baeb9414a00fac4d1614f97abdc5c6350df7c8a22a2daa4c369f66e611d4db",
+        "p/stud4.dat": "46ea6518da00e1da088ff71b86b326d435982b9f7ce39372fffd9ee99df38f2d"
+      },
+      "assetSha256": "47c519a378ce6ae57f3679c580c4d5956aadd24b068b2e7c67b48967a5beb315",
+      "archiveAssetSha256": "47c519a378ce6ae57f3679c580c4d5956aadd24b068b2e7c67b48967a5beb315",
+      "shadowEvidence": {
+        "parts/6141.dat": {
+          "sha256": "db5d34deb581ac7712b2116ceb929fd6752cfd56a008335378c8b08c08d64592",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2015-10-20 {Roland Melkert} Initial info for 6141.dat",
+            "0 !HISTORY 2023-05-01 {Roland Melkert} Split bounding cylinder in two, to prevent 'best fit' fighting shortcomings"
+          ]
+        },
+        "p/stud.dat": {
+          "sha256": "15baeb9414a00fac4d1614f97abdc5c6350df7c8a22a2daa4c369f66e611d4db",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2013-11-22 {Roland Melkert} Initial info for stud.dat"
+          ]
+        },
+        "p/stud4.dat": {
+          "sha256": "46ea6518da00e1da088ff71b86b326d435982b9f7ce39372fffd9ee99df38f2d",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2015-10-06 {Roland Melkert} Initial info for stud4.dat"
+          ]
+        }
+      },
+      "sourceFrame": {
+        "longAxis": "x",
+        "origin": [
+          0.5,
+          0.5,
+          1
+        ]
+      },
+      "colourScope": "black design-family evidence; exact manufactured mould not independently inspected"
+    },
+    "3062b": {
+      "root": "parts/3062b.dat",
+      "files": {
+        "parts/3062b.dat": {
+          "archiveSha256": "cea4d47bad2ba17130e8fdd298f4f0b0dd4efdaf6edadd3bdd5e089e1cb60bac",
+          "retainedSha256": "cea4d47bad2ba17130e8fdd298f4f0b0dd4efdaf6edadd3bdd5e089e1cb60bac",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Part UPDATE 2022-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4cyli.dat": {
+          "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+          "retainedSha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "parts/s/3062bs01.dat": {
+          "archiveSha256": "b1c8fbaebfab27230569a83c3e47853b7b7b98f9229c2d9540f4f86e9aff0325",
+          "retainedSha256": "b1c8fbaebfab27230569a83c3e47853b7b7b98f9229c2d9540f4f86e9aff0325",
+          "header": [
+            "0 Author: Takeshi Takahashi [RainbowDolphin]",
+            "0 !LDRAW_ORG Subpart UPDATE 2022-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stud4od.dat": {
+          "archiveSha256": "6f6ba215655349845b069f9647fffa22fbc43cf083dff46900353c3dc579ec72",
+          "retainedSha256": "6f6ba215655349845b069f9647fffa22fbc43cf083dff46900353c3dc579ec72",
+          "header": [
+            "0 Author: Philippe Hurbain [Philo]",
+            "0 !LDRAW_ORG Primitive UPDATE 2013-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4cylo.dat": {
+          "archiveSha256": "d6ca97ee2e75918b3309a5c88aafcd2455b3a316f7cef8963517c19f1d86b38f",
+          "retainedSha256": "d6ca97ee2e75918b3309a5c88aafcd2455b3a316f7cef8963517c19f1d86b38f",
+          "header": [
+            "0 Author: Mark Kennedy [mkennedy]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4edge.dat": {
+          "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+          "retainedSha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4ring3.dat": {
+          "archiveSha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd",
+          "retainedSha256": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4ring4.dat": {
+          "archiveSha256": "e046737f05ca843c7fc32bbfe9f5b26f3409c5b42b786d8809aa789faf761154",
+          "retainedSha256": "e046737f05ca843c7fc32bbfe9f5b26f3409c5b42b786d8809aa789faf761154",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4ring2.dat": {
+          "archiveSha256": "6fb38804b1f5e9bee8c0b80caf1397b09454fc58b048dc19045b6f37c8762ab0",
+          "retainedSha256": "6fb38804b1f5e9bee8c0b80caf1397b09454fc58b048dc19045b6f37c8762ab0",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stud2a.dat": {
+          "archiveSha256": "61fbed54b085a30490045309778d1e2a6d95485e6558996b12674f848028d557",
+          "retainedSha256": "61fbed54b085a30490045309778d1e2a6d95485e6558996b12674f848028d557",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        }
+      },
+      "shadowFiles": {
+        "parts/3062b.dat": "01ed093b30d40066ff7cbb2947338d4618190cf31b791d34a12441b09efdc0b1",
+        "p/stud4od.dat": "f6f68296cefa64a731eaeedcee5ad5493e970dd25b09e5b0da2969e97809d8aa",
+        "p/stud2a.dat": "d316e281be1503e4b98cba6274f3974841851686d11c779da1397583bd0efb79"
+      },
+      "assetSha256": "77cfa8b9cf9d95b4657ed65cd450e83b35f9469e1bf3b725e58df6e74efde006",
+      "archiveAssetSha256": "77cfa8b9cf9d95b4657ed65cd450e83b35f9469e1bf3b725e58df6e74efde006",
+      "shadowEvidence": {
+        "parts/3062b.dat": {
+          "sha256": "01ed093b30d40066ff7cbb2947338d4618190cf31b791d34a12441b09efdc0b1",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2013-12-15 {Roland Melkert} Initial info for 3062b.dat",
+            "0 !HISTORY 2020-04-24 {Alex Taylor} Added snap data around base"
+          ]
+        },
+        "p/stud4od.dat": {
+          "sha256": "f6f68296cefa64a731eaeedcee5ad5493e970dd25b09e5b0da2969e97809d8aa",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2015-01-24 {Roland Melkert} Initial info for stud4od.dat"
+          ]
+        },
+        "p/stud2a.dat": {
+          "sha256": "d316e281be1503e4b98cba6274f3974841851686d11c779da1397583bd0efb79",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2013-12-15 {Roland Melkert} Initial info for stud2a.dat"
+          ]
+        }
+      },
+      "sourceFrame": {
+        "longAxis": "x",
+        "origin": [
+          0.5,
+          0.5,
+          3
+        ]
+      },
+      "colourScope": "black design-family evidence; exact manufactured mould not independently inspected"
+    },
+    "30357": {
+      "root": "parts/30357.dat",
+      "files": {
+        "parts/30357.dat": {
+          "archiveSha256": "a4d5a169af2b78840aae6122b49981ce7db81ef40713ff994615764b5760edcf",
+          "retainedSha256": "a4d5a169af2b78840aae6122b49981ce7db81ef40713ff994615764b5760edcf",
+          "header": [
+            "0 Author: Vincent Messenet [Cheenzo]",
+            "0 !LDRAW_ORG Part UPDATE 2026-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/rect2p.dat": {
+          "archiveSha256": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc",
+          "retainedSha256": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc",
+          "header": [
+            "0 Author: Donald Sutter [technog]",
+            "0 !LDRAW_ORG Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/box2-5.dat": {
+          "archiveSha256": "8f297b754f87da1dbe19eec8704a5ce03a23b794ccd7cd015508e3758a206174",
+          "retainedSha256": "6ce3937a30798c2812e512d827c581869ce731fca1e6eb350082bc7918a57eb5",
+          "header": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2003-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stug-2x1.dat": {
+          "archiveSha256": "03d08cea230e892e1b6cbfe523c19b568a834c5888aac5c789d1fb8d6ee93d96",
+          "retainedSha256": "03d08cea230e892e1b6cbfe523c19b568a834c5888aac5c789d1fb8d6ee93d96",
+          "header": [
+            "0 Author: Magnus Forsberg [MagFors]",
+            "0 !LDRAW_ORG Primitive UPDATE 2011-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stud.dat": {
+          "archiveSha256": "db037d518d7c08bcdc1f0e7497f4f98e97d99850531dd62d602965520f3bf8f4",
+          "retainedSha256": "67c0b504502e97e2f61879ca0f740d101264474b4b95702176ee4685dd1a592a",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4disc.dat": {
+          "archiveSha256": "a00b5547776f61a7389d303616987c76b3c4de86ad8ec32f22857e1bd5e5e40f",
+          "retainedSha256": "8853bc34639ef69cdaf1e2c0b090597415cec2fefe56eb93f7915e48b5782dcf",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2002-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4cyli.dat": {
+          "archiveSha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4",
+          "retainedSha256": "f832bd6e12c156e327b20dc954562942f62eda834effb114827a7664c27f82b9",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4edge.dat": {
+          "archiveSha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da",
+          "retainedSha256": "507d698a5890b49bf7c2f6472c847d41139529e06a2dd7bfd315dc9ec9fd9bcc",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stug-3x1.dat": {
+          "archiveSha256": "9ae441c03c2e73972a26d74f7ead4de280947397dc09e2fd9857ca73ec87181a",
+          "retainedSha256": "9ae441c03c2e73972a26d74f7ead4de280947397dc09e2fd9857ca73ec87181a",
+          "header": [
+            "0 Author: Magnus Forsberg [MagFors]",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stug4-2x2.dat": {
+          "archiveSha256": "cf6e68b84d37562ed1a035015c23f804157ce6a80a7632a179e4def8ddcacfcb",
+          "retainedSha256": "cf6e68b84d37562ed1a035015c23f804157ce6a80a7632a179e4def8ddcacfcb",
+          "header": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2011-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/stud4.dat": {
+          "archiveSha256": "871cdcab26e7f5113488a24c453d6fabda75b275b06de592e0bfaad4292c12a3",
+          "retainedSha256": "4a2e3bbd0da208cbd15f5af14e2ddd28be4ac006657141b7be305a74e6dfc076",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/4-4ring3.dat": {
+          "archiveSha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd",
+          "retainedSha256": "c0366e481b9f253ee64ed4de8324221e78cf3576d492e80f470ef59caf35db43",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2009-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "parts/s/7904s01.dat": {
+          "archiveSha256": "5c90b49a6e2c569168f4035322f71247aca6f782f8bac1895bea1d81ecd9b55b",
+          "retainedSha256": "5c90b49a6e2c569168f4035322f71247aca6f782f8bac1895bea1d81ecd9b55b",
+          "header": [
+            "0 Author: Vincent Messenet [Cheenzo]",
+            "0 !LDRAW_ORG Subpart UPDATE 2026-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-48chrd.dat": {
+          "archiveSha256": "849fff998e086998d6361b6df1656aa8bb8551adeef975e2ceebfb45b850f0e5",
+          "retainedSha256": "849fff998e086998d6361b6df1656aa8bb8551adeef975e2ceebfb45b850f0e5",
+          "header": [
+            "0 Author: N. W. Perry [Plastikean]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2024-04",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/empty.dat": {
+          "archiveSha256": "192c9b9ee2e425cfbc9e9b12ff61ee0f05ae1cb0c12dc37d5590adb6abb65128",
+          "retainedSha256": "192c9b9ee2e425cfbc9e9b12ff61ee0f05ae1cb0c12dc37d5590adb6abb65128",
+          "header": [
+            "0 Author: Steffen [Steffen]",
+            "0 !LDRAW_ORG Primitive UPDATE 2025-08",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-48cylo.dat": {
+          "archiveSha256": "0d3b2c6f9dddb5cf047c9b96573049da0c73caf2c81b0656796e62053853a150",
+          "retainedSha256": "0d3b2c6f9dddb5cf047c9b96573049da0c73caf2c81b0656796e62053853a150",
+          "header": [
+            "0 Author: Max Martin Richter [MMR1988]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2014-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-48cyli.dat": {
+          "archiveSha256": "e3c990b627eee00c08d92bcdb482761c2783205584b2cde454cc07cac827bacc",
+          "retainedSha256": "e3c990b627eee00c08d92bcdb482761c2783205584b2cde454cc07cac827bacc",
+          "header": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-48edge.dat": {
+          "archiveSha256": "89dbd38b8578e8fa60ce2f80e8d7aa9b20d53c31cf40d2d322519287e6eeff19",
+          "retainedSha256": "89dbd38b8578e8fa60ce2f80e8d7aa9b20d53c31cf40d2d322519287e6eeff19",
+          "header": [
+            "0 Author: Alex Taylor [anathema]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2010-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/1-8chrd.dat": {
+          "archiveSha256": "7694157b725563188a6efd69b3f558b00533b375b8a4e82f469497a03e471e74",
+          "retainedSha256": "7694157b725563188a6efd69b3f558b00533b375b8a4e82f469497a03e471e74",
+          "header": [
+            "0 Author: Orion Pobursky [OrionP]",
+            "0 !LDRAW_ORG Primitive UPDATE 2023-05",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/1-8tndis.dat": {
+          "archiveSha256": "5e3bd48d2e7565fc97a8936255339d9682897b43a38f69da43571f42a4a2248e",
+          "retainedSha256": "5e3bd48d2e7565fc97a8936255339d9682897b43a38f69da43571f42a4a2248e",
+          "header": [
+            "0 Author: Massimo Maso [Sirio]",
+            "0 !LDRAW_ORG Primitive UPDATE 2022-02",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/1-8cylo.dat": {
+          "archiveSha256": "870bbbf6052e075598de7dce7efe7a139ea5189820e7a296442fe2b3318c18bf",
+          "retainedSha256": "870bbbf6052e075598de7dce7efe7a139ea5189820e7a296442fe2b3318c18bf",
+          "header": [
+            "0 Author: Tim Gould [timgould]",
+            "0 !LDRAW_ORG Primitive UPDATE 2012-03",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/1-8cyli.dat": {
+          "archiveSha256": "46def63dc8293ad9a2dd1d1a5cb720b9ba883850e65d3280d2093c664a6140c4",
+          "retainedSha256": "46def63dc8293ad9a2dd1d1a5cb720b9ba883850e65d3280d2093c664a6140c4",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2005-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/1-8edge.dat": {
+          "archiveSha256": "50436a0bce461198c342dccbccb658a1bffae13e44b7c48689b158c946c2c2ab",
+          "retainedSha256": "50436a0bce461198c342dccbccb658a1bffae13e44b7c48689b158c946c2c2ab",
+          "header": [
+            "0 Author: James Jessiman",
+            "0 !LDRAW_ORG Primitive UPDATE 2017-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-12chrd.dat": {
+          "archiveSha256": "fe2a0252d971dc65126755c4fdb7db900e229dfdce712b42ce9510c7b0390e26",
+          "retainedSha256": "fe2a0252d971dc65126755c4fdb7db900e229dfdce712b42ce9510c7b0390e26",
+          "header": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-12cylo.dat": {
+          "archiveSha256": "aba0697449741a95889cb0faf8d6231777086ebed8ee1956ac304bd32b208c6a",
+          "retainedSha256": "aba0697449741a95889cb0faf8d6231777086ebed8ee1956ac304bd32b208c6a",
+          "header": [
+            "0 Author: Max Martin Richter [MMR1988]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2013-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-12cyli.dat": {
+          "archiveSha256": "a645a42a5ed912a059a9336ab1449d02efd067008f034549cc8c5ae488159fd3",
+          "retainedSha256": "a645a42a5ed912a059a9336ab1449d02efd067008f034549cc8c5ae488159fd3",
+          "header": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        },
+        "p/48/1-12edge.dat": {
+          "archiveSha256": "c1320fa098058f1bb4bb73a4bd02a9533bdcc4f22ac4a0f0a1dcd5cdf85deaed",
+          "retainedSha256": "c1320fa098058f1bb4bb73a4bd02a9533bdcc4f22ac4a0f0a1dcd5cdf85deaed",
+          "header": [
+            "0 Author: Willy Tschager [Holly-Wood]",
+            "0 !LDRAW_ORG 48_Primitive UPDATE 2024-01",
+            "0 !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt"
+          ]
+        }
+      },
+      "shadowFiles": {
+        "parts/30357.dat": "d6069d99c2e9a1ae8ecad6366c2522dad68c6f142d78e3e9e98f16a9cdabb25a",
+        "p/stud.dat": "15baeb9414a00fac4d1614f97abdc5c6350df7c8a22a2daa4c369f66e611d4db",
+        "p/stud4.dat": "46ea6518da00e1da088ff71b86b326d435982b9f7ce39372fffd9ee99df38f2d"
+      },
+      "assetSha256": "044627c75b0258ec93dd1a8101556aa00bbd3632cc6cccb84afd7a1841d3b21e",
+      "archiveAssetSha256": "044627c75b0258ec93dd1a8101556aa00bbd3632cc6cccb84afd7a1841d3b21e",
+      "shadowEvidence": {
+        "parts/30357.dat": {
+          "sha256": "d6069d99c2e9a1ae8ecad6366c2522dad68c6f142d78e3e9e98f16a9cdabb25a",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2013-12-19 {Roland Melkert} Initial info for 30357.dat",
+            "0 !HISTORY 2024-06-08 {Roland Melkert} Corrected mirror"
+          ]
+        },
+        "p/stud.dat": {
+          "sha256": "15baeb9414a00fac4d1614f97abdc5c6350df7c8a22a2daa4c369f66e611d4db",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2013-11-22 {Roland Melkert} Initial info for stud.dat"
+          ]
+        },
+        "p/stud4.dat": {
+          "sha256": "46ea6518da00e1da088ff71b86b326d435982b9f7ce39372fffd9ee99df38f2d",
+          "metadata": [
+            "0 Author: LDCad Shadow Library",
+            "0 !LICENSE CC BY-SA 4.0, see LICENSE.md",
+            "0 !HISTORY 2015-10-06 {Roland Melkert} Initial info for stud4.dat"
+          ]
+        }
+      },
+      "sourceFrame": {
+        "longAxis": "x",
+        "origin": [
+          0.5,
+          0.5,
+          1
+        ]
+      },
+      "colourScope": "black design-family evidence; exact manufactured mould not independently inspected"
+    }
+  },
+  "colourEvidence": {
+    "retrieved": "2026-12-23",
+    "scope": "design-family catalogue black; retailer/element corroboration does not establish exact manufactured mould",
+    "3070b": [
+      "https://www.bricklink.com/v2/catalog/catalogitem.page?ccName=307026&id=9081&idColor=11",
+      "https://bricksandgo.com/en/tiles/4215-lego-3070b-tile-1x1-with-groove-black.html"
+    ],
+    "6141": [
+      "https://www.brickowl.com/catalog/lego-black-plate-1-x-1-round-6141-30057",
+      "https://brickset.com/inventories/20214-1"
+    ],
+    "3062b": [
+      "https://www.bricklink.com/catalogItemIn.asp?P=3062&colorID=11&in=A",
+      "https://www.ibricktoys.com/LEGO-3062b-Brick-Round-1-x-1-Open-Stud-Black"
+    ],
+    "30357": [
+      "https://www.bricklink.com/catalogItemIn.asp?P=30357&colorID=11&in=S&ov=Y"
+    ]
+  },
+  "colourEvidenceHashes": {
+    "colour-search-family.json": "559f5a35d57790415db704002c8e3c82f2ba3bf1709abc9ffa0493c29982d62c",
+    "colour-search-variant.json": "a12b6ce8be25d487a7f5e5a9a1847a8b55608a8d1149cf198cefd2c636991d28"
+  }
+}

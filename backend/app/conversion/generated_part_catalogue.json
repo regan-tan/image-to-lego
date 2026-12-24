@@ -22,6 +22,24 @@
     "widthStuds": 1
   },
   {
+    "bricklinkId": "14769",
+    "family": "tile",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "14769",
+    "heightPlates": 1,
+    "ldrawId": "14769",
+    "lengthStuds": 2,
+    "name": "Tile 2 x 2 Round with Round Underside Stud",
+    "partId": "14769",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
     "bricklinkId": "15068",
     "family": "curved_slope",
     "fitterEnabled": false,
@@ -542,6 +560,24 @@
     "widthStuds": 2
   },
   {
+    "bricklinkId": "30357",
+    "family": "plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "30357",
+    "heightPlates": 1,
+    "ldrawId": "30357",
+    "lengthStuds": 3,
+    "name": "Plate 3 x 3 with 2 x 2 Corner Round",
+    "partId": "30357",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 3
+  },
+  {
     "bricklinkId": "3037",
     "family": "slope_45",
     "fitterEnabled": false,
@@ -609,6 +645,96 @@
       "ldraw:15",
       "ldraw:19",
       "ldraw:71"
+    ],
+    "widthStuds": 1
+  },
+  {
+    "bricklinkId": "3062",
+    "family": "brick",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3062b",
+    "heightPlates": 3,
+    "ldrawId": "3062b",
+    "lengthStuds": 1,
+    "name": "Brick 1 x 1 Round with Hollow Stud",
+    "partId": "3062b",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 1
+  },
+  {
+    "bricklinkId": "3063b",
+    "family": "brick",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3063b",
+    "heightPlates": 3,
+    "ldrawId": "3063b",
+    "lengthStuds": 2,
+    "name": "Brick 2 x 2 Corner Round with Stud Notch",
+    "partId": "3063b",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
+    "bricklinkId": "3068",
+    "family": "tile",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3068b",
+    "heightPlates": 1,
+    "ldrawId": "3068b",
+    "lengthStuds": 2,
+    "name": "Tile 2 x 2 with Groove",
+    "partId": "3068b",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
+    "bricklinkId": "3069",
+    "family": "tile",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3069b",
+    "heightPlates": 1,
+    "ldrawId": "3069b",
+    "lengthStuds": 2,
+    "name": "Tile 1 x 2 with Groove",
+    "partId": "3069b",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 1
+  },
+  {
+    "bricklinkId": "3070",
+    "family": "tile",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3070b",
+    "heightPlates": 1,
+    "ldrawId": "3070b",
+    "lengthStuds": 1,
+    "name": "Tile 1 x 1 with Groove",
+    "partId": "3070b",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
     ],
     "widthStuds": 1
   },
@@ -779,6 +905,24 @@
     "widthStuds": 1
   },
   {
+    "bricklinkId": "3747b",
+    "family": "slope_33",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "3747b",
+    "heightPlates": 3,
+    "ldrawId": "3747b",
+    "lengthStuds": 3,
+    "name": "Slope Brick 33 3 x 2 Inverted with Ribs between Studs",
+    "partId": "3747b",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
     "bricklinkId": "3795",
     "family": "plate",
     "fitterEnabled": false,
@@ -928,6 +1072,42 @@
     "widthStuds": 1
   },
   {
+    "bricklinkId": "43722",
+    "family": "wedge_plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "43722",
+    "heightPlates": 1,
+    "ldrawId": "43722a",
+    "lengthStuds": 3,
+    "name": "Wedge, Plate 3 x 2 Right",
+    "partId": "43722",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
+    "bricklinkId": "43723",
+    "family": "wedge_plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "43723",
+    "heightPlates": 1,
+    "ldrawId": "43723a",
+    "lengthStuds": 3,
+    "name": "Wedge, Plate 3 x 2 Left",
+    "partId": "43723",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 2
+  },
+  {
     "bricklinkId": "50950",
     "family": "curved_slope",
     "fitterEnabled": false,
@@ -994,6 +1174,42 @@
     "widthStuds": 1
   },
   {
+    "bricklinkId": "60474",
+    "family": "plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "60474",
+    "heightPlates": 1,
+    "ldrawId": "60474",
+    "lengthStuds": 4,
+    "name": "Plate 4 x 4 Round with Hole and Snapstud",
+    "partId": "60474",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 4
+  },
+  {
+    "bricklinkId": "4073",
+    "family": "plate",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "6141",
+    "heightPlates": 1,
+    "ldrawId": "6141",
+    "lengthStuds": 1,
+    "name": "Plate 1 x 1 Round",
+    "partId": "6141",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 1
+  },
+  {
     "bricklinkId": "88930",
     "family": "curved_slope",
     "fitterEnabled": false,
@@ -1046,5 +1262,23 @@
       "ldraw:0"
     ],
     "widthStuds": 2
+  },
+  {
+    "bricklinkId": "98138",
+    "family": "tile",
+    "fitterEnabled": false,
+    "fitterOrder": null,
+    "geometryAsset": "98138",
+    "heightPlates": 1,
+    "ldrawId": "98138",
+    "lengthStuds": 1,
+    "name": "Tile 1 x 1 Round with Groove",
+    "partId": "98138",
+    "shape": "visual_only",
+    "slopeProfile": null,
+    "verifiedColorIds": [
+      "ldraw:0"
+    ],
+    "widthStuds": 1
   }
 ]

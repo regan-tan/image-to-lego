@@ -37,6 +37,7 @@ REVIEWED_IDS = (
     | legacy.COUNTERPART_IDS
     | m.COMPATIBLE_HISTORICAL_IDS
     | frozenset(legacy.CANDIDATE_IDS)
+    | frozenset(q.M12C_PART_IDS)
 )
 # A process-local cache cannot outlive these imported qualification definitions.
 CONTRACT = "M4A-continuous-prisms+M6AC-curved-vertical-v1"
@@ -209,7 +210,7 @@ def geometry(placement: BrickPlacement) -> Geometry:
     bodies = tuple(freeze(p) for p in m.body_prisms_mm(placement))
     studs = tuple((s, freeze(box)) for s, box in m.stud_clearance_boxes_mm(placement))
     vertices = np.concatenate((*bodies, *(box for _, box in studs)))
-    if placement.brick_type.part_id in legacy.CANDIDATE_IDS:
+    if placement.brick_type.part_id in legacy.CANDIDATE_IDS + q.M12C_PART_IDS:
         coverage = q.world_occupancy(placement, positive_volume=True)
     else:
         # M6A.1 permission/retiling reserves complete historical envelopes.
@@ -253,7 +254,7 @@ def geometry(placement: BrickPlacement) -> Geometry:
         positive_volume,
         freeze(
             q.body_triangles_mm(placement)
-            if placement.brick_type.part_id in LONG_RECTANGULAR_IDS
+            if placement.brick_type.part_id in LONG_RECTANGULAR_IDS | frozenset(q.M12C_PART_IDS)
             else legacy.placement_triangles(placement)
         ),
     )
@@ -327,7 +328,7 @@ class GeometryCache:
             ),
             freeze(
                 q.body_triangles_mm(placement)
-                if placement.brick_type.part_id in LONG_RECTANGULAR_IDS
+                if placement.brick_type.part_id in LONG_RECTANGULAR_IDS | frozenset(q.M12C_PART_IDS)
                 else legacy.placement_triangles(placement)
             ),
         )
@@ -534,6 +535,15 @@ def permissions(
     for _, box in shape.studs:
         low = np.floor(box.min(0) / q.MM_SCALE * 4).astype(int)
         high = np.ceil(box.max(0) / q.MM_SCALE * 4).astype(int)
+        if placement.brick_type.part_id in ("3063b", "3747b"):
+            # These newly reviewed structural studs reserve their complete
+            # clearance boxes; historical material contracts stay frozen.
+            for cell in product(*(range(int(a), int(b)) for a, b in zip(low, high, strict=True))):
+                if (
+                    any(v // 4 < 0 or v // 4 >= n for v, n in zip(cell, allowed.shape, strict=True))
+                    or not allowed[tuple(v // 4 for v in cell)]
+                ):
+                    raise ValueError("stud material permission")
         for cell in protected:
             work.charge("graph visits")
             if all(a <= v < b for a, v, b in zip(low, cell, high, strict=True)):
@@ -576,7 +586,7 @@ def graph_state(
     for i in sorted(placements, key=lambda k: (placements[k].position.z, k)):
         work.charge("graph visits", 1 + len(lower[i]))
         p = placements[i]
-        if p.position.z == 0 and p.brick_type.part_id in legacy.CANDIDATE_IDS:
+        if p.position.z == 0 and p.brick_type.part_id in legacy.CANDIDATE_IDS + q.M12C_PART_IDS:
             raise ValueError("support unreachable")
         if p.position.z == 0 or lower[i] & grounded:
             grounded.add(i)
