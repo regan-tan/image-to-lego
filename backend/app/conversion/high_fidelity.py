@@ -1,0 +1,124 @@
+"""Bounded V8 construction from a GLB and a fresh cavity mask."""
+
+from hashlib import sha256
+
+import numpy as np
+
+from app.conversion import core
+from app.conversion.candidate_protection import CandidateProtection
+from app.conversion.experimental_assembly import Assembly, HistoricalProtection, Work, WorkLimit
+from app.conversion.geometry_first_v8 import CELL_MM, classify_volume, prepare_source
+from app.conversion.packing_v8 import pack_volume
+from app.conversion.v83_mechanics import AssemblyIndex
+from app.conversion.v83_palette import REFINEMENT_COLORS_BY_KEY
+from app.conversion.v83_surface import apply_colour, capture
+from app.conversion.v85_foundation import FOUNDATION_HEIGHT, build_foundation, validate_foundation
+from app.conversion.v86_run import _colour
+from app.conversion.v86_shell import DEFAULT_SHELL_MM, plan_shell
+from app.conversion.v812_planning import adaptive_shell, measure_features
+
+WIDTH_STUDS = 32
+MAX_GRID_CELLS = 100_000
+MAX_SAMPLING_WORK = 16_000_000
+MAX_PACKING_OPERATIONS = 4_000_000
+# The independent audit holds two sets of quarter-cell body geometry at once.
+MAX_AUDITED_BODY_CELLS = 24_000
+
+
+def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core.LegoModel:
+    cap = settings.max_parts
+    if cap is None:
+        raise core.ConversionError("High fidelity requires a maximum part count.")
+    source = prepare_source(
+        glb,
+        up_axis=settings.up_axis,
+        width_studs=WIDTH_STUDS,
+        max_grid_cells=MAX_GRID_CELLS,
+        source_color=True,
+    )
+    volume = classify_volume(source, MAX_SAMPLING_WORK)
+    shell, permission, _ = adaptive_shell(volume, measure_features(source, volume))
+    demand = shell.shell | shell.reinforcement
+    reinforcement = shell.reinforcement | plan_shell(volume, DEFAULT_SHELL_MM).reinforcement
+    checker = CandidateProtection(
+        np.pad(permission, ((0, 0), (0, 0), (FOUNDATION_HEIGHT, 0))), shell.hollow
+    )
+    packed = pack_volume(
+        demand,
+        permission=permission,
+        max_parts=cap,
+        max_operations=MAX_PACKING_OPERATIONS,
+        volume_first=True,
+        future_reinforcement=reinforcement,
+        candidate_allowed=checker,
+    )
+    if packed.stop_reason not in (None, "uncovered target cells") or not packed.placements:
+        raise core.ConversionError(
+            "High-fidelity packing exceeded its limits or found no assembly."
+        )
+    bounds = np.asarray(((0, 0, 0), np.asarray(permission.shape) * CELL_MM))
+    subject = _colour(packed.placements, capture(source, packed.placements, bounds))
+    try:
+        index = AssemblyIndex.build(subject, permission, expanded=True)
+        foundation = build_foundation(index, cap, consolidate_bonds=True)
+        final, mechanics, _ = validate_foundation(index, foundation, cap)
+        occupied = int(np.count_nonzero(mechanics.occupancy))
+        if occupied > MAX_AUDITED_BODY_CELLS:
+            raise core.ConversionError("High-fidelity assembly exceeds the audit geometry limit.")
+        placements = tuple(
+            part
+            if part.color_id is not None
+            else apply_colour(part, REFINEMENT_COLORS_BY_KEY[part.color])
+            for part in final
+        )
+        width, depth, base_height = foundation.permission.shape
+        sx, sy, sz = permission.shape
+        allowed = np.zeros((width, depth, base_height + sz), bool)
+        allowed[:sx, :sy, base_height:] = permission
+        allowed[:, :, :base_height] = foundation.permission
+        # The validator binds its cavity mask to the current poses. Fresh
+        # construction has no grandfathered stud memberships.
+        protection = HistoricalProtection.create(shell.hollow, placements, frozenset())
+        assembly = Assembly.build(
+            placements, allowed, frozenset(), cap, Work(), historical=protection
+        )
+        assembly.audit(cap, Work())
+        if len(assembly.groups) != 1 or len(assembly.grounded) != len(placements):
+            raise ValueError("The final assembly must form one grounded component.")
+    except core.ConversionError:
+        raise
+    except (ValueError, WorkLimit) as error:
+        raise core.ConversionError(
+            "High-fidelity assembly failed foundation or mechanical audit."
+        ) from error
+
+    vertices = source.vertices_mm / CELL_MM + (0, 0, FOUNDATION_HEIGHT)
+    fidelity = core._fidelity_for_placements(
+        [(float(x), float(y), float(z)) for x, y, z in vertices],
+        [(int(a), int(b), int(c)) for a, b, c in source.faces],
+        placements,
+        settings.target_parts,
+    )
+    return core.LegoModel(
+        placements=placements,
+        part_count=len(placements),
+        dimensions=core._model_dimensions(placements),
+        metadata=core.AlgorithmMetadata(
+            algorithm_version=core.HIGH_FIDELITY_V8,
+            source_sha256=sha256(glb).hexdigest(),
+            target_parts=settings.target_parts,
+            occupied_cell_count=occupied,
+            grid_size=source.grid,
+            candidate_count=packed.operations,
+            occupancy_mode="v8-adaptive-shell-protected",
+            fidelity=fidelity,
+            high_fidelity=core.HighFidelityStats(
+                max_parts=cap,
+                target_cells=int(demand.sum()),
+                missing_target_cells=int(
+                    np.count_nonzero(demand & ~mechanics.occupancy[:sx, :sy, base_height:])
+                ),
+                foundation_parts=len(foundation.placements),
+            ),
+        ),
+    )

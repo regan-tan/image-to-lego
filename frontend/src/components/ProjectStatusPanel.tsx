@@ -12,6 +12,8 @@ import {
   BUILD_COMPLEXITY_PRESETS,
   CONVERSION_MODES,
   DEFAULT_CONVERSION_ALGORITHM,
+  HIGH_FIDELITY_CONVERSION,
+  HIGH_FIDELITY_MAX_PARTS,
   MAX_CONVERSION_PARTS,
   buildComplexityLabel,
   targetPartsForBuildComplexity,
@@ -98,6 +100,9 @@ export function ProjectStatusPanel({
   );
   const [maxParts, setMaxParts] = useState(targetPartsForBuildComplexity(buildComplexity));
   const complexityHelpId = useId();
+  const highFidelity = algorithmVersion === HIGH_FIDELITY_CONVERSION;
+  const invalidHighFidelityCap = highFidelity
+    && (!Number.isInteger(maxParts) || maxParts < 1 || maxParts > HIGH_FIDELITY_MAX_PARTS);
 
   async function refreshProject() {
     await Promise.all([
@@ -190,8 +195,8 @@ export function ProjectStatusPanel({
 
   function handleConvert() {
     const sourceArtifactId = project.latestReconstruction?.outputArtifactId;
-    if (!sourceArtifactId || conversion.isPending) return;
-    const targetParts = targetPartsForBuildComplexity(buildComplexity);
+    if (!sourceArtifactId || conversion.isPending || invalidHighFidelityCap) return;
+    const targetParts = highFidelity ? maxParts : targetPartsForBuildComplexity(buildComplexity);
     const selectedMode = CONVERSION_MODES.find((mode) => mode.algorithmVersion === algorithmVersion);
     if (!selectedMode) return;
     const requestedMaxParts = selectedMode.requiresMaxParts ? maxParts : undefined;
@@ -233,7 +238,8 @@ export function ProjectStatusPanel({
   function handleAlgorithmChange(nextAlgorithmVersion: ConversionAlgorithmVersion) {
     setAlgorithmVersion(nextAlgorithmVersion);
     if (nextAlgorithmVersion !== "surface-grid-v4") {
-      setMaxParts(targetPartsForBuildComplexity(buildComplexity));
+      setMaxParts(nextAlgorithmVersion === HIGH_FIDELITY_CONVERSION
+        ? HIGH_FIDELITY_MAX_PARTS : targetPartsForBuildComplexity(buildComplexity));
     }
   }
 
@@ -344,7 +350,9 @@ export function ProjectStatusPanel({
             title={legoModel ? "Your LEGO build" : "Your 3D model is ready"}
             text={legoModel
               ? "Explore your model, review the parts, or follow your build guide."
-              : "Choose a build complexity, then convert your model to LEGO."}
+              : highFidelity
+                ? "Choose a maximum part count, then convert your model to LEGO."
+                : "Choose a build complexity, then convert your model to LEGO."}
           />
           {legoModel ? <h3 className="visually-hidden">Your LEGO model is ready</h3> : null}
           {legoModel ? <LegoMetrics model={legoModel} partsList={partsList} /> : null}
@@ -353,13 +361,13 @@ export function ProjectStatusPanel({
               Open build guide
             </button>
           ) : null}
-          <BuildComplexitySelector
+          {!highFidelity && <BuildComplexitySelector
             value={buildComplexity}
             onChange={handleBuildComplexityChange}
             disabled={conversionIsRunning || isRehydratingLegoModel}
             helpId={complexityHelpId}
             compact={legoModel !== null}
-          />
+          />}
           <ConversionModeSelector
             algorithmVersion={algorithmVersion}
             maxParts={maxParts}
@@ -372,7 +380,7 @@ export function ProjectStatusPanel({
               type="button"
               className={`button button--large${legoModel ? " button--secondary" : ""}`}
               onClick={handleConvert}
-              disabled={!modelArtifactId || isRehydratingLegoModel || conversionIsRunning}
+              disabled={!modelArtifactId || isRehydratingLegoModel || conversionIsRunning || invalidHighFidelityCap}
             >
               <BrickIcon />
               {conversion.isPending || activeConversion?.status === "queued" ? "Starting conversion..." : null}
@@ -515,7 +523,8 @@ function LegoMetrics({
         <div><strong>{heightInPlates(dimensions)}</strong><span>Plates tall</span></div>
       </div>
       <p className="side-panel__hint">
-        {algorithmLabel(model.metadata.algorithmVersion)} · {complexityLabel} detail target
+        {algorithmLabel(model.metadata.algorithmVersion)}
+        {model.metadata.algorithmVersion !== HIGH_FIDELITY_CONVERSION && ` · ${complexityLabel} detail target`}
         {model.metadata.maxParts ? ` · maximum ${model.metadata.maxParts} parts` : ""}
       </p>
       {buildability ? (
@@ -656,11 +665,13 @@ function ConversionModeSelector({
             id="conversion-max-parts"
             type="number"
             min={1}
-            max={MAX_CONVERSION_PARTS}
+            max={algorithmVersion === HIGH_FIDELITY_CONVERSION ? HIGH_FIDELITY_MAX_PARTS : MAX_CONVERSION_PARTS}
             value={maxParts}
             onChange={(event) => onMaxPartsChange(Number(event.target.value))}
           />
-          <small>This is enforced. Your detail target is still a preference, not an exact piece count.</small>
+          <small>{algorithmVersion === HIGH_FIDELITY_CONVERSION
+            ? "Enter 1 to 2,500 parts. Conversion fails if the assembly and its foundation exceed this limit."
+            : "This is enforced. Your detail target is still a preference, not an exact piece count."}</small>
         </div>
       ) : (
         <p>Build complexity is a preferred detail target. Classic mode does not enforce a maximum-piece limit.</p>

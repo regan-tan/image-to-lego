@@ -54,7 +54,7 @@ function createBuildSteps(
         partCount: placements.length,
         cumulativePartCount: previousPartCount + placements.length,
         totalModelPartCount: model.placements.length,
-        parts: aggregateLegoPlacements(placements),
+        parts: aggregateLegoPlacements(placements, model.metadata.placementRepresentation),
         placementGuidance: guideSteps?.[index]?.placements ?? instructionStep.placementIndices.map((placementIndex) => ({
             placementIndex,
             position: model.placements[placementIndex]!.position,
@@ -97,7 +97,7 @@ function createLayerBuildSteps(model: LegoModel): LegoBuildStep[] {
       partCount: placements.length,
       cumulativePartCount,
       totalModelPartCount: model.placements.length,
-      parts: aggregateLegoPlacements(placements),
+      parts: aggregateLegoPlacements(placements, model.metadata.placementRepresentation),
       placementGuidance: (placementIndicesByLayer.get(layerZ) ?? []).map((placementIndex) => ({
         placementIndex,
         position: model.placements[placementIndex]!.position,

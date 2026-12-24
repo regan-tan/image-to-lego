@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from app.conversion.core import (
+    HIGH_FIDELITY_MAX_PARTS,
+    HIGH_FIDELITY_V8,
     MAX_TARGET_PARTS,
     SURFACE_GRID_V5_RELIABLE,
     SURFACE_GRID_V6_SHAPE_AWARE,
@@ -58,7 +60,17 @@ class ConversionInitiationService:
                 code="invalid_max_parts",
                 message="Maximum parts must be between 1 and the configured safety limit.",
             )
+        if request.algorithm_version == HIGH_FIDELITY_V8 and (
+            request.max_parts is None or not 1 <= request.max_parts <= HIGH_FIDELITY_MAX_PARTS
+        ):
+            raise ApplicationError(
+                code="invalid_max_parts",
+                message=(
+                    f"High fidelity requires a maximum of 1 to {HIGH_FIDELITY_MAX_PARTS} parts."
+                ),
+            )
         if request.max_parts is not None and request.algorithm_version not in {
+            HIGH_FIDELITY_V8,
             SURFACE_GRID_V5_RELIABLE,
             SURFACE_GRID_V6_SHAPE_AWARE,
             SURFACE_GRID_V7_CONNECTIVITY_AWARE,

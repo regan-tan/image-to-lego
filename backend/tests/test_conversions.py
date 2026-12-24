@@ -22,6 +22,8 @@ from app.conversion import (
 from app.conversion.colors import COLORS_BY_ID
 from app.conversion.core import (
     BRICK_CATALOGUE,
+    HIGH_FIDELITY_MAX_PARTS,
+    HIGH_FIDELITY_V8,
     SURFACE_GRID_V6_SHAPE_AWARE,
     SURFACE_GRID_V7_CONNECTIVITY_AWARE,
 )
@@ -328,6 +330,7 @@ async def test_conversion_submission_pause_rejects_before_creating_a_job() -> No
         ("surface-grid-v4", "surface-grid-v4"),
         ("surface-grid-v6-shape-aware", "surface-grid-v6-shape-aware"),
         ("surface-grid-v7-connectivity-aware", "surface-grid-v7-connectivity-aware"),
+        (HIGH_FIDELITY_V8, HIGH_FIDELITY_V8),
     ],
 )
 async def test_conversion_request_persists_requested_algorithm_version(
@@ -339,7 +342,7 @@ async def test_conversion_request_persists_requested_algorithm_version(
     body = request_body()
     if algorithm_version is not None:
         body["algorithmVersion"] = algorithm_version
-    if algorithm_version == "surface-grid-v7-connectivity-aware":
+    if algorithm_version in (SURFACE_GRID_V7_CONNECTIVITY_AWARE, HIGH_FIDELITY_V8):
         body["maxParts"] = 24
 
     response = await client.post(
@@ -349,6 +352,23 @@ async def test_conversion_request_persists_requested_algorithm_version(
 
     assert response.status_code == 201
     assert repository.create_requests[0]["algorithm_version"] == expected_version
+    if algorithm_version == HIGH_FIDELITY_V8:
+        assert repository.create_requests[0]["max_parts"] == 24
+
+
+@pytest.mark.asyncio
+async def test_high_fidelity_requires_an_in_range_hard_cap(
+    api_context: tuple[httpx.AsyncClient, FakeConversionRepository],
+) -> None:
+    client, repository = api_context
+    body = {**request_body(), "algorithmVersion": HIGH_FIDELITY_V8}
+    for request in (body, {**body, "maxParts": HIGH_FIDELITY_MAX_PARTS + 1}):
+        response = await client.post(
+            "/api/v1/conversions", headers={"Idempotency-Key": "key"}, json=request
+        )
+        assert response.status_code == 422
+    assert not repository.create_requests
+    await client.aclose()
 
 
 @pytest.mark.asyncio
@@ -532,6 +552,65 @@ async def test_worker_uses_persisted_algorithm_version(algorithm_version: str) -
 
     output = json.loads(blob.uploads[0][1])
     assert output["metadata"]["algorithmVersion"] == algorithm_version
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("cap", [1, HIGH_FIDELITY_MAX_PARTS])
+async def test_high_fidelity_worker_publishes_only_an_audited_complete_model(cap: int) -> None:
+    content = box_glb()
+    repository = FakeConversionRepository()
+    job = worker_job(content, algorithm_version=HIGH_FIDELITY_V8, max_parts=cap)
+    repository.worker_job = job
+    blob = FakeBlobStorage(content)
+    await ConversionJobProcessor(repository=repository, blob_storage=blob).process(
+        job_id=job.conversion.job.id,
+        owner_id=OWNER_ID,
+        attempt_id=uuid4(),
+    )
+    if cap == 1:
+        assert [failure[0] for failure in repository.failures] == ["conversion_failed"]
+        assert not blob.uploads
+        return
+    assert repository.succeeded == 1
+    payload = json.loads(blob.uploads[0][1])
+    meta = payload["metadata"]
+    assert meta["algorithmVersion"] == HIGH_FIDELITY_V8
+    assert meta["placementRepresentation"] == "canonical-upright-v1"
+    assert meta["maxParts"] == cap
+    assert meta["highFidelity"]["cavityExceptions"] == 0
+    assert meta["highFidelity"]["foundationParts"] > 0
+    assert meta["buildability"]["unsupportedPlacements"] == 0
+    assert all(p["partColorVerified"] and p["geometryAsset"] for p in payload["placements"])
+    assert sorted(
+        index for step in payload["instructionSteps"] for index in step["placementIndices"]
+    ) == list(range(payload["partCount"]))
+
+
+@pytest.mark.asyncio
+async def test_high_fidelity_grid_limit_reports_safe_failure_without_publishing() -> None:
+    content = trimesh.creation.box(extents=(1.0, 4.0, 4.0)).export(file_type="glb")
+    assert isinstance(content, bytes)
+    repository = FakeConversionRepository()
+    job = worker_job(content, algorithm_version=HIGH_FIDELITY_V8, max_parts=HIGH_FIDELITY_MAX_PARTS)
+    repository.worker_job = job
+    blob = FakeBlobStorage(content)
+
+    await ConversionJobProcessor(repository=repository, blob_storage=blob).process(
+        job_id=job.conversion.job.id,
+        owner_id=OWNER_ID,
+        attempt_id=uuid4(),
+    )
+
+    assert repository.failures == [
+        (
+            "conversion_failed",
+            "This model exceeds a High Fidelity V8 processing limit. "
+            "Choose Classic V4 to try converting it.",
+        )
+    ]
+    assert not blob.uploads
+    assert not repository.created_outputs
+    assert repository.succeeded == 0
 
 
 @pytest.mark.asyncio
