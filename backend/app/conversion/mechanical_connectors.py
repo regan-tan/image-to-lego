@@ -1,7 +1,7 @@
 """Verified vertical stud-system metadata, separate from production buildability.
 
 The calibrated rectangular brick and plate family uses a trusted family rule.
-Part 4286 is the sole reviewed, curated exception. LDraw connector evidence
+Parts 4286 and 3037 are reviewed, curated exceptions. LDraw connector evidence
 remains source evidence and is never promoted automatically.
 """
 
@@ -78,6 +78,44 @@ class MechanicalConnectorValidationError(ValueError):
 
 _CURATED_CONNECTORS_BY_PART_ID = MappingProxyType(
     {
+        "88930": tuple(
+            MechanicalConnector(
+                (x, y, 0.0),
+                CanonicalDirection.NEGATIVE_Z,
+                MechanicalInterfaceKind.STUD_RECEIVER,
+                MechanicalProvenance.CURATED_VERIFIED,
+            )
+            for x in (0.5, 1.5, 2.5, 3.5)
+            for y in (0.5, 1.5)
+        ),
+        "93273": tuple(
+            MechanicalConnector(
+                (x, 0.5, 0.0),
+                CanonicalDirection.NEGATIVE_Z,
+                MechanicalInterfaceKind.STUD_RECEIVER,
+                MechanicalProvenance.CURATED_VERIFIED,
+            )
+            for x in (0.5, 3.5)
+        ),
+        "3037": tuple(
+            MechanicalConnector(
+                (x, 1.5, 3.0),
+                CanonicalDirection.POSITIVE_Z,
+                MechanicalInterfaceKind.MALE_STUD,
+                MechanicalProvenance.SOURCE_BACKED,
+            )
+            for x in (0.5, 1.5, 2.5, 3.5)
+        )
+        + tuple(
+            MechanicalConnector(
+                (x, y, 0.0),
+                CanonicalDirection.NEGATIVE_Z,
+                MechanicalInterfaceKind.STUD_RECEIVER,
+                MechanicalProvenance.CURATED_VERIFIED,
+            )
+            for x in (0.5, 1.5, 2.5, 3.5)
+            for y in (0.5, 1.5)
+        ),
         "4286": (
             MechanicalConnector(
                 (2.5, 0.5, 3.0),
@@ -103,7 +141,7 @@ _CURATED_CONNECTORS_BY_PART_ID = MappingProxyType(
                 MechanicalInterfaceKind.STUD_RECEIVER,
                 MechanicalProvenance.CURATED_VERIFIED,
             ),
-        )
+        ),
     }
 )
 
@@ -214,9 +252,12 @@ def mechanical_connector_report(
             for connector in connectors
         ),
         "topProvenance": next(
-            connector.provenance.value
-            for connector in connectors
-            if connector.interface_kind == MechanicalInterfaceKind.MALE_STUD
+            (
+                connector.provenance.value
+                for connector in connectors
+                if connector.interface_kind == MechanicalInterfaceKind.MALE_STUD
+            ),
+            None,
         ),
         "receiverProvenance": next(
             connector.provenance.value

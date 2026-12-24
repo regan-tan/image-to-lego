@@ -270,10 +270,12 @@ def patch_gain(
     removed: set[int],
     added: tuple[Placement, ...],
     evidence_frames: tuple[dict[str, View], ...],
+    *,
+    triangles: Callable[[Placement], np.ndarray] = _triangles,
 ) -> tuple[float, int, list[float]]:
     """Score the exact changed visible rays, including disclosed occluded stock."""
-    before_parts = [_triangles(index.placements[i]) for i in sorted(removed)]
-    after_parts = [_triangles(p) for p in added]
+    before_parts = [triangles(index.placements[i]) for i in sorted(removed)]
+    after_parts = [triangles(p) for p in added]
     changed_mesh = np.concatenate((*before_parts, *after_parts))
     low = np.maximum(0, np.floor(changed_mesh.min(axis=(0, 1)) / CELL_MM).astype(int) - 1)
     high = np.ceil(changed_mesh.max(axis=(0, 1)) / CELL_MM).astype(int) + 1
@@ -292,7 +294,7 @@ def patch_gain(
             )
             retained_ids = np.unique(index.owners[slab]).tolist()
             retained = [
-                _triangles(index.placements[i]) for i in retained_ids if i >= 0 and i not in removed
+                triangles(index.placements[i]) for i in retained_ids if i >= 0 and i not in removed
             ]
             base = rasterize(np.concatenate(retained), camera).depth if retained else -np.inf
             old = (

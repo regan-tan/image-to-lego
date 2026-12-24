@@ -8,7 +8,9 @@ and can recognize the standard rectangular brick/plate stud grid.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from json import loads
 from math import isclose
+from pathlib import Path
 from types import MappingProxyType
 from typing import Literal
 
@@ -18,6 +20,15 @@ STANDARD_STUD_GRID_TOLERANCE = 1e-6
 
 Point3 = tuple[float, float, float]
 LongAxis = Literal["x", "z"]
+
+# Offsets restore source-frame coordinates after the visual importer rebases minima.
+_VISUAL_OFFSETS = loads(Path(__file__).with_name("reviewed_visual_offsets.json").read_text())
+
+
+def visual_offset(part_id: str) -> Point3:
+    """Return the reviewed local offset; historical assets retain their existing origin."""
+    values = _VISUAL_OFFSETS.get(part_id, (0.0, 0.0, 0.0))
+    return (float(values[0]), float(values[1]), float(values[2]))
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +52,14 @@ class LDrawSourceFrame:
 
 _LDRAW_SOURCE_FRAMES = (
     LDrawSourceFrame("3001", "3001", "x", (2.0, 1.0, 3.0)),
+    LDrawSourceFrame("3009", "3009", "x", (3.0, 0.5, 3.0)),
+    LDrawSourceFrame("3008", "3008", "x", (4.0, 0.5, 3.0)),
+    LDrawSourceFrame("2456", "2456", "x", (3.0, 1.0, 3.0)),
+    LDrawSourceFrame("3007", "3007", "x", (4.0, 1.0, 3.0)),
+    LDrawSourceFrame("3666", "3666", "x", (3.0, 0.5, 1.0)),
+    LDrawSourceFrame("3460", "3460", "x", (4.0, 0.5, 1.0)),
+    LDrawSourceFrame("3795", "3795", "x", (3.0, 1.0, 1.0)),
+    LDrawSourceFrame("3034", "3034", "x", (4.0, 1.0, 1.0)),
     LDrawSourceFrame("3002", "3002", "x", (1.5, 1.0, 3.0)),
     LDrawSourceFrame("3003", "3003", "x", (1.0, 1.0, 3.0)),
     LDrawSourceFrame("3004", "3004", "x", (1.0, 0.5, 3.0)),
@@ -60,6 +79,31 @@ _LDRAW_SOURCE_FRAMES = (
     LDrawSourceFrame("15068", "15068", "x", (1.0, 1.0, 2.0)),
     LDrawSourceFrame("41769", "41769a", "z", (2.0, 1.0, 1.0)),
     LDrawSourceFrame("41770", "41770a", "z", (2.0, 1.0, 1.0)),
+    LDrawSourceFrame("54200", "54200", "z", (0.5, 0.5, 0.0)),
+    LDrawSourceFrame("3039", "3039", "z", (1.5, 1.0, 3.0)),
+    LDrawSourceFrame("3037", "3037", "x", (2.0, 1.5, 3.0)),
+    LDrawSourceFrame("3298", "3298", "z", (2.5, 1.0, 3.0)),
+    LDrawSourceFrame("50950", "50950", "z", (1.5, 0.5, 3.0)),
+    LDrawSourceFrame("93606", "93606", "z", (2.0, 1.0, 3.0)),
+    LDrawSourceFrame("93273", "93273", "z", (2.0, 0.5, 0.0)),
+    LDrawSourceFrame("88930", "88930", "x", (2.0, 1.0, 0.0)),
+    LDrawSourceFrame("24299", "24299", "x", (1.0, 1.0, 1.0)),
+    LDrawSourceFrame("24307", "24307", "x", (1.0, 1.0, 1.0)),
+    LDrawSourceFrame("3941", "3941", "x", (1.0, 1.0, 3.0)),
+    LDrawSourceFrame("4032", "4032a", "x", (1.0, 1.0, 1.0)),
+    LDrawSourceFrame("3070b", "3070b", "x", (0.5, 0.5, 1.0)),
+    LDrawSourceFrame("6141", "6141", "x", (0.5, 0.5, 1.0)),
+    LDrawSourceFrame("3062b", "3062b", "x", (0.5, 0.5, 3.0)),
+    LDrawSourceFrame("30357", "30357", "x", (0.5, 0.5, 1.0)),
+    LDrawSourceFrame("43722", "43722a", "z", (1.5, 1.0, 1.0)),
+    LDrawSourceFrame("43723", "43723a", "z", (1.5, 1.0, 1.0)),
+    LDrawSourceFrame("3068b", "3068b", "x", (1.0, 1.0, 1.0)),
+    LDrawSourceFrame("3069b", "3069b", "x", (1.0, 0.5, 1.0)),
+    LDrawSourceFrame("14769", "14769", "x", (1.0, 1.0, 1.0)),
+    LDrawSourceFrame("3063b", "3063b", "x", (0.5, 1.5, 3.0)),
+    LDrawSourceFrame("3747b", "3747b", "z", (2.5, 1.0, 3.0)),
+    LDrawSourceFrame("60474", "60474", "x", (2.0, 2.0, 1.0)),
+    LDrawSourceFrame("98138", "98138", "x", (0.5, 0.5, 1.0)),
 )
 
 LDRAW_SOURCE_FRAME_BY_PART_ID = MappingProxyType(
