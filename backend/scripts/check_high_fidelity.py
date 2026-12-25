@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from app.conversion import core
 from app.conversion.experimental_assembly import Assembly, HistoricalProtection, Work
 from app.conversion.geometry_first_v8 import classify_volume, prepare_source
-from app.conversion.high_fidelity import MAX_SAMPLING_WORK
+from app.conversion.high_fidelity import MAX_SAMPLING_WORK, plan_construction
 from app.conversion.part_catalogue import PART_BY_ID
 from app.conversion.physical_geometry import colliding_placement_pairs
 from app.conversion.v8_inspection import canonical_glb_export
@@ -25,7 +25,6 @@ from app.conversion.v83_palette import PALETTE
 from app.conversion.v83_refinement import _loss
 from app.conversion.v83_surface import COLOR_DISTANCE_MM, ORTHOGRAPHIC_VIEWS, delta_e, lab
 from app.conversion.v85_foundation import FOUNDATION_HEIGHT, build_foundation, lift
-from app.conversion.v812_planning import adaptive_shell, measure_features
 from app.workers.conversion_worker import serialize_lego_model
 from scripts.export_canonical_glb import readback
 from scripts.run_geometry_first_v89 import _peak_working_set_bytes
@@ -38,9 +37,11 @@ def write(path: Path, value: object) -> None:
 
 
 def audit_high_fidelity(raw: bytes, model: core.LegoModel, cap: int) -> dict:
-    source = prepare_source(raw, width_studs=model.metadata.grid_size.width_studs)
+    source = prepare_source(
+        raw, width_studs=model.metadata.grid_size.width_studs, source_color=True
+    )
     volume = classify_volume(source, MAX_SAMPLING_WORK)
-    shell, permission, _ = adaptive_shell(volume, measure_features(source, volume))
+    shell, permission = plan_construction(source, volume)
     subject = tuple(
         lift(p, -FOUNDATION_HEIGHT) for p in model.placements if p.position.z >= FOUNDATION_HEIGHT
     )

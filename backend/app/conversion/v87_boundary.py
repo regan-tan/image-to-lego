@@ -1,5 +1,6 @@
 """Sparse, unsigned triangle evidence for the offline V8.7 boundary pass."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import product
 
@@ -49,6 +50,48 @@ def _intersects(triangles: np.ndarray, centers: np.ndarray) -> np.ndarray:
     ).all(axis=1)
 
 
+def _intersection_batches(
+    triangles: np.ndarray,
+    shape: tuple[int, ...],
+    nondegenerate: np.ndarray,
+    max_operations: int,
+) -> tuple[int, Iterator[tuple[np.ndarray, np.ndarray]]]:
+    low = np.maximum(0, np.floor((triangles.min(axis=1) - TOLERANCE_MM) / CELL_MM)).astype(int)
+    high = np.minimum(
+        np.asarray(shape) - 1, np.floor((triangles.max(axis=1) + TOLERANCE_MM) / CELL_MM)
+    ).astype(int)
+    lengths = np.maximum(0, high - low + 1)
+    lengths[~nondegenerate] = 0
+    ends = np.cumsum(np.prod(lengths, axis=1))
+    operations = int(ends[-1]) if len(ends) else 0
+    if operations > max_operations:
+        raise ResourceExhausted("Boundary triangle/cell operation limit.")
+
+    def batches() -> Iterator[tuple[np.ndarray, np.ndarray]]:
+        for start in range(0, operations, PAIR_BATCH):
+            indices = np.arange(start, min(start + PAIR_BATCH, operations))
+            faces = np.searchsorted(ends, indices, side="right")
+            offset = indices - np.where(faces > 0, ends[faces - 1], 0)
+            _, dy, dz = lengths[faces].T
+            offsets = np.column_stack((offset // (dy * dz), offset // dz % dy, offset % dz))
+            cells = low[faces] + offsets
+            intersects = _intersects(triangles[faces], (cells + 0.5) * CELL_MM)
+            yield cells[intersects], faces[intersects]
+
+    return operations, batches()
+
+
+def surface_cells(triangles: np.ndarray, shape: tuple[int, ...], max_operations: int) -> np.ndarray:
+    """Mark only cells touched by a non-degenerate source triangle."""
+    _, batches = _intersection_batches(
+        triangles, shape, face_normals(triangles).any(axis=1), max_operations
+    )
+    surface = np.zeros(shape, dtype=bool)
+    for cells, _ in batches:
+        surface[tuple(cells.T)] = True
+    return surface
+
+
 def boundary_evidence(
     triangles: np.ndarray,
     requested: np.ndarray,
@@ -61,27 +104,13 @@ def boundary_evidence(
     Samples only claim the closest point among this bounded set. No hit is
     represented by face -1 and NaN coordinates, distance and normal.
     """
-    shape = requested.shape
     normals = face_normals(triangles)
-    low = np.maximum(0, np.floor((triangles.min(axis=1) - TOLERANCE_MM) / CELL_MM)).astype(int)
-    high = np.minimum(
-        np.asarray(shape) - 1, np.floor((triangles.max(axis=1) + TOLERANCE_MM) / CELL_MM)
-    ).astype(int)
-    lengths = np.maximum(0, high - low + 1)
-    lengths[~normals.any(axis=1)] = 0
-    ends = np.cumsum(np.prod(lengths, axis=1))
-    operations = int(ends[-1]) if len(ends) else 0
-    if operations > max_operations:
-        raise ResourceExhausted("Boundary triangle/cell operation limit.")
+    operations, batches = _intersection_batches(
+        triangles, requested.shape, normals.any(axis=1), max_operations
+    )
     bins: dict[tuple[int, ...], list[int]] = {}
-    for start in range(0, operations, PAIR_BATCH):
-        indices = np.arange(start, min(start + PAIR_BATCH, operations))
-        faces = np.searchsorted(ends, indices, side="right")
-        offset = indices - np.where(faces > 0, ends[faces - 1], 0)
-        _, dy, dz = lengths[faces].T
-        cells = low[faces] + np.column_stack((offset // (dy * dz), offset // dz % dy, offset % dz))
-        intersects = _intersects(triangles[faces], (cells + 0.5) * CELL_MM)
-        for cell, face in zip(cells[intersects].tolist(), faces[intersects].tolist(), strict=True):
+    for cells, faces in batches:
+        for cell, face in zip(cells.tolist(), faces.tolist(), strict=True):
             bins.setdefault(tuple(cell), []).append(face)
 
     # Include true crossings missed by the historical centre scanlines.
