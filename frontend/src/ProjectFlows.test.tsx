@@ -596,6 +596,32 @@ describe("project flows", () => {
     });
   });
 
+  it("submits V8 at its fixed detail with an explicit bounded maximum", async () => {
+    const api = installFakeApi({
+      project: projectDetail({
+        status: "model_ready",
+        sourceImage: READY_SOURCE_IMAGE,
+        latestReconstruction: reconstruction("succeeded"),
+      }),
+    });
+    renderApp(`/projects/${PROJECT_ID}`);
+
+    fireEvent.click(await screen.findByRole("radio", { name: /High fidelity/ }));
+    const maximum = screen.getByRole("spinbutton", { name: "Maximum parts" });
+    expect(maximum).toHaveValue(2500);
+    fireEvent.change(maximum, { target: { value: "2501" } });
+    expect(screen.getByRole("button", { name: "Convert to LEGO" })).toBeDisabled();
+
+    fireEvent.change(maximum, { target: { value: "2200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Convert to LEGO" }));
+    await waitFor(() => expect(api.posts("/api/v1/conversions")).toHaveLength(1));
+    expect(conversionRequestBody(api.posts("/api/v1/conversions")[0]?.init)).toMatchObject({
+      algorithmVersion: "geometry-first-v8-high-fidelity",
+      targetParts: 2200,
+      maxParts: 2200,
+    });
+  });
+
   it("labels V7 as experimental and preserves its submitted settings after controls change", async () => {
     const api = installFakeApi({
       project: projectDetail({

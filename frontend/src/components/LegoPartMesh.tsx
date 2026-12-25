@@ -1,8 +1,11 @@
 import { Edges } from "@react-three/drei";
+import { DoubleSide } from "three";
 
 import type { PlacementBuildStage } from "../legoBuildInstructions";
 import {
-  generatedPartRenderGeometry,
+  sharedPartRenderGeometry,
+  placementRenderOffset,
+  isSpecialisedPlacement,
   placementRenderGeometry,
   rectangularStudRenderPositions,
   STUD_HEIGHT_UNITS,
@@ -23,17 +26,14 @@ interface LegoPartMeshProps {
 export function LegoPartMesh({ model, placement, stage }: LegoPartMeshProps) {
   const isPreviousStep = stage === "previous";
   const isCurrentStep = stage === "current";
-  const generatedGeometry = generatedPartRenderGeometry(placement, model);
+  const generatedGeometry = sharedPartRenderGeometry(placement, model.metadata.placementRepresentation);
   const color = placement.colorHex ?? legoColorHex(placement.color);
   const opacity = isPreviousStep ? 0.38 : 1;
 
   if (generatedGeometry !== null) {
     return (
-      <mesh castShadow receiveShadow>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[generatedGeometry.vertices, 3]} />
-          <bufferAttribute attach="index" args={[generatedGeometry.indices, 1]} />
-        </bufferGeometry>
+      <mesh position={placementRenderOffset(placement, model)} castShadow receiveShadow>
+        <primitive object={generatedGeometry} attach="geometry" dispose={null} />
         <LegoMaterial color={color} isCurrentStep={isCurrentStep} opacity={opacity} />
         <PieceOutline opacity={opacity} />
       </mesh>
@@ -41,6 +41,12 @@ export function LegoPartMesh({ model, placement, stage }: LegoPartMeshProps) {
   }
 
   const brick = placementRenderGeometry(placement, model);
+  if (isSpecialisedPlacement(placement)) {
+    return <mesh position={brick.center}>
+      <boxGeometry args={brick.size} />
+      <meshBasicMaterial color="#d97706" wireframe />
+    </mesh>;
+  }
   const studs = rectangularStudRenderPositions(placement, model);
   return (
     <group>
@@ -70,6 +76,7 @@ function LegoMaterial({ color, isCurrentStep, opacity }: { color: string; isCurr
       transparent={opacity < 1}
       opacity={opacity}
       depthWrite={opacity === 1}
+      side={DoubleSide}
     />
   );
 }

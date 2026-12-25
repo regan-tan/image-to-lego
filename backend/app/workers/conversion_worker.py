@@ -31,13 +31,16 @@ from app.conversion import (
 )
 from app.conversion.colors import COLORS_BY_ID
 from app.conversion.core import (
+    HIGH_FIDELITY_V8,
     MAX_INPUT_BYTES,
     SURFACE_GRID_V4,
     SURFACE_GRID_V5_RELIABLE,
     SURFACE_GRID_V6_SHAPE_AWARE,
     SURFACE_GRID_V7_CONNECTIVITY_AWARE,
 )
+from app.conversion.geometry_first_v8 import ResourceExhausted
 from app.conversion.part_catalogue import PART_COLOR_VERIFICATION_VERSION
+from app.conversion.v83_palette import PALETTE_VERSION, REFINEMENT_COLORS_BY_KEY, verified
 from app.core.config import Settings, get_settings
 from app.domain.artifacts import ArtifactStatus
 from app.domain.jobs import JobStatus, WorkerConversionJob
@@ -144,6 +147,7 @@ class ConversionJobProcessor:
                     ),
                 )
             )
+            content = await self._execution_gate.run(lambda: serialize_lego_model(model))
         except ConversionError as error:
             reason = " ".join(str(error).split())
             logger.warning(
@@ -154,15 +158,20 @@ class ConversionJobProcessor:
                 if reason
                 else type(error).__name__,
             )
+            message = "The reconstructed model could not be converted to LEGO."
+            if isinstance(error, ResourceExhausted):
+                message = (
+                    "This model exceeds a High Fidelity V8 processing limit. "
+                    "Choose Classic V4 to try converting it."
+                )
             await self._fail(
                 worker_job,
                 attempt_id=attempt_id,
                 code="conversion_failed",
-                message="The reconstructed model could not be converted to LEGO.",
+                message=message,
             )
             return
 
-        content = await self._execution_gate.run(lambda: serialize_lego_model(model))
         sha256 = hashlib.sha256(content).hexdigest()
         blob_name = (
             f"projects/{worker_job.conversion.job.project_id}/conversions/"
@@ -293,7 +302,9 @@ def serialize_lego_model(model: LegoModel) -> bytes:
     # surface-grid-v3 uses its historical one-plate grid representation for bricks.
     # Its part IDs remain useful inventory context, but its geometry is not a
     # manufactured-part representation and must not be exported for sourcing.
+    high_fidelity = model.metadata.algorithm_version == HIGH_FIDELITY_V8
     catalogue_geometry_verified = model.metadata.algorithm_version in {
+        HIGH_FIDELITY_V8,
         SURFACE_GRID_V4,
         SURFACE_GRID_V5_RELIABLE,
         SURFACE_GRID_V6_SHAPE_AWARE,
@@ -365,6 +376,21 @@ def serialize_lego_model(model: LegoModel) -> bytes:
     }
     if catalogue_geometry_verified:
         metadata["partColorVerificationVersion"] = PART_COLOR_VERIFICATION_VERSION
+    if high_fidelity:
+        stats = model.metadata.high_fidelity
+        if stats is None:
+            raise ConversionError("High-fidelity conversion did not provide assembly diagnostics.")
+        metadata.update(
+            placementRepresentation="canonical-upright-v1",
+            partColorVerificationVersion=PALETTE_VERSION,
+            maxParts=stats.max_parts,
+            highFidelity={
+                "targetCells": stats.target_cells,
+                "missingTargetCells": stats.missing_target_cells,
+                "foundationParts": stats.foundation_parts,
+                "cavityExceptions": 0,
+            },
+        )
     diagnostics = model.metadata.diagnostics
     if diagnostics is not None and diagnostics.requested_max_parts is not None:
         metadata["maxParts"] = diagnostics.requested_max_parts
@@ -443,7 +469,12 @@ def serialize_lego_model(model: LegoModel) -> bytes:
                 "partId": placement.brick_type.part_id,
                 "partName": placement.brick_type.name,
                 "shape": placement.brick_type.shape,
-                "geometryAsset": placement.brick_type.geometry_asset,
+                "geometryAsset": (
+                    placement.brick_type.part_id
+                    if high_fidelity
+                    else placement.brick_type.geometry_asset
+                ),
+                **({"ldrawId": placement.brick_type.ldraw_id} if high_fidelity else {}),
                 "dimensions": {
                     "lengthStuds": placement.brick_type.dimensions.length_studs,
                     "widthStuds": placement.brick_type.dimensions.width_studs,
@@ -462,11 +493,19 @@ def serialize_lego_model(model: LegoModel) -> bytes:
                 "externalIds": {
                     "bricklink": {
                         "partId": placement.brick_type.bricklink_id,
-                        "colorId": _bricklink_color_id(placement.color_id),
+                        "colorId": (
+                            REFINEMENT_COLORS_BY_KEY[placement.color].bricklink_color_id
+                            if high_fidelity
+                            else _bricklink_color_id(placement.color_id)
+                        ),
                     }
                 },
-                "partColorVerified": catalogue_geometry_verified
-                and placement.brick_type.supports_color_id(placement.color_id or ""),
+                "partColorVerified": (
+                    verified(placement.brick_type, REFINEMENT_COLORS_BY_KEY[placement.color])
+                    if high_fidelity
+                    else catalogue_geometry_verified
+                    and placement.brick_type.supports_color_id(placement.color_id or "")
+                ),
             }
             for placement in ordered_placements
         ],

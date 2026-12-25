@@ -58,6 +58,19 @@ describe("placementRenderGeometry", () => {
     );
   });
 
+  it("renders existing conventional assets for canonical V8 placements", () => {
+    const placement = {
+      brickType: "plate_1x1", partId: "3024", geometryAsset: "3024",
+      dimensions: { lengthStuds: 1, widthStuds: 1, heightPlates: 1 },
+      position: { x: 1, y: 2, z: 3 }, orientationDegrees: 90 as const, color: "black",
+    };
+    const canonical = {
+      ...model, metadata: { ...model.metadata, placementRepresentation: "canonical-upright-v1" as const },
+    };
+    expect(generatedPartRenderGeometry(placement, canonical)).not.toBeNull();
+    expect(generatedPartRenderGeometry(placement, model)).toBeNull();
+  });
+
   it("accepts legacy brick-height artifacts", () => {
     expect(legoModelSchema.parse(model)).toEqual(model);
   });

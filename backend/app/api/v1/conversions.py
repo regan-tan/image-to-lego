@@ -31,6 +31,7 @@ class CreateConversionRequest(BaseModel):
         "surface-grid-v5-reliable",
         "surface-grid-v6-shape-aware",
         "surface-grid-v7-connectivity-aware",
+        "geometry-first-v8-high-fidelity",
     ] = Field(
         default="surface-grid-v4",
         alias="algorithmVersion",

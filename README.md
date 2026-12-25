@@ -25,7 +25,7 @@ The main technical challenge is **not merely converting mesh vertices into cubes
 | Accounts and projects | Supabase Auth (email/password, Google and GitHub), verified FastAPI sessions, private project CRUD, project status and history |
 | Image ingestion | Browser-to-Azure Blob direct upload using scoped, short-lived SAS; server-side metadata confirmation; downstream byte/hash validation |
 | 3D generation | Queued, idempotent `fal-ai/trellis` reconstruction; generation worker polls the provider and stores a canonical private GLB |
-| LEGO conversion | Deterministic GLB conversion with V3–V7 API routing; V4, V6 and opt-in V7 selectable in the browser |
+| LEGO conversion | Deterministic GLB conversion with Classic V4, Reliable V6, Experimental Connectivity V7 and opt-in High Fidelity V8 in the browser |
 | Results | Interactive reconstructed-model and LEGO viewers, parts list, verified-pair sourcing CSV, versioned build instructions, GLB/JSON downloads |
 | Credits | Server-authoritative starter balance, job charges/refunds, owner-scoped balance/history, and a profile-linked header badge |
 | Platform | FastAPI, PostgreSQL, Azure Blob, Service Bus, ACI workers, App Service API, Container Apps frontend, managed identities and Key Vault |
@@ -171,12 +171,21 @@ flowchart LR
 | `surface-grid-v5-reliable` | Explicit API mode | Adds a hard-cap approach, protected-empty-space logic and bounded reliability safeguards |
 | `surface-grid-v6-shape-aware` | **Reliable V6** UI | Builds on V5 and evaluates bounded legal 4286 slope substitutions; otherwise retains the reliable baseline |
 | `surface-grid-v7-connectivity-aware` | **Experimental connectivity V7** UI | Attempts bounded connection-aware optimization and validates the completed proposal; rejects/falls back when its acceptance checks fail |
+| `geometry-first-v8-high-fidelity` | **High fidelity V8** UI and API | Builds a 32-stud-wide adaptive shell and grounded foundation, with a required maximum of 1–2,500 parts and an independent assembly audit |
 
 The UI offers **Simple (100)**, **Balanced (300)** and **Detailed (600)** as *preferred detail targets*. The **UI** requires `maxParts` for V6 and V7; the **API** permits V5/V6 to omit it, while V7 requires it. When supplied, `maxParts` is a hard limit. The internal lattice and solver-budget safeguards can make higher requested detail ineffective or computationally costly; **a request for 600 parts is not a promise that 600 parts will be produced**.
+
+High fidelity uses its fixed width and the specified maximum, including the foundation. A failed construction or audit fails the conversion job. See the local evaluation and Windows commands in the [high-fidelity integration report](docs/testing/high-fidelity-integration.md).
 
 ### Real parts, source geometry and physical constraints
 
 The catalogue distinguishes **part identity**, **render/shape geometry**, **allowed orientations**, **manufactured colour combinations**, and **fitter eligibility**. Rectangular bricks/plates and the supported 4286 slope are active in the fitting paths. Geometry research also covers parts **41769/41770** (wedge plates) and **15068** (curved slope), but catalogue membership or rendering support **does not mean** those parts are generally eligible for production fitting. See [catalogue policy](lego_catalogue/README.md), [geometry assets](part_geometry/README.md), and [mechanical connector contract](docs/architecture/mechanical-connector-metadata.md).
+
+[Catalogue Milestone 5A](docs/testing/expanded-lego-catalogue-milestone-5a.md) adds a separate, default-disabled offline local reconstruction adapter for **54200, 3039 and 3298**, with controlled installations under reviewed nominal mechanical contracts. **50950 remains blocked**. Production routing and historical fitter eligibility are unchanged; exact mould/colour mechanics and principal-model fidelity remain unverified.
+
+[Milestone 6A.1](docs/testing/expanded-lego-catalogue-milestone-6a1.md) adds an explicit mixed-stock option for reviewed retained **3040b and 4286** bodies, including bounded whole-owner replacement. It preserves M5A defaults and the scoring objective. Authored visual measurements are reported separately from conservative-body scores; curved historical stock and specialised-to-specialised mating remain blocked.
+
+[Milestone 6A.C](docs/testing/expanded-lego-catalogue-milestone-6ac.md) extends the offline mixed/indexed adapters to retained **11477** stock with a source-reviewed continuous body and scoped low-row receiver. Curved-owner removal, 15068/50950 compatibility and specialised-to-specialised mating remain blocked. Historical fitting, scoring, assets and production admission are unchanged. The real-model pilot is prepared, not executed.
 
 `stud-connectivity-v1` measures selected **vertical stud-to-underside contacts** for evaluated rectangular parts. `vertical-insertion-v1` analyzes a restricted straight-down insertion condition; `build-guide-v2` derives ordered steps and reports unresolved cases. These diagnostics do **not** establish clutch strength, gravity stability, collision-free hand assembly, accessibility from every direction, or official LEGO instruction quality. Slopes and other unevaluated shapes must not be silently counted as mechanically verified.
 

@@ -46,6 +46,15 @@ wedges do not become support consumers or producers. The complete final model
 is checked with `stud-connectivity-v1`; its public semantics and version remain
 unchanged.
 
+The opt-in `geometry-first-v8-high-fidelity` mode uses the same versioned
+request, durable conversion run, worker and canonical JSON artifact. The
+converter builds an adaptive shell and ground foundation from the input GLB,
+checks oriented candidate bodies and studs against a freshly derived cavity
+mask, and independently audits the final assembly. Construction and audit
+limits are part of this mode's contract and the worker publishes only after
+they pass. The canonical upright marker selects reviewed authored geometry in
+the existing viewer. [Local verification and limits](../testing/high-fidelity-integration.md)
+
 Runtime dependencies point inward:
 
 ```text

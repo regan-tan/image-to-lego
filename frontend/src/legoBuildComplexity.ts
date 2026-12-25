@@ -15,11 +15,14 @@ export const BUILD_COMPLEXITY_PRESETS: readonly BuildComplexityPreset[] = [
 
 export const DEFAULT_BUILD_COMPLEXITY: BuildComplexity = "balanced";
 export const MAX_CONVERSION_PARTS = 10_000;
+export const HIGH_FIDELITY_MAX_PARTS = 2500;
+export const HIGH_FIDELITY_CONVERSION = "geometry-first-v8-high-fidelity";
 
 export type ConversionAlgorithmVersion =
   | "surface-grid-v4"
   | "surface-grid-v6-shape-aware"
-  | "surface-grid-v7-connectivity-aware";
+  | "surface-grid-v7-connectivity-aware"
+  | typeof HIGH_FIDELITY_CONVERSION;
 
 export interface ConversionMode {
   algorithmVersion: ConversionAlgorithmVersion;
@@ -45,6 +48,12 @@ export const CONVERSION_MODES: readonly ConversionMode[] = [
     algorithmVersion: "surface-grid-v7-connectivity-aware",
     label: "Experimental connectivity — V7",
     description: "May improve stud-connected components, takes longer, and can return a V6-equivalent result.",
+    requiresMaxParts: true,
+  },
+  {
+    algorithmVersion: HIGH_FIDELITY_CONVERSION,
+    label: "High fidelity — V8",
+    description: "Reconstructs at 32 studs wide with source colours and an audited foundation.",
     requiresMaxParts: true,
   },
 ];

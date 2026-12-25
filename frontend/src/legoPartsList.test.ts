@@ -54,6 +54,16 @@ describe("createLegoPartsList", () => {
   it("detects a part count mismatch", () => {
     expect(createLegoPartsList(model([placement()], 2))).toEqual({ valid: false });
   });
+
+  it("rejects inconsistent metadata for repeated identities without losing the count", () => {
+    const placements = [placement({ partColorVerified: true }), placement({
+      dimensions: { lengthStuds: 1, widthStuds: 4, heightPlates: 3 },
+      partColorVerified: true,
+    })];
+    const groups = aggregateLegoPlacements(placements);
+    expect(groups).toEqual([expect.objectContaining({ quantity: 2, metadataConflict: true, partColorVerified: false })]);
+    expect(createLegoPartsList(model(placements))).toEqual({ valid: false });
+  });
 });
 
 describe("aggregateLegoPlacements", () => {
@@ -211,6 +221,22 @@ describe("purchase-ready algorithm compatibility", () => {
 
     expect(result.parts).toEqual([]);
     expect(result.unresolvedParts[0]?.reason).toBe("unsupported_algorithm_version");
+  });
+
+  it("exports only verified High Fidelity V8 parts with the canonical representation", () => {
+    const canonical = { ...verifiedPart(), placementRepresentation: "canonical-upright-v1" as const };
+    const result = createPurchaseReadyPartsList(
+      [canonical, verifiedPart(), { ...canonical, partColorVerified: false }],
+      "geometry-first-v8-high-fidelity",
+      verificationVersion,
+    );
+
+    expect(result.parts).toEqual([expect.objectContaining({ partId: "3001", quantity: 2 })]);
+    expect(result.unresolvedParts.map(({ reason }) => reason)).toEqual([
+      "unsupported_algorithm_version",
+      "unverified_part_color",
+    ]);
+    expect(serializePurchaseReadyPartsCsv(result.parts)).toContain("3001,3001,ldraw:4,5,2");
   });
 });
 

@@ -18,6 +18,10 @@ MAX_PARTS = 10_000
 DEFAULT_MAX_OPERATIONS = 2_000_000
 
 
+class CandidateProtectionLimit(Exception):
+    """Opt-in candidate protection exhausted its bounded work."""
+
+
 @dataclass(frozen=True, slots=True)
 class PackingResult:
     placements: tuple[core.BrickPlacement, ...]
@@ -70,6 +74,7 @@ def structural_parts() -> tuple[LegoPart, ...]:
 def pack_volume(
     target: np.ndarray,
     *,
+    color_key: str = DEFAULT_COLOR,
     max_parts: int = MAX_PARTS,
     max_operations: int = DEFAULT_MAX_OPERATIONS,
     permission: np.ndarray | None = None,
@@ -78,6 +83,7 @@ def pack_volume(
     reserved: tuple[core.BrickPlacement, ...] = (),
     geometry_scorer: Callable[[core.BrickPlacement], float] | None = None,
     placement_accepted: Callable[[core.BrickPlacement], None] | None = None,
+    candidate_allowed: Callable[[core.BrickPlacement], bool] | None = None,
 ) -> PackingResult:
     """Cover cells bottom-up. Each anchor looks at a bounded set of rectangles."""
     if not 0 < max_parts <= MAX_PARTS or max_operations <= 0:
@@ -85,7 +91,9 @@ def pack_volume(
             f"Use a part cap from 1 to {MAX_PARTS} and positive work limits."
         )
     parts = structural_parts()
-    color = COLORS_BY_KEY[DEFAULT_COLOR]
+    color = COLORS_BY_KEY.get(color_key)
+    if color is None or any(not part.supports_color_id(color.color_id) for part in parts):
+        raise ValueError("Colour is not verified for the selected stock.")
     shapes = sorted(
         (
             (part, rotation, dx, dy, part.height_plates)
@@ -227,6 +235,26 @@ def pack_volume(
                             contacts = int(np.count_nonzero(contact_mask))
                             if not contacts:
                                 continue
+                            if candidate_allowed is not None:
+                                candidate = core.BrickPlacement(
+                                    part,
+                                    core.GridPosition(lx, ly, z),
+                                    rotation,
+                                    color.key,
+                                    color.color_id,
+                                    color.name,
+                                    color.hex,
+                                )
+                                try:
+                                    if not candidate_allowed(candidate):
+                                        continue
+                                except CandidateProtectionLimit:
+                                    return PackingResult(
+                                        tuple(placements),
+                                        operations,
+                                        "candidate protection limit",
+                                        tuple(constructed),
+                                    )
                             seams = 0
                             joins = 0
                             if below is not None:

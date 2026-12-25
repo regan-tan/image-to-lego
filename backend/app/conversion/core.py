@@ -43,6 +43,8 @@ SURFACE_GRID_V4 = "surface-grid-v4"
 SURFACE_GRID_V5_RELIABLE = "surface-grid-v5-reliable"
 SURFACE_GRID_V6_SHAPE_AWARE = "surface-grid-v6-shape-aware"
 SURFACE_GRID_V7_CONNECTIVITY_AWARE = "surface-grid-v7-connectivity-aware"
+HIGH_FIDELITY_V8 = "geometry-first-v8-high-fidelity"
+HIGH_FIDELITY_MAX_PARTS = 2500
 ALGORITHM_VERSION = SURFACE_GRID_V4
 OCCUPANCY_MODE = "surface"
 STUD_WIDTH_MM = 8.0
@@ -170,6 +172,15 @@ class AlgorithmMetadata:
     occupancy_mode: str
     fidelity: FidelityMetrics
     diagnostics: ConversionDiagnostics | None = None
+    high_fidelity: HighFidelityStats | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class HighFidelityStats:
+    max_parts: int
+    target_cells: int
+    missing_target_cells: int
+    foundation_parts: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -245,6 +256,10 @@ def convert_glb(glb_bytes: bytes, settings: ConversionSettings) -> LegoModel:
         )
 
         return convert_surface_grid_v7_connectivity_aware(glb_bytes, settings)
+    if settings.algorithm_version == HIGH_FIDELITY_V8:
+        from app.conversion.high_fidelity import convert_high_fidelity
+
+        return convert_high_fidelity(glb_bytes, settings)
     raise ConversionError("The requested conversion algorithm is not supported.")
 
 
@@ -906,6 +921,12 @@ def _validate_settings(settings: ConversionSettings) -> None:
         raise ConversionError("Target parts must be greater than zero.")
     if settings.target_parts > MAX_TARGET_PARTS:
         raise ConversionError("Target parts exceeds the configured safety limit.")
+    if settings.algorithm_version == HIGH_FIDELITY_V8:
+        if settings.max_parts is None or not 1 <= settings.max_parts <= HIGH_FIDELITY_MAX_PARTS:
+            raise ConversionError(
+                f"High fidelity requires a maximum of 1 to {HIGH_FIDELITY_MAX_PARTS} parts."
+            )
+        return
     if settings.max_parts is not None and (
         settings.max_parts <= 0 or settings.max_parts > MAX_TARGET_PARTS
     ):
