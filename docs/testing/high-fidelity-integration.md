@@ -136,7 +136,7 @@ open an existing **3D model ready** project and convert with **Classic — V4**,
 then **High fidelity — V8**. The local CLI exports the additional LDraw, GLB
 and inventory files for inspection.
 
-## Verification
+## Original BoomBox verification
 
 The focused backend conversion and cavity protection suite passed 55 tests.
 Frontend project flow, authored geometry, inventory and instruction checks
@@ -151,10 +151,10 @@ byte.
 
 ## Original fixed-width checkpoint
 
-The original release used the existing Y-up GLBs for Avocado, Mansion and Duck, a
-32-stud width and a hard 2,500-piece cap including the foundation. BoomBox
-reuses the saved canonical JSON and authored exports. Classic V4 is the
-default in the browser, the API and the converter.
+The fixed-width verification used the existing Y-up GLBs for Avocado, Mansion
+and Duck, a 32-stud width and a hard 2,500-piece cap including the foundation.
+The BoomBox row reuses the saved canonical JSON and authored exports. Classic
+V4 is the default in the browser, the API and the converter.
 
 The tested inputs were `artifacts/catalog-expansion/milestone-11a/inputs/Avocado.glb`,
 `artifacts/m7b-corpus/model (mansion).glb` and
