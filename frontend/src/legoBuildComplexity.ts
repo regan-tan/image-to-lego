@@ -53,7 +53,7 @@ export const CONVERSION_MODES: readonly ConversionMode[] = [
   {
     algorithmVersion: HIGH_FIDELITY_CONVERSION,
     label: "High fidelity — V8",
-    description: "Reconstructs at 32 studs wide with source colours and an audited foundation.",
+    description: "Adapts the model width to the source shape and piece limit, with source colours and an audited foundation.",
     requiresMaxParts: true,
   },
 ];

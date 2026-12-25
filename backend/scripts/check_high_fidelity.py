@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from app.conversion import core
 from app.conversion.experimental_assembly import Assembly, HistoricalProtection, Work
 from app.conversion.geometry_first_v8 import classify_volume, prepare_source
-from app.conversion.high_fidelity import MAX_SAMPLING_WORK, WIDTH_STUDS
+from app.conversion.high_fidelity import MAX_SAMPLING_WORK
 from app.conversion.part_catalogue import PART_BY_ID
 from app.conversion.physical_geometry import colliding_placement_pairs
 from app.conversion.v8_inspection import canonical_glb_export
@@ -30,13 +30,15 @@ from app.workers.conversion_worker import serialize_lego_model
 from scripts.export_canonical_glb import readback
 from scripts.run_geometry_first_v89 import _peak_working_set_bytes
 
+COMPARISON_WIDTH_STUDS = 32
+
 
 def write(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
 def audit_high_fidelity(raw: bytes, model: core.LegoModel, cap: int) -> dict:
-    source = prepare_source(raw, width_studs=WIDTH_STUDS)
+    source = prepare_source(raw, width_studs=model.metadata.grid_size.width_studs)
     volume = classify_volume(source, MAX_SAMPLING_WORK)
     shell, permission, _ = adaptive_shell(volume, measure_features(source, volume))
     subject = tuple(
@@ -147,6 +149,7 @@ def convert(raw: bytes, destination: Path, mode: str, target: int, cap: int) -> 
         {
             "partCount": model.part_count,
             "grid": artifact["metadata"]["gridSize"],
+            "highFidelity": artifact["metadata"].get("highFidelity"),
             "sourceSha256": model.metadata.source_sha256,
             "targetParts": settings.target_parts,
             "maxParts": settings.max_parts,
@@ -161,19 +164,27 @@ def convert(raw: bytes, destination: Path, mode: str, target: int, cap: int) -> 
     )
 
 
-def compare(raw: bytes, folder: Path) -> None:
-    source = prepare_source(raw, width_studs=WIDTH_STUDS, source_color=True)
+def compare(raw: bytes, folder: Path, baseline: Path | None = None) -> None:
+    source = prepare_source(raw, width_studs=COMPARISON_WIDTH_STUDS, source_color=True)
     offset = np.array((0, 0, FOUNDATION_HEIGHT * core.PLATE_HEIGHT_MM))
     meshes = {"Source": source.vertices_mm[source.faces] + offset}
     face_colors = {"Source": np.array([191] * 3)}
     palette = {color.ldraw_code: color.rgb for color in PALETTE}
-    for mode in ("standard", "high-fidelity"):
-        path = folder / mode
+    modes = {mode: folder / mode for mode in ("standard", "high-fidelity")}
+    if baseline is not None:
+        modes = {"v8-baseline": baseline, **modes}
+        baseline_report = json.loads((baseline / "report.json").read_text())
+        current_report = json.loads((modes["high-fidelity"] / "report.json").read_text())
+        if baseline_report["maxParts"] != current_report["maxParts"]:
+            raise ValueError("V8 comparisons require matching piece caps.")
+    for mode, path in modes.items():
         if mode == "standard" and not (path / "report.json").is_file():
             continue
         report = json.loads((path / "report.json").read_text())
         if report["sourceSha256"] != core.sha256(raw).hexdigest():
             raise ValueError("The comparison must use the source from each conversion.")
+        if report.get("status") == "failed":
+            continue
         scene = trimesh.load_scene(path / "assembly.glb", process=False)
         triangle_batches = []
         color_batches = []
@@ -185,9 +196,13 @@ def compare(raw: bytes, folder: Path) -> None:
             color_code = int(mesh.visual.material.name.removeprefix("ldraw:"))
             color_batches.append(np.broadcast_to(palette[color_code], (len(mesh.faces), 3)))
         triangles = np.concatenate(triangle_batches)
+        native_width = report["grid"]["widthStuds"]
         if mode == "standard":
-            native_width = max(1, report["grid"]["widthStuds"] - 1)
-            triangles = triangles * (WIDTH_STUDS / native_width) + offset
+            triangles *= COMPARISON_WIDTH_STUDS / max(1, native_width - 1)
+        else:
+            # Align the source origin at the top of the foundation in each model.
+            triangles = (triangles - offset) * (COMPARISON_WIDTH_STUDS / native_width)
+        triangles += offset
         meshes[mode] = triangles
         face_colors[mode] = np.concatenate(color_batches)
     box = np.array(
@@ -276,10 +291,13 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--standard-target", type=int, default=300)
     parser.add_argument("--max-parts", type=int, default=core.HIGH_FIDELITY_MAX_PARTS)
+    parser.add_argument(
+        "--v8-baseline", type=Path, help="Saved V8 report and authored GLB directory."
+    )
     args = parser.parse_args()
     raw = args.source.read_bytes()
     if args.mode == "compare":
-        compare(raw, args.output)
+        compare(raw, args.output, args.v8_baseline)
     else:
         convert(raw, args.output / args.mode, args.mode, args.standard_target, args.max_parts)
 

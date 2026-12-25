@@ -385,6 +385,8 @@ def serialize_lego_model(model: LegoModel) -> bytes:
             partColorVerificationVersion=PALETTE_VERSION,
             maxParts=stats.max_parts,
             highFidelity={
+                "selectedWidthStuds": model.metadata.grid_size.width_studs,
+                "resolutionReason": stats.resolution_reason,
                 "targetCells": stats.target_cells,
                 "missingTargetCells": stats.missing_target_cells,
                 "foundationParts": stats.foundation_parts,

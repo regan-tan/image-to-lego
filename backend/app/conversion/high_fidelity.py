@@ -1,6 +1,7 @@
 """Bounded V8 construction from a GLB and a fresh cavity mask."""
 
 from hashlib import sha256
+from math import isqrt
 
 import numpy as np
 
@@ -12,12 +13,21 @@ from app.conversion.packing_v8 import pack_volume
 from app.conversion.v83_mechanics import AssemblyIndex
 from app.conversion.v83_palette import REFINEMENT_COLORS_BY_KEY
 from app.conversion.v83_surface import apply_colour, capture
-from app.conversion.v85_foundation import FOUNDATION_HEIGHT, build_foundation, validate_foundation
+from app.conversion.v85_foundation import (
+    FOUNDATION_HEIGHT,
+    MAX_FOUNDATION_CELLS,
+    TILE_DEPTH,
+    TILE_WIDTH,
+    build_foundation,
+    validate_foundation,
+)
 from app.conversion.v86_run import _colour
 from app.conversion.v86_shell import DEFAULT_SHELL_MM, plan_shell
 from app.conversion.v812_planning import adaptive_shell, measure_features
 
-WIDTH_STUDS = 32
+# The widest candidate verified across the original successful V8 comparison models.
+MAX_WIDTH_STUDS = 34
+MIN_FOUNDATION_PARTS = 2  # At least one tile and one bonding plate.
 MAX_GRID_CELLS = 100_000
 MAX_SAMPLING_WORK = 16_000_000
 MAX_PACKING_OPERATIONS = 4_000_000
@@ -25,17 +35,37 @@ MAX_PACKING_OPERATIONS = 4_000_000
 MAX_AUDITED_BODY_CELLS = 24_000
 
 
+def _foundation_fits(grid: core.GridSize) -> bool:
+    width = ((grid.width_studs + TILE_WIDTH - 1) // TILE_WIDTH) * TILE_WIDTH
+    depth = ((grid.depth_studs + TILE_DEPTH - 1) // TILE_DEPTH) * TILE_DEPTH
+    return width * depth <= MAX_FOUNDATION_CELLS
+
+
 def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core.LegoModel:
     cap = settings.max_parts
     if cap is None:
         raise core.ConversionError("High fidelity requires a maximum part count.")
+    subject_cap = cap - MIN_FOUNDATION_PARTS
+    if subject_cap < 1:
+        raise core.ConversionError("High-fidelity conversion needs parts for the subject and base.")
+    # Shell demand grows roughly with surface area. Use the existing width and piece
+    # ceilings as a conservative starting point. Packing still checks the actual cost.
+    max_subject_parts = core.HIGH_FIDELITY_MAX_PARTS - MIN_FOUNDATION_PARTS
+    budget_width = max(1, isqrt(MAX_WIDTH_STUDS**2 * subject_cap // max_subject_parts))
     source = prepare_source(
         glb,
         up_axis=settings.up_axis,
-        width_studs=WIDTH_STUDS,
+        width_studs=budget_width,
         max_grid_cells=MAX_GRID_CELLS,
         source_color=True,
+        fit_grid=_foundation_fits,
     )
+    if source.grid.width_studs < budget_width:
+        resolution_reason = "geometry-limit"
+    elif budget_width < MAX_WIDTH_STUDS:
+        resolution_reason = "piece-budget"
+    else:
+        resolution_reason = "width-ceiling"
     volume = classify_volume(source, MAX_SAMPLING_WORK)
     shell, permission, _ = adaptive_shell(volume, measure_features(source, volume))
     demand = shell.shell | shell.reinforcement
@@ -46,7 +76,7 @@ def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core
     packed = pack_volume(
         demand,
         permission=permission,
-        max_parts=cap,
+        max_parts=subject_cap,
         max_operations=MAX_PACKING_OPERATIONS,
         volume_first=True,
         future_reinforcement=reinforcement,
@@ -119,6 +149,7 @@ def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core
                     np.count_nonzero(demand & ~mechanics.occupancy[:sx, :sy, base_height:])
                 ),
                 foundation_parts=len(foundation.placements),
+                resolution_reason=resolution_reason,
             ),
         ),
     )
