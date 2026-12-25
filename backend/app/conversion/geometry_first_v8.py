@@ -1,5 +1,6 @@
 """Physical scaling and bounded scanline classification for offline V8."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
 from math import isfinite
@@ -67,8 +68,9 @@ def prepare_source(
     max_triangles: int = core.MAX_TRIANGLE_COUNT,
     max_vertices: int = MAX_SOURCE_VERTICES,
     source_color: bool = False,
+    fit_grid: Callable[[core.GridSize], bool] | None = None,
 ) -> SourceGeometry:
-    """Apply a single mm-per-source-unit scale. An explicit grid is an envelope."""
+    """Scale once, optionally fitting an integer width to caller-specific grid bounds."""
     if sum(option is not None for option in (width_studs, width_mm, grid)) != 1:
         raise core.ConversionError("Choose exactly one physical width or explicit grid.")
     if max_grid_cells <= 0:
@@ -83,6 +85,20 @@ def prepare_source(
     raw_vertices = np.asarray(mesh.vertices)
     vertices = np.asarray(core._normalize_vertices(raw_vertices.tolist(), up_axis))
     extents = vertices.max(axis=0)
+    if fit_grid is not None:
+        if width_studs is None or not 1 <= width_studs <= max_grid_cells:
+            raise core.ConversionError("Grid fitting requires a valid maximum width in studs.")
+        for candidate in range(width_studs, 0, -1):
+            scale = float(candidate * CELL_MM[0] / extents[0])
+            cells = extents * scale / CELL_MM
+            if not np.all(np.isfinite(cells)) or np.any(cells > max_grid_cells):
+                continue
+            fitted = _grid_for_extents(cells)
+            if fitted.cell_count <= max_grid_cells and fit_grid(fitted):
+                width_studs = candidate
+                break
+        else:
+            raise ResourceExhausted("No width fits the source grid and footprint limits.")
     if grid is not None:
         dimensions = (grid.width_studs, grid.depth_studs, grid.height_plates)
         if min(dimensions) <= 0:
@@ -102,9 +118,7 @@ def prepare_source(
     if not np.all(np.isfinite(extents_cells)) or np.any(extents_cells > max_grid_cells):
         raise ResourceExhausted("Physical scale exceeds the grid cell limit.")
     if grid is None:
-        grid = core.GridSize(
-            *(max(1, int(size)) for size in np.ceil(extents_cells - GRID_ROUNDING_TOLERANCE))
-        )
+        grid = _grid_for_extents(extents_cells)
     if grid.cell_count > max_grid_cells:
         raise ResourceExhausted(
             f"Requested grid has {grid.cell_count:,} cells. The cell limit is {max_grid_cells:,}."
@@ -150,6 +164,12 @@ def prepare_source(
                 "selfIntersections": "not evaluated",
             },
         },
+    )
+
+
+def _grid_for_extents(extents_cells: np.ndarray) -> core.GridSize:
+    return core.GridSize(
+        *(max(1, int(size)) for size in np.ceil(extents_cells - GRID_ROUNDING_TOLERANCE))
     )
 
 

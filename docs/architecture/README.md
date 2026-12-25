@@ -48,7 +48,8 @@ unchanged.
 
 The opt-in `geometry-first-v8-high-fidelity` mode uses the same versioned
 request, durable conversion run, worker and canonical JSON artifact. The
-converter builds an adaptive shell and ground foundation from the input GLB,
+converter selects a width from the piece budget and source envelope before
+scanline sampling. It builds an adaptive shell and ground foundation from the input GLB,
 checks oriented candidate bodies and studs against a freshly derived cavity
 mask, and independently audits the final assembly. Construction and audit
 limits are part of this mode's contract and the worker publishes only after

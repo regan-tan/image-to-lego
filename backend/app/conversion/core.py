@@ -181,6 +181,7 @@ class HighFidelityStats:
     target_cells: int
     missing_target_cells: int
     foundation_parts: int
+    resolution_reason: str
 
 
 @dataclass(frozen=True, slots=True)

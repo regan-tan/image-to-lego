@@ -171,11 +171,11 @@ flowchart LR
 | `surface-grid-v5-reliable` | Explicit API mode | Adds a hard-cap approach, protected-empty-space logic and bounded reliability safeguards |
 | `surface-grid-v6-shape-aware` | **Reliable V6** UI | Builds on V5 and evaluates bounded legal 4286 slope substitutions; otherwise retains the reliable baseline |
 | `surface-grid-v7-connectivity-aware` | **Experimental connectivity V7** UI | Attempts bounded connection-aware optimization and validates the completed proposal; rejects/falls back when its acceptance checks fail |
-| `geometry-first-v8-high-fidelity` | **High fidelity V8** UI and API | Builds a 32-stud-wide adaptive shell and grounded foundation, with a required maximum of 1–2,500 parts and an independent assembly audit |
+| `geometry-first-v8-high-fidelity` | **High fidelity V8** UI and API | Adapts model width to the source shape and piece limit, with a grounded foundation, a required maximum of 1–2,500 parts and an independent assembly audit |
 
 The UI offers **Simple (100)**, **Balanced (300)** and **Detailed (600)** as *preferred detail targets*. The **UI** requires `maxParts` for V6 and V7; the **API** permits V5/V6 to omit it, while V7 requires it. When supplied, `maxParts` is a hard limit. The internal lattice and solver-budget safeguards can make higher requested detail ineffective or computationally costly; **a request for 600 parts is not a promise that 600 parts will be produced**.
 
-High fidelity uses its fixed width and the specified maximum, including the foundation. A failed construction or audit fails the conversion job. See the local evaluation and Windows commands in the [high-fidelity integration report](docs/testing/high-fidelity-integration.md).
+High fidelity selects a width of up to 34 studs and applies the specified maximum to the whole assembly, including the foundation. The original 32-stud V8 rejected Duck at the grid limit. Adaptive V8 converted the same source at 29 studs with a 2,500-piece cap. A failed construction or audit fails the conversion job. See the local evaluation and Windows commands in the [high-fidelity integration report](docs/testing/high-fidelity-integration.md).
 
 ### Real parts, source geometry and physical constraints
 

@@ -1,8 +1,9 @@
 # High-fidelity V8 conversion
 
 Select **High fidelity — V8** after a project has a reconstructed GLB. The
-mode uses a 32-stud source width and an explicit maximum of 1–2,500 pieces,
-including the foundation. The default mode is Classic V4.
+mode uses a source width of up to 34 studs and can fit a smaller grid to the
+source and the requested maximum of 1–2,500 pieces, including the foundation.
+The default mode is Classic V4.
 
 ## Construction and application contract
 
@@ -20,7 +21,7 @@ foundation stock.
 
 `POST /api/v1/conversions` accepts
 `algorithmVersion: "geometry-first-v8-high-fidelity"` with the existing
-`targetParts`, `maxParts` and `upAxis` fields. Width is fixed in this mode.
+`targetParts`, `maxParts` and `upAxis` fields. The worker chooses the width.
 The browser uses the chosen maximum for both part fields. The API persists
 the version and maximum in the existing conversion run. The worker uses
 the existing SHA-verified GLB input and publishes the same canonical
@@ -32,14 +33,39 @@ The worker rejects unsupported construction, work exhaustion, cap exhaustion
 and failed audits before publishing. The source uses the existing 16 MiB and
 100,000-triangle limits. V8 also bounds the grid at 100,000 cells, sampling
 at 16 million tests, candidate packing at four million operations and
-independently audited body occupancy at 24,000 cells. The foundation must fit
-within the remaining pieces. Normal completion can leave permitted shell
+independently audited body occupancy at 24,000 cells. Before sampling, the
+worker reduces the width ceiling with the square root of the available
+subject budget and fits the oriented source to the grid and padded foundation
+footprint limits. This estimate assumes shell demand scales with surface area.
+Packing reserves a minimum tile and bonding plate. The completed foundation
+must fit within the remaining pieces. The canonical artifact records
+`selectedWidthStuds` and `resolutionReason` under `metadata.highFidelity`.
+Normal completion can leave permitted shell
 cells uncovered, recorded in `metadata.highFidelity`. The audit covers
 body/stud collision, validated vertical contacts, grounding and fresh material
 and cavity permissions. The existing build guide reports insertion and
 physical assembly qualifications.
 
-## Fresh BoomBox run
+## Adaptive-width replay
+
+At the 2,500-piece cap, the same Duck GLB that exceeded the original 32-stud
+grid limit converts at 29 studs with 1,432 pieces and passes the independent
+audit. A 1,000-piece cap selects 21 studs and produces 708 pieces.
+Avocado, Mansion and BoomBox improve authored depth loss and mean silhouette
+IoU at 34 studs against the merged 32-stud baseline. Mansion lost fidelity at
+37 studs and reached a packing limit at 43. The 34-stud ceiling follows the
+shared evidence and the worker keeps the existing grid, sampling, packing
+and audit limits. The private replay folder is
+`artifacts/v8-adaptive-resolution-evidence/`. The comparison CLI accepts
+`--v8-baseline` with the saved V8 report directory. It projects both builds
+into the same 32-stud source frame with matching cameras and equal piece caps.
+
+The offline Linux API and worker replay used one CPU and 2 GiB. All four
+2,500-piece runs published canonical JSON and passed the independent audit.
+The slowest run took 151 seconds, and the highest process peak was 719 MiB.
+Authenticated Azure staging and physical assembly remain to be verified.
+
+## Original BoomBox comparison against Classic V4
 
 Both modes read the same local source bytes with Y-up. The V4 mesh was mapped
 uniformly into the shared comparison frame using its nominal source width.
@@ -110,7 +136,7 @@ open an existing **3D model ready** project and convert with **Classic — V4**,
 then **High fidelity — V8**. The local CLI exports the additional LDraw, GLB
 and inventory files for inspection.
 
-## Verification
+## Original BoomBox verification
 
 The focused backend conversion and cavity protection suite passed 55 tests.
 Frontend project flow, authored geometry, inventory and instruction checks
@@ -123,12 +149,12 @@ disabled, one CPU and a 2 GiB memory limit. It completed in 75.229 seconds at
 600.60 MiB peak RSS. The canonical JSON matched the Windows artifact byte for
 byte.
 
-## Product checkpoint
+## Original fixed-width checkpoint
 
-Fresh V8 runs used the existing Y-up GLBs for Avocado, Mansion and Duck, a
-32-stud width and a hard 2,500-piece cap including the foundation. BoomBox
-reuses the saved canonical JSON and authored exports. Classic V4 is the
-default in the browser, the API and the converter.
+The fixed-width verification used the existing Y-up GLBs for Avocado, Mansion
+and Duck, a 32-stud width and a hard 2,500-piece cap including the foundation.
+The BoomBox row reuses the saved canonical JSON and authored exports. Classic
+V4 is the default in the browser, the API and the converter.
 
 The tested inputs were `artifacts/catalog-expansion/milestone-11a/inputs/Avocado.glb`,
 `artifacts/m7b-corpus/model (mansion).glb` and
@@ -166,10 +192,9 @@ pieces. Mansion left 642 of 8,108 uncovered and used 81 foundation pieces.
 The audit and guide describe nominal mechanics and vertical insertion
 constraints. Physical assembly remains untested.
 
-Duck needed 128,000 cells with the selected source orientation. The existing
-100,000-cell bound stopped it before packing. The job failed with a message
-that offers Classic V4 as a separate conversion and wrote no LEGO artifact.
-The cap, cavity restrictions and permission checks used the existing values.
+In this fixed-width checkpoint, Duck needed 128,000 cells. The 100,000-cell
+bound stopped it before packing, and the failed job produced no LEGO artifact.
+The adaptive-width replay above uses the same source and grid limit.
 
 | V8 model | Windows conversion and serialization (s / peak MiB) | Linux job processor (s / peak MiB) |
 | --- | ---: | ---: |
@@ -207,14 +232,6 @@ five matched views, a missing/excess overlay, a browser capture, an inventory,
 instructions and a report in its checkpoint folder or in the original saved
 BoomBox evidence folder.
 
-The API stores V8 in the existing algorithm field and the maximum in
-`settings.maxParts`. The worker uses those persisted settings and the
-existing lease, idempotency and canonical publication paths. Schema migrations
-and cloud configuration edits are unnecessary. Release API, worker and frontend
-together using the existing drain and admission workflow. Confirm a small
-authenticated staging run, its artifact access and the Duck-style failure path
-before opening submissions for users.
-
 ### Check results
 
 The feature branch passed Ruff lint and formatting, strict mypy, 56 focused
@@ -231,3 +248,19 @@ and protection checks passed, and the Linux preview produced the same
 Avocado JSON as the feature branch. The PR
 preparation files in the local checkpoint directory record the branch
 conflicts, exact file lists and commands for three reviewable commits.
+
+## Persisted jobs and rollout
+
+The worker reads the existing algorithm field, `settings.maxParts`, and up axis.
+Queued V8 jobs use adaptive width when picked up by the updated worker.
+Completed jobs continue to serve their recorded artifacts, and a matching
+create-only Blob retry can finalize a job after an interrupted publication.
+If an older worker wrote fixed-width bytes but did not finalize the job, a
+retry that produces different bytes fails with the existing canonical artifact
+conflict. The create-only path protects the stored bytes.
+
+Use the existing release drain and admission workflow for the API, worker and
+frontend. Reconcile interrupted fixed-width publications before the worker
+changeover. In authenticated staging, check the adaptive Duck result and
+artifact access and confirm that a model exceeding the minimum-width grid
+bound still fails without publishing.

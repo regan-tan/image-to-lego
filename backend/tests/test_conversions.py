@@ -26,7 +26,11 @@ from app.conversion.core import (
     HIGH_FIDELITY_V8,
     SURFACE_GRID_V6_SHAPE_AWARE,
     SURFACE_GRID_V7_CONNECTIVITY_AWARE,
+    GridSize,
 )
+from app.conversion.experimental_assembly import Assembly, WorkLimit
+from app.conversion.geometry_first_v8 import prepare_source
+from app.conversion.high_fidelity import MAX_GRID_CELLS, MAX_WIDTH_STUDS, _foundation_fits
 from app.conversion.part_catalogue import PART_BY_ID
 from app.core.auth import AuthenticatedUser, get_current_user
 from app.core.config import Settings
@@ -554,9 +558,40 @@ async def test_worker_uses_persisted_algorithm_version(algorithm_version: str) -
     assert output["metadata"]["algorithmVersion"] == algorithm_version
 
 
+@pytest.mark.parametrize(
+    ("extents", "expected_grid"),
+    [
+        pytest.param((1.0, 1.0, 1.55), GridSize(29, 45, 73), id="cell-limit"),
+        pytest.param((1.0, 0.01, 4.5), GridSize(28, 126, 1), id="padded-foundation-limit"),
+    ],
+)
+def test_high_fidelity_selects_largest_grid_that_fits_the_source(
+    extents: tuple[float, float, float], expected_grid: GridSize
+) -> None:
+    content = trimesh.creation.box(extents=extents).export(file_type="glb")
+    assert isinstance(content, bytes)
+    source = prepare_source(
+        content,
+        width_studs=MAX_WIDTH_STUDS,
+        max_grid_cells=MAX_GRID_CELLS,
+        fit_grid=_foundation_fits,
+    )
+    assert source.grid == expected_grid
+    assert source.vertices_mm[:, 0].max() == pytest.approx(expected_grid.width_studs * 8)
+
+
 @pytest.mark.asyncio
-@pytest.mark.parametrize("cap", [1, HIGH_FIDELITY_MAX_PARTS])
-async def test_high_fidelity_worker_publishes_only_an_audited_complete_model(cap: int) -> None:
+@pytest.mark.parametrize(
+    ("cap", "width", "reason"),
+    [
+        (1, None, None),
+        (300, 11, "piece-budget"),
+        (HIGH_FIDELITY_MAX_PARTS, 34, "width-ceiling"),
+    ],
+)
+async def test_high_fidelity_worker_publishes_only_an_audited_complete_model(
+    cap: int, width: int | None, reason: str | None
+) -> None:
     content = box_glb()
     repository = FakeConversionRepository()
     job = worker_job(content, algorithm_version=HIGH_FIDELITY_V8, max_parts=cap)
@@ -567,7 +602,7 @@ async def test_high_fidelity_worker_publishes_only_an_audited_complete_model(cap
         owner_id=OWNER_ID,
         attempt_id=uuid4(),
     )
-    if cap == 1:
+    if width is None:
         assert [failure[0] for failure in repository.failures] == ["conversion_failed"]
         assert not blob.uploads
         return
@@ -577,10 +612,13 @@ async def test_high_fidelity_worker_publishes_only_an_audited_complete_model(cap
     assert meta["algorithmVersion"] == HIGH_FIDELITY_V8
     assert meta["placementRepresentation"] == "canonical-upright-v1"
     assert meta["maxParts"] == cap
+    assert meta["gridSize"]["widthStuds"] == meta["highFidelity"]["selectedWidthStuds"] == width
+    assert meta["highFidelity"]["resolutionReason"] == reason
     assert meta["highFidelity"]["cavityExceptions"] == 0
     assert meta["highFidelity"]["foundationParts"] > 0
     assert meta["buildability"]["unsupportedPlacements"] == 0
     assert all(p["partColorVerified"] and p["geometryAsset"] for p in payload["placements"])
+    assert payload["partCount"] <= cap
     assert sorted(
         index for step in payload["instructionSteps"] for index in step["placementIndices"]
     ) == list(range(payload["partCount"]))
@@ -588,7 +626,7 @@ async def test_high_fidelity_worker_publishes_only_an_audited_complete_model(cap
 
 @pytest.mark.asyncio
 async def test_high_fidelity_grid_limit_reports_safe_failure_without_publishing() -> None:
-    content = trimesh.creation.box(extents=(1.0, 4.0, 4.0)).export(file_type="glb")
+    content = trimesh.creation.box(extents=(1.0, 400.0, 400.0)).export(file_type="glb")
     assert isinstance(content, bytes)
     repository = FakeConversionRepository()
     job = worker_job(content, algorithm_version=HIGH_FIDELITY_V8, max_parts=HIGH_FIDELITY_MAX_PARTS)
@@ -608,6 +646,40 @@ async def test_high_fidelity_grid_limit_reports_safe_failure_without_publishing(
             "Choose Classic V4 to try converting it.",
         )
     ]
+    assert not blob.uploads
+    assert not repository.created_outputs
+    assert repository.succeeded == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("cap", "failure_reason"),
+    [
+        (3, "packing exceeded its limits"),
+        (12, "failed foundation or mechanical audit"),
+    ],
+    ids=["subject-cap-exhaustion", "audit-exhaustion"],
+)
+async def test_high_fidelity_worker_rejects_incomplete_or_unaudited_results(
+    cap: int, failure_reason: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def exhaust_audit(*_: object) -> None:
+        raise WorkLimit("Independent audit ran out of work.")
+
+    monkeypatch.setattr(Assembly, "audit", exhaust_audit)
+    content = box_glb()
+    repository = FakeConversionRepository()
+    job = worker_job(content, algorithm_version=HIGH_FIDELITY_V8, max_parts=cap)
+    repository.worker_job = job
+    blob = FakeBlobStorage(content)
+    await ConversionJobProcessor(repository=repository, blob_storage=blob).process(
+        job_id=job.conversion.job.id, owner_id=OWNER_ID, attempt_id=uuid4()
+    )
+
+    assert repository.failures == [
+        ("conversion_failed", "The reconstructed model could not be converted to LEGO.")
+    ]
+    assert failure_reason in caplog.text
     assert not blob.uploads
     assert not repository.created_outputs
     assert repository.succeeded == 0
@@ -838,13 +910,20 @@ async def test_running_job_without_output_resumes_without_claiming_again() -> No
 
 
 @pytest.mark.asyncio
-async def test_running_job_with_existing_output_is_marked_succeeded_without_reconverting() -> None:
+@pytest.mark.parametrize(
+    ("algorithm_version", "cap"), [("surface-grid-v4", None), (HIGH_FIDELITY_V8, 12)]
+)
+async def test_running_job_with_existing_output_is_marked_succeeded_without_reconverting(
+    algorithm_version: str, cap: int | None
+) -> None:
     content = box_glb()
     repository = FakeConversionRepository()
     repository.worker_job = worker_job(
         content,
         status=JobStatus.RUNNING,
         output_artifact_id=uuid4(),
+        algorithm_version=algorithm_version,
+        max_parts=cap,
     )
     blob = FakeBlobStorage(content)
     await ConversionJobProcessor(repository=repository, blob_storage=blob).process(
@@ -938,6 +1017,39 @@ async def test_worker_reuses_matching_canonical_blob_and_rejects_collision() -> 
     )
     assert collision_repository.failures[0][0] == "canonical_lego_model_conflict"
     assert not collision_repository.created_outputs
+
+
+@pytest.mark.asyncio
+async def test_high_fidelity_retry_uses_identical_bytes_and_rejects_an_old_blob(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    content = box_glb()
+    repository = FakeConversionRepository()
+    job = worker_job(
+        content, status=JobStatus.RUNNING, algorithm_version=HIGH_FIDELITY_V8, max_parts=12
+    )
+    repository.worker_job = job
+    blob = FakeBlobStorage(content)
+    processor = ConversionJobProcessor(repository=repository, blob_storage=blob)
+    await processor.process(job_id=job.conversion.job.id, owner_id=OWNER_ID, attempt_id=uuid4())
+    first_upload = blob.uploads[0]
+    stored = await blob.get_properties(blob_name=first_upload[0])
+    assert stored is not None
+
+    async def read_existing_properties(*, blob_name: str) -> StoredBlobProperties | None:
+        assert blob_name == first_upload[0]
+        return stored
+
+    blob.reuse_existing = True
+    monkeypatch.setattr(blob, "get_properties", read_existing_properties)
+    await processor.process(job_id=job.conversion.job.id, owner_id=OWNER_ID, attempt_id=uuid4())
+    assert blob.uploads == [first_upload, first_upload]
+    assert repository.succeeded == 2
+
+    stored = replace(stored, sha256="0" * 64)
+    await processor.process(job_id=job.conversion.job.id, owner_id=OWNER_ID, attempt_id=uuid4())
+    assert [failure[0] for failure in repository.failures] == ["canonical_lego_model_conflict"]
+    assert repository.succeeded == 2
 
 
 @pytest.mark.asyncio
