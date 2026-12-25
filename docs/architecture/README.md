@@ -49,12 +49,16 @@ unchanged.
 The opt-in `geometry-first-v8-high-fidelity` mode uses the same versioned
 request, durable conversion run, worker and canonical JSON artifact. The
 converter selects a width from the piece budget and source envelope before
-scanline sampling. It builds an adaptive shell and ground foundation from the input GLB,
-checks oriented candidate bodies and studs against a freshly derived cavity
-mask, and independently audits the final assembly. Construction and audit
+scanline sampling. It builds an adaptive shell and ground foundation from the input GLB.
+If most of the shell cannot reach the ground, or the scan produces no shell,
+it also checks for cells intersected by source triangles within the sampling
+budget. This recovers thin contacts while retaining the scanline cavity mask.
+The converter checks oriented candidate bodies and studs against that mask
+and independently audits the final assembly. Construction and audit
 limits are part of this mode's contract and the worker publishes only after
 they pass. The canonical upright marker selects reviewed authored geometry in
-the existing viewer. [Local verification and limits](../testing/high-fidelity-integration.md)
+the existing viewer. [Local verification and limits](../testing/high-fidelity-integration.md) ·
+[Thin contact recovery results](../testing/v82b-general-input-fidelity.md)
 
 Runtime dependencies point inward:
 

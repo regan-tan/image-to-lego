@@ -1,5 +1,6 @@
 """Bounded V8 construction from a GLB and a fresh cavity mask."""
 
+from dataclasses import replace
 from hashlib import sha256
 from math import isqrt
 
@@ -8,7 +9,13 @@ import numpy as np
 from app.conversion import core
 from app.conversion.candidate_protection import CandidateProtection
 from app.conversion.experimental_assembly import Assembly, HistoricalProtection, Work, WorkLimit
-from app.conversion.geometry_first_v8 import CELL_MM, classify_volume, prepare_source
+from app.conversion.geometry_first_v8 import (
+    CELL_MM,
+    SourceGeometry,
+    SourceVolume,
+    classify_volume,
+    prepare_source,
+)
 from app.conversion.packing_v8 import pack_volume
 from app.conversion.v83_mechanics import AssemblyIndex
 from app.conversion.v83_palette import REFINEMENT_COLORS_BY_KEY
@@ -22,7 +29,8 @@ from app.conversion.v85_foundation import (
     validate_foundation,
 )
 from app.conversion.v86_run import _colour
-from app.conversion.v86_shell import DEFAULT_SHELL_MM, plan_shell
+from app.conversion.v86_shell import DEFAULT_SHELL_MM, ShellPlan, _route_support, plan_shell
+from app.conversion.v87_boundary import surface_cells
 from app.conversion.v812_planning import adaptive_shell, measure_features
 
 # The widest candidate verified across the original successful V8 comparison models.
@@ -39,6 +47,34 @@ def _foundation_fits(grid: core.GridSize) -> bool:
     width = ((grid.width_studs + TILE_WIDTH - 1) // TILE_WIDTH) * TILE_WIDTH
     depth = ((grid.depth_studs + TILE_DEPTH - 1) // TILE_DEPTH) * TILE_DEPTH
     return width * depth <= MAX_FOUNDATION_CELLS
+
+
+def plan_construction(source: SourceGeometry, volume: SourceVolume) -> tuple[ShellPlan, np.ndarray]:
+    shell, permission, _ = adaptive_shell(volume, measure_features(source, volume))
+    shell_cells = int(np.count_nonzero(shell.shell))
+    unreachable = int(np.count_nonzero(shell.unreachable_shell))
+    if shell_cells and unreachable * 2 <= shell_cells:
+        return shell, permission
+
+    # When the centre scans leave most of the shell without a path to ground,
+    # recover cells that actually touch the mesh. Keep the original cavity
+    # mask and do not infer any new interior.
+    crossings = surface_cells(
+        source.vertices_mm[source.scan_faces],
+        permission.shape,
+        MAX_SAMPLING_WORK - volume.sampling_work,
+    )
+    recovered = crossings & ~permission & ~shell.hollow
+    permission = permission | recovered
+    surface = shell.shell | recovered
+    required, reachable = _route_support(permission, surface)
+    shell = replace(
+        shell,
+        shell=surface,
+        reinforcement=required & ~surface,
+        unreachable_shell=surface & ~reachable,
+    )
+    return shell, permission
 
 
 def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core.LegoModel:
@@ -67,7 +103,7 @@ def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core
     else:
         resolution_reason = "width-ceiling"
     volume = classify_volume(source, MAX_SAMPLING_WORK)
-    shell, permission, _ = adaptive_shell(volume, measure_features(source, volume))
+    shell, permission = plan_construction(source, volume)
     demand = shell.shell | shell.reinforcement
     reinforcement = shell.reinforcement | plan_shell(volume, DEFAULT_SHELL_MM).reinforcement
     checker = CandidateProtection(
@@ -82,9 +118,12 @@ def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core
         future_reinforcement=reinforcement,
         candidate_allowed=checker,
     )
-    if packed.stop_reason not in (None, "uncovered target cells") or not packed.placements:
+    if packed.stop_reason not in (None, "uncovered target cells"):
+        raise core.ConversionError("High-fidelity packing exceeded its limits.")
+    if not packed.placements:
         raise core.ConversionError(
-            "High-fidelity packing exceeded its limits or found no assembly."
+            "High fidelity found no buildable ground contact. "
+            "Check the model's up axis and whether it has a connected base."
         )
     bounds = np.asarray(((0, 0, 0), np.asarray(permission.shape) * CELL_MM))
     subject = _colour(packed.placements, capture(source, packed.placements, bounds))
