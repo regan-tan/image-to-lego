@@ -1,9 +1,11 @@
 """Physical scaling and bounded scanline classification for offline V8."""
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
 from math import isfinite
+from struct import unpack_from
 from typing import cast
 
 import numpy as np
@@ -77,7 +79,9 @@ def prepare_source(
         raise core.ConversionError("Grid cell limit must be positive.")
     if len(source) > core.MAX_INPUT_BYTES:
         raise ResourceExhausted("Input GLB exceeds the byte limit.")
-    mesh = core._load_mesh(source)
+    if _requires_draco(source):
+        raise core.ConversionError("GLB requires unsupported Draco mesh compression.")
+    mesh = core._load_mesh(source, merge_visuals=False)
     if len(mesh.vertices) > max_vertices:
         raise ResourceExhausted("Input GLB exceeds the vertex limit.")
     if len(mesh.faces) > max_triangles:
@@ -165,6 +169,20 @@ def prepare_source(
             },
         },
     )
+
+
+def _requires_draco(source: bytes) -> bool:
+    if len(source) < 20 or source[:4] != b"glTF":
+        return False
+    length, kind = unpack_from("<I4s", source, 12)
+    if kind != b"JSON" or length > len(source) - 20:
+        return False
+    try:
+        header = json.loads(source[20 : 20 + length])
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
+        return False  # The regular mesh loader reports malformed GLBs.
+    required = header.get("extensionsRequired") if isinstance(header, dict) else None
+    return isinstance(required, list) and "KHR_draco_mesh_compression" in required
 
 
 def _grid_for_extents(extents_cells: np.ndarray) -> core.GridSize:

@@ -5,6 +5,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -77,6 +78,76 @@ def test_resource_limits_fail_without_changing_resolution(solid_glb: bytes) -> N
     source = prepare_source(solid_glb, width_studs=16)
     with pytest.raises(ResourceExhausted, match="sampling work limit"):
         classify_volume(source, max_sampling_work=source.grid.cell_count * 3)
+
+
+@pytest.mark.parametrize("shared_geometry", [False, True])
+def test_multipart_source_keeps_scene_geometry_without_packing_textures(
+    monkeypatch: pytest.MonkeyPatch,
+    shared_geometry: bool,
+) -> None:
+    scene = trimesh.Scene()
+    for index, rgb in enumerate(((240, 0, 0), (0, 0, 240))):
+        mesh = trimesh.creation.box((2, 3, 4))
+        material = trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
+            baseColorTexture=Image.new("RGB", (2, 2), rgb)
+        )
+        mesh.visual = trimesh.visual.TextureVisuals(  # type: ignore[no-untyped-call]
+            uv=np.repeat([[0.25, 0.75]], len(mesh.vertices), axis=0), material=material
+        )
+        transform = np.diag((-1, 1, 1, 1)) if index else np.eye(4)
+        transform[0, 3] = 4 * index
+        if shared_geometry and index:
+            scene.graph.update(frame_to="box-1", geometry="box", matrix=transform)
+        else:
+            scene.add_geometry(
+                mesh,
+                geom_name="box" if not index else "second",
+                node_name=f"box-{index}",
+                transform=transform,
+            )
+
+    raw = trimesh.exchange.gltf.export_glb(scene)
+    old = core._load_mesh(raw)
+
+    pack = Mock(wraps=trimesh.visual.material.pack)
+    monkeypatch.setattr(trimesh.visual.material, "pack", pack)
+    prepared = prepare_source(raw, width_studs=6, up_axis=core.Axis.Z, source_color=True)
+    pack.assert_not_called()
+    coordinates = np.asarray(core._normalize_vertices(old.vertices.tolist(), core.Axis.Z))
+    np.testing.assert_array_equal(prepared.vertices_mm, coordinates * (48 / 6))
+    np.testing.assert_array_equal(prepared.faces, old.faces)
+    assert prepared.appearance is not None
+    assert prepared.appearance.status == "unsupported multiple primitives or instances"
+    assert prepared.watertight
+    assert core._load_mesh(raw).visual.kind == "texture"
+
+
+def test_required_draco_has_explicit_source_error(solid_glb: bytes) -> None:
+    length = struct.unpack_from("<I", solid_glb, 12)[0]
+    header = json.loads(solid_glb[20 : 20 + length])
+    header["extensionsUsed"] = ["KHR_draco_mesh_compression"]
+    header["extensionsRequired"] = ["KHR_draco_mesh_compression"]
+    primitive = header["meshes"][0]["primitives"][0]
+    primitive["extensions"] = {
+        "KHR_draco_mesh_compression": {"bufferView": 0, "attributes": {"POSITION": 0}}
+    }
+    header["accessors"][primitive["attributes"]["POSITION"]].pop("bufferView")
+    body = json.dumps(header).encode()
+    body += b" " * (-len(body) % 4)
+    chunks = struct.pack("<I4s", len(body), b"JSON") + body + solid_glb[20 + length :]
+    raw = solid_glb[:8] + struct.pack("<I", 12 + len(chunks)) + chunks
+    with pytest.raises(core.ConversionError, match="unsupported Draco mesh compression"):
+        prepare_source(raw, width_studs=16)
+
+
+def test_source_byte_and_vertex_limits_still_apply(
+    solid_glb: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with pytest.raises(ResourceExhausted, match="vertex limit"):
+        prepare_source(solid_glb, width_studs=16, max_vertices=2)
+    monkeypatch.setattr(core, "MAX_INPUT_BYTES", len(solid_glb) - 1)
+    with pytest.raises(ResourceExhausted, match="byte limit"):
+        prepare_source(solid_glb, width_studs=16)
 
 
 def test_volume_resolves_an_intentional_void() -> None:
@@ -363,7 +434,8 @@ def test_source_texture_applies_gltf_transform_sampler_and_linear_factor() -> No
         return original[:8] + struct.pack("<I", 12 + len(body)) + body
 
     transformed = data()
-    appearance = load_source_appearance(transformed, core._load_mesh(transformed))
+    appearance = prepare_source(transformed, width_studs=4, source_color=True).appearance
+    assert appearance is not None
     assert appearance.status == "sampled opaque base colour texture"
     rgb = appearance.sample(np.array([0]), np.array([[0.25, 0.25, 0.5]]))
     # Rotated UV has X=-1, which clamps to the left red texel instead of wrapping.
