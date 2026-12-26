@@ -264,3 +264,23 @@ frontend. Reconcile interrupted fixed-width publications before the worker
 changeover. In authenticated staging, check the adaptive Duck result and
 artifact access and confirm that a model exceeding the minimum-width grid
 bound still fails without publishing.
+
+## Multipart GLB source preparation
+
+High Fidelity skips merged texture atlases for multipart scenes. Its
+appearance sampler already uses fallback colours for these inputs. Scene
+transforms and instanced geometry still pass through the same flattening
+operation. Single-instance texture sampling and the Classic V4 loader retain
+their existing behaviour. High Fidelity rejects inputs that require Draco
+decoding before mesh loading.
+
+A fresh Linux application image ran the Falcon 9 and Dragon 2 fixture
+through the normal conversion job processor with local repository and Blob
+fakes, no network, one CPU, 2 GiB of memory and a 900-second deadline.
+The processor finished in 26.65 seconds with 312 MiB peak process RSS and
+278 MiB peak cgroup memory. Its 509-piece canonical JSON matched the merged
+V8.2B reference byte for byte. A separate audit of the published artifact found
+one grounded component with 745 support edges. Its 14 verified part-colour
+pairs and 97 instruction steps accounted for every placement. The ISS fixture
+requiring Draco reached the normal safe conversion-failure state without
+publishing an artifact.
