@@ -1,5 +1,12 @@
 # System architecture and implementation boundaries
 
+The [local Windows infrastructure profile](../development/local-infrastructure.md) uses
+real Supabase Auth and PostgreSQL with Azurite for direct Blob transfers. Its
+conversion jobs use the same dispatcher and worker with a fenced PostgreSQL queue.
+The isolated Vite entry reuses the studio UI and adds authenticated GLB import.
+Projects restore conversion state from persisted owner-scoped records.
+Reconstruction submission is disabled in this profile.
+
 **Current scope:** Authenticated project and artifact workflows, direct Azure Blob upload,
 queued fal.ai/TRELLIS reconstruction, conversion API/worker/frontend integration, and the
 versioned GLB-to-LEGO converter are implemented in this repository. The development Azure

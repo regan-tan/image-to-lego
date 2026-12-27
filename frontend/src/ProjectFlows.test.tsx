@@ -193,11 +193,13 @@ function installFakeApi({
   let blobFailuresLeft = blobUploadFailures;
   let generationFailuresLeft = generationStartFailures;
   let conversionFailuresLeft = conversionStartFailures;
-  let conversionResult: FakeConversionResult = {
-    jobId: JOB_ID,
-    status: "succeeded",
-    outputArtifactId: LEGO_ARTIFACT_ID,
-  };
+  const persistedConversion = project?.latestConversion;
+  let conversionResult: FakeConversionResult = persistedConversion ? {
+    jobId: persistedConversion.jobId,
+    status: persistedConversion.status,
+    outputArtifactId: persistedConversion.outputArtifactId ?? undefined,
+    errorMessage: persistedConversion.errorMessage ?? undefined,
+  } : { jobId: JOB_ID, status: "succeeded", outputArtifactId: LEGO_ARTIFACT_ID };
   let conversionStarts = 0;
   let resolveDelayedLegoModel: ((response: Response) => void) | null = null;
   const requests: { method: string; path: string; init?: RequestInit }[] = [];
@@ -313,6 +315,7 @@ function installFakeApi({
 
   return {
     posts: (path: string) => requests.filter((request) => request.method === "POST" && request.path === path),
+    gets: (path: string) => requests.filter((request) => request.method === "GET" && request.path === path),
     deletes: () => requests.filter((request) => request.method === "DELETE"),
     readUrlRequests: (artifactId: string) => requests.filter(
       (request) => request.path === `/api/v1/artifacts/${artifactId}/read-url`,
@@ -655,6 +658,26 @@ describe("project flows", () => {
     );
   });
 
+  it.each([
+    ["queued", "Starting conversion..."],
+    ["running", "Converting to LEGO..."],
+    ["failed", "Try conversion again"],
+  ] as const)("restores an imported source's persisted %s conversion without submitting", async (status, action) => {
+    const api = installFakeApi({
+      project: projectDetail({
+        status: "model_ready",
+        sourceModelArtifactId: MODEL_ARTIFACT_ID,
+        latestConversion: { jobId: JOB_ID, projectId: PROJECT_ID, type: "conversion", status },
+      }),
+    });
+    renderApp(`/projects/${PROJECT_ID}`);
+
+    expect(await screen.findByRole("button", { name: action })).toBeInTheDocument();
+    expect(await screen.findByTestId("model-viewer")).toHaveAttribute("data-url", readUrlFor(MODEL_ARTIFACT_ID));
+    await waitFor(() => expect(api.gets(`/api/v1/jobs/${JOB_ID}`)).toHaveLength(1));
+    expect(api.posts("/api/v1/conversions")).toHaveLength(0);
+  });
+
   it("disables the selected complexity while conversion is queued", async () => {
     installFakeApi({
       project: projectDetail({
@@ -699,7 +722,7 @@ describe("project flows", () => {
     expect(within(completedBuildView).getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.getByText("1 total parts")).toBeInTheDocument();
-    expect(screen.getByText("1 unique part types")).toBeInTheDocument();
+    expect(screen.getByText("1 part/color combinations")).toBeInTheDocument();
     const summary = screen.getByRole("heading", { name: "Build summary" });
     const complexity = screen.getByRole("group", { name: "Build complexity" });
     expect(summary.compareDocumentPosition(complexity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -799,7 +822,7 @@ describe("project flows", () => {
     expect(legoSummary()).toHaveTextContent("1 parts");
     expect(screen.getByRole("heading", { name: "Parts list" })).toBeInTheDocument();
     expect(screen.getByText("1 total parts")).toBeInTheDocument();
-    expect(screen.getByText("1 unique part types")).toBeInTheDocument();
+    expect(screen.getByText("1 part/color combinations")).toBeInTheDocument();
     fireEvent.click(within(screen.getByRole("group", { name: "Completed build view" })).getByRole("button", { name: "Parts list" }));
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.queryByTestId("lego-model-viewer")).not.toBeInTheDocument();
@@ -1040,12 +1063,12 @@ describe("project flows", () => {
     expect(legoSummary()).toHaveTextContent("Simple target");
     expect(complexityRadio("Simple")).toBeChecked();
     expect(screen.getByText("2 total parts")).toBeInTheDocument();
-    expect(screen.getByText("1 unique part types")).toBeInTheDocument();
+    expect(screen.getByText("1 part/color combinations")).toBeInTheDocument();
     expect(within(screen.getByRole("group", { name: "Completed build view" })).getByRole("button", { name: "Overview" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "View full parts list" }));
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Parts list" })).toBeInTheDocument();
-    expect(screen.getByText(/1 unique part types/)).toBeInTheDocument();
+    expect(screen.getByText(/1 part\/color combinations/)).toBeInTheDocument();
   });
 
   it("preserves the current guide until a validated replacement resets it", async () => {

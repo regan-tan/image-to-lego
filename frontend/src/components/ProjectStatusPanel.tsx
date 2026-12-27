@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useContext, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getArtifactReadUrl, getJob, getLegoModel, startConversion, startReconstruction } from "../api/client";
@@ -41,6 +41,7 @@ import {
   RetryIcon,
   SpinnerIcon,
 } from "./Icons";
+import { ProjectImportContext } from "./projectImportContext";
 import { PhotoPicker } from "./PhotoPicker";
 import { PartsListSummary } from "./PartsListWorkspace";
 
@@ -91,10 +92,19 @@ export function ProjectStatusPanel({
   isVisible,
 }: ProjectStatusPanelProps) {
   const queryClient = useQueryClient();
+  const renderImport = useContext(ProjectImportContext)?.renderImport;
   const [isReplacingPhoto, setIsReplacingPhoto] = useState(false);
   const generationAttempt = useRef<{ scope: string; key: string } | null>(null);
   const conversionAttempt = useRef<ConversionAttempt | null>(null);
-  const [conversionJob, setConversionJob] = useState<Conversion | null>(null);
+  const modelArtifactId = project.sourceModelArtifactId ?? project.latestReconstruction?.outputArtifactId ?? null;
+  const [submittedConversion, setSubmittedConversion] = useState<{
+    sourceArtifactId: string;
+    job: Conversion;
+  } | null>(null);
+  const matchingSubmission = submittedConversion?.sourceArtifactId === modelArtifactId
+    ? submittedConversion.job : null;
+  const conversionJob = project.latestConversion ?? matchingSubmission;
+  const submittingConversion = useRef(false);
   const [algorithmVersion, setAlgorithmVersion] = useState<ConversionAlgorithmVersion>(
     DEFAULT_CONVERSION_ALGORITHM,
   );
@@ -128,12 +138,17 @@ export function ProjectStatusPanel({
   });
 
   const conversionStatus = useQuery({
-    queryKey: ["conversion-job", userId, conversionJob?.jobId],
+    queryKey: ["conversion-job", userId, project.id, modelArtifactId, conversionJob?.jobId],
     queryFn: ({ signal }) => getJob(accessToken, conversionJob?.jobId ?? "", signal),
     enabled: conversionJob !== null,
     refetchInterval: (query) => conversionPollInterval(query.state.data?.status ?? conversionJob?.status),
   });
   const activeConversion = conversionStatus.data ?? conversionJob;
+  useEffect(() => {
+    if (project.sourceModelArtifactId && activeConversion?.status === "succeeded") {
+      void queryClient.invalidateQueries({ queryKey: projectQueryKey(userId, project.id) });
+    }
+  }, [activeConversion?.jobId, activeConversion?.status, project.id, project.sourceModelArtifactId, queryClient, userId]);
   useEffect(() => {
     onConversionStatusChange(activeConversion?.status ?? null);
   }, [activeConversion?.status, onConversionStatusChange]);
@@ -155,10 +170,17 @@ export function ProjectStatusPanel({
       },
       idempotencyKey,
     ),
-    onSuccess: async (job) => {
-      setConversionJob(job);
+    onSuccess: async (job, attempt) => {
+      setSubmittedConversion({ sourceArtifactId: attempt.sourceArtifactId, job });
+      if (project.sourceModelArtifactId) {
+        queryClient.setQueryData<ProjectDetail>(projectQueryKey(userId, project.id), (current) =>
+          current?.sourceModelArtifactId === attempt.sourceArtifactId
+            ? { ...current, latestConversion: job } : current,
+        );
+      }
       await queryClient.invalidateQueries({ queryKey: creditsQueryKey(userId) });
     },
+    onSettled: () => { submittingConversion.current = false; },
   });
 
   const legoResult = activeConversion?.status === "succeeded" && activeConversion.outputArtifactId ? (
@@ -194,8 +216,10 @@ export function ProjectStatusPanel({
   }
 
   function handleConvert() {
-    const sourceArtifactId = project.latestReconstruction?.outputArtifactId;
-    if (!sourceArtifactId || conversion.isPending || invalidHighFidelityCap) return;
+    const sourceArtifactId = modelArtifactId;
+    if (!sourceArtifactId || submittingConversion.current || conversion.isPending
+      || activeConversion?.status === "queued" || activeConversion?.status === "running"
+      || invalidHighFidelityCap) return;
     const targetParts = highFidelity ? maxParts : targetPartsForBuildComplexity(buildComplexity);
     const selectedMode = CONVERSION_MODES.find((mode) => mode.algorithmVersion === algorithmVersion);
     if (!selectedMode) return;
@@ -216,16 +240,23 @@ export function ProjectStatusPanel({
       || activeConversion?.status === "succeeded"
     )) {
       conversionAttempt.current = null;
-      setConversionJob(null);
+      setSubmittedConversion(null);
     }
     if (!isRetryingSameRequest) {
       conversionAttempt.current = {
         ...requestedAttempt,
-        idempotencyKey: crypto.randomUUID(),
+        // The latest durable job anchors the next deliberate request, across reloads and tabs.
+        idempotencyKey: project.sourceModelArtifactId
+          ? ["workspace", sourceArtifactId, activeConversion?.jobId ?? "first", algorithmVersion,
+            targetParts, requestedMaxParts ?? "none", requestedAttempt.upAxis].join(":")
+          : crypto.randomUUID(),
       };
     }
     const attempt = conversionAttempt.current;
-    if (attempt) conversion.mutate(attempt);
+    if (attempt) {
+      submittingConversion.current = true;
+      conversion.mutate(attempt);
+    }
   }
 
   function handleBuildComplexityChange(nextBuildComplexity: BuildComplexity) {
@@ -246,6 +277,7 @@ export function ProjectStatusPanel({
   if (project.status === "needs_photo" || isReplacingPhoto) {
     return (
       <aside className="side-panel" aria-labelledby="panel-title">
+        {!isReplacingPhoto && renderImport?.({ accessToken, projectId: project.id, onImported: refreshProject })}
         <PanelIntro
           title={isReplacingPhoto ? "Use a different photo" : "Add a photo"}
           text={
@@ -267,7 +299,7 @@ export function ProjectStatusPanel({
     );
   }
 
-  const modelArtifactId = project.latestReconstruction?.outputArtifactId ?? null;
+  const legoArtifactId = activeConversion?.outputArtifactId ?? project.latestLegoModel?.artifactId;
   const generationStartError = generation.isError ? (
     <p className="form-error" role="alert">We could not start generating. Please try again.</p>
   ) : null;
@@ -400,6 +432,17 @@ export function ProjectStatusPanel({
                 {modelDownload.isPending ? "Preparing download…" : "Download 3D model (.glb)"}
               </button>
             ) : null}
+            {project.sourceModelArtifactId && legoModel && legoArtifactId ? (
+              <button
+                type="button"
+                className="model-download-action"
+                onClick={() => modelDownload.mutate(legoArtifactId)}
+                disabled={modelDownload.isPending}
+              >
+                <DownloadIcon />
+                Download LEGO model (.json)
+              </button>
+            ) : null}
             {modelDownload.isError ? (
               <p className="form-error" role="alert">The download could not be started. Please try again.</p>
             ) : null}
@@ -519,7 +562,7 @@ function LegoMetrics({
       <p className="visually-hidden">{model.partCount} parts · {dimensions.widthStuds} × {dimensions.depthStuds} studs · {heightInPlates(dimensions)} plates tall · {complexityLabel} target</p>
       <div className="lego-metrics" aria-label="Model metrics">
         <div><strong>{model.partCount}</strong><span>Total parts</span></div>
-        <div><strong>{partsList?.valid ? partsList.uniquePartTypeCount : "—"}</strong><span>Part types</span></div>
+        <div><strong>{partsList?.valid ? partsList.partColorCombinationCount : "—"}</strong><span>Part/color combinations</span></div>
         <div><strong>{heightInPlates(dimensions)}</strong><span>Plates tall</span></div>
       </div>
       <p className="side-panel__hint">

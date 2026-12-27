@@ -1,7 +1,10 @@
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from datetime import timedelta
+from functools import partial
+from typing import Protocol
 
 from azure.servicebus import ServiceBusReceivedMessage
 from azure.servicebus.aio import AutoLockRenewer, ServiceBusReceiver, ServiceBusSession
@@ -15,10 +18,72 @@ class LeaveMessageUnsettled(Exception):
     """The worker could not create the durable recovery message needed before settlement."""
 
 
+class DeliveryError(Exception):
+    """A queue operation failed."""
+
+
+class DeliveryLockLost(DeliveryError):
+    """The delivery claim expired or changed owners."""
+
+
+class DeliverySettlement[Message](Protocol):
+    async def complete_message(self, message: Message) -> None: ...
+    async def abandon_message(self, message: Message) -> None: ...
+
+
+LockFailureCallback = Callable[[Exception | None], Awaitable[None]]
+LockRenewal = Callable[[timedelta, LockFailureCallback], AbstractAsyncContextManager[None]]
+
+
+@asynccontextmanager
+async def service_bus_renewal(
+    receiver: ServiceBusReceiver,
+    message: ServiceBusReceivedMessage,
+    duration: timedelta,
+    on_failure: LockFailureCallback,
+) -> AsyncIterator[None]:
+    async def on_lock_renew_failure(
+        _: ServiceBusReceivedMessage | ServiceBusSession, error: Exception | None
+    ) -> None:
+        await on_failure(error)
+
+    async with AutoLockRenewer(
+        max_lock_renewal_duration=duration.total_seconds(),
+        on_lock_renew_failure=on_lock_renew_failure,
+    ) as renewer:
+        renewer.register(receiver, message)
+        yield
+
+
 async def process_received_message(
     *,
     receiver: ServiceBusReceiver,
     message: ServiceBusReceivedMessage,
+    max_processing_duration: timedelta,
+    process: MessageProcessor,
+    logger: logging.Logger,
+    job_description: str,
+    renew_attempt: AttemptRenewer | None = None,
+    attempt_renewal_interval: timedelta | None = None,
+) -> None:
+    await process_delivery(
+        receiver=receiver,
+        message=message,
+        renewal=partial(service_bus_renewal, receiver, message),
+        max_processing_duration=max_processing_duration,
+        process=process,
+        logger=logger,
+        job_description=job_description,
+        renew_attempt=renew_attempt,
+        attempt_renewal_interval=attempt_renewal_interval,
+    )
+
+
+async def process_delivery[Message](
+    *,
+    receiver: DeliverySettlement[Message],
+    message: Message,
+    renewal: LockRenewal,
     max_processing_duration: timedelta,
     process: MessageProcessor,
     logger: logging.Logger,
@@ -31,7 +96,6 @@ async def process_received_message(
     attempt_renewal_failed = asyncio.Event()
 
     async def on_lock_renew_failure(
-        _: ServiceBusReceivedMessage | ServiceBusSession,
         error: Exception | None,
     ) -> None:
         logger.warning(
@@ -41,11 +105,7 @@ async def process_received_message(
         )
         renewal_failed.set()
 
-    async with AutoLockRenewer(
-        max_lock_renewal_duration=max_processing_duration.total_seconds(),
-        on_lock_renew_failure=on_lock_renew_failure,
-    ) as renewer:
-        renewer.register(receiver, message)
+    async with renewal(max_processing_duration, on_lock_renew_failure):
         processing_task: asyncio.Future[None] = asyncio.ensure_future(process())
         renewal_failure_task = asyncio.create_task(renewal_failed.wait())
         attempt_failure_task = asyncio.create_task(attempt_renewal_failed.wait())
@@ -80,12 +140,12 @@ async def process_received_message(
                 return
             try:
                 await receiver.complete_message(message)
-            except MessageLockLostError:
+            except (MessageLockLostError, DeliveryLockLost):
                 logger.warning(
                     "Message lock was lost before completion for %s; it may be redelivered.",
                     job_description,
                 )
-            except ServiceBusError:
+            except (ServiceBusError, DeliveryError):
                 logger.exception(
                     "Could not complete message for %s; it may be redelivered.",
                     job_description,
@@ -140,20 +200,20 @@ async def _cancel_processing(processing_task: asyncio.Future[None]) -> None:
     await asyncio.gather(processing_task, return_exceptions=True)
 
 
-async def _abandon_for_retry(
-    receiver: ServiceBusReceiver,
-    message: ServiceBusReceivedMessage,
+async def _abandon_for_retry[Message](
+    receiver: DeliverySettlement[Message],
+    message: Message,
     logger: logging.Logger,
     job_description: str,
 ) -> None:
     try:
         await receiver.abandon_message(message)
-    except MessageLockLostError:
+    except (MessageLockLostError, DeliveryLockLost):
         logger.warning(
             "Message lock was lost before retry settlement for %s; it may be redelivered.",
             job_description,
         )
-    except ServiceBusError:
+    except (ServiceBusError, DeliveryError):
         logger.exception(
             "Could not abandon message for %s; it may be redelivered.",
             job_description,

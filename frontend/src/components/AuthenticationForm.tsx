@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { supabase } from "../lib/supabase";
+import { publicRuntimeConfig } from "../runtimeConfig";
 
 export type AuthenticationMode = "login" | "signup";
 
@@ -84,7 +85,7 @@ export function AuthenticationForm({ mode, onAuthenticated }: AuthenticationForm
   }
 
   async function handleOAuth(provider: "google" | "github") {
-    if (!supabase) return;
+    if (!supabase || publicRuntimeConfig?.passwordOnly) return;
 
     setErrorMessage(null);
     try {
@@ -134,11 +135,14 @@ export function AuthenticationForm({ mode, onAuthenticated }: AuthenticationForm
           <h1 id="auth-title">{heading}</h1>
           <p className="summary">{summary}</p>
 
+          {!publicRuntimeConfig?.passwordOnly ? <>
           <div className="oauth-actions" aria-label="Social sign-in options">
             <button className="oauth-button" type="button" onClick={() => void handleOAuth("google")}>Google</button>
             <button className="oauth-button" type="button" onClick={() => void handleOAuth("github")}>GitHub</button>
           </div>
           <div className="auth-divider"><span>{isLogin ? "or continue with email" : "or sign up with email"}</span></div>
+
+          </> : null}
 
           <form className="auth-form" onSubmit={handleSubmit}>
             <label htmlFor="email">Email address</label>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Image to LEGO local browser check</title>
+<h1>Local browser check</h1>
+<p id="result" role="status">Running...</p>
+<script type="module">
+const result = document.querySelector("#result");
+const fixtureKey = "image-to-lego-m1-browser-check";
+const api = "/api/v1";
+const expectedBlobOrigin = "http://127.0.0.1:55423";
+
+function require(condition, label) {
+  if (!condition) throw new Error(label);
+}
+
+async function request(path, options, status = 200) {
+  const response = await fetch(path, options);
+  require(response.status === status, `Expected HTTP ${status}, got ${response.status}`);
+  return response.json();
+}
+
+function jsonPost(payload, token) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return { method: "POST", headers, body: JSON.stringify(payload) };
+}
+
+async function sha256(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function localBlobUrl(value) {
+  const url = new URL(value);
+  require(url.origin === expectedBlobOrigin && url.pathname.startsWith("/itllocal/artifacts/"),
+    "Expected the local Azurite endpoint");
+  return url;
+}
+
+async function run() {
+  require(location.origin === "http://127.0.0.1:55421", "Unexpected local gateway origin");
+  let fixture = JSON.parse(localStorage.getItem(fixtureKey));
+  const existing = fixture !== null;
+  if (!existing) {
+    fixture = {
+      email: `browser-${crypto.randomUUID()}@example.com`,
+      password: crypto.randomUUID(),
+    };
+    await request("/auth/v1/signup", jsonPost(fixture));
+  }
+  const session = await request("/auth/v1/token?grant_type=password",
+    jsonPost({ email: fixture.email, password: fixture.password }));
+  const token = session.access_token;
+  const headers = { Authorization: `Bearer ${token}` };
+  if (!existing) {
+    const project = await request(`${api}/projects`, jsonPost({ name: "Local browser probe" }, token), 201);
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    fixture.sha256 = await sha256(await png.arrayBuffer());
+    const upload = await request(`${api}/uploads`, jsonPost({
+      projectId: project.id, fileName: "probe.png", mimeType: "image/png",
+      sizeBytes: png.size, sha256: fixture.sha256,
+    }, token), 201);
+    fixture.id = upload.uploadId;
+    const uploadUrl = localBlobUrl(upload.uploadUrl);
+    const put = { method: "PUT", headers: upload.requiredHeaders, body: png };
+    require((await fetch(uploadUrl, put)).status === 201, "Browser PUT failed");
+    const overwrite = { ...put, headers: new Headers(put.headers) };
+    overwrite.headers.delete("If-None-Match");
+    const repeated = await fetch(uploadUrl, overwrite);
+    require([403, 409, 412].includes(repeated.status), "Create-only SAS allowed overwrite");
+    const complete = await request(`${api}/uploads/${fixture.id}/complete`, { method: "POST", headers });
+    require(complete.status === "ready", "Uploaded metadata did not pass validation");
+  }
+  const read = await request(`${api}/artifacts/${fixture.id}/read-url?download=true`, { headers });
+  const download = await fetch(localBlobUrl(read.url));
+  require(download.ok, "Browser download failed");
+  require(download.headers.get("content-type") === "image/png", "Incorrect MIME type");
+  require(download.headers.get("content-disposition")?.startsWith("attachment"), "Missing download header");
+  require(download.headers.get("x-ms-meta-sha256") === fixture.sha256, "Incorrect SHA-256 metadata");
+  require(await sha256(await download.arrayBuffer()) === fixture.sha256, "Downloaded bytes differ");
+  localStorage.setItem(fixtureKey, JSON.stringify(fixture));
+  result.textContent = existing
+    ? "PASS: previous local login, artifact metadata and blob still available."
+    : "PASS: direct browser PUT, overwrite denied, completion and direct download passed.";
+}
+
+run().catch(error => { result.textContent = `FAIL: ${error.message}`; });
+</script>
+</html>

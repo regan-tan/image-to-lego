@@ -60,14 +60,27 @@ class ProjectLegoModel:
 
 
 @dataclass(frozen=True, slots=True)
+class ProjectConversion:
+    job_id: UUID
+    status: JobStatus
+    output_artifact_id: UUID | None
+    error_code: str | None
+    error_message: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class ProjectOverview:
     project: Project
     source_image: ProjectSourceImage | None
     reconstruction: ProjectReconstruction | None
     latest_lego_model: ProjectLegoModel | None = None
+    source_model_artifact_id: UUID | None = None
+    latest_conversion: ProjectConversion | None = None
 
     @property
     def status(self) -> ProjectStatus:
+        if self.source_model_artifact_id is not None:
+            return ProjectStatus.MODEL_READY
         return project_status(self.source_image, self.reconstruction)
 
 

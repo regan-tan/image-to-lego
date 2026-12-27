@@ -68,7 +68,7 @@ export interface PurchaseReadyPartsList {
 }
 
 export type LegoPartsListResult =
-  | { valid: true; parts: LegoPartGroup[]; totalPartCount: number; uniquePartTypeCount: number }
+  | { valid: true; parts: LegoPartGroup[]; totalPartCount: number; partColorCombinationCount: number }
   | { valid: false };
 
 export function aggregateLegoPlacements(
@@ -111,7 +111,7 @@ export function createLegoPartsList(model: LegoModel): LegoPartsListResult {
   const parts = aggregateLegoPlacements(model.placements, model.metadata.placementRepresentation);
   const totalPartCount = parts.reduce((total, part) => total + part.quantity, 0);
   if (totalPartCount !== model.partCount || parts.some((part) => part.metadataConflict)) return { valid: false };
-  return { valid: true, parts, totalPartCount, uniquePartTypeCount: parts.length };
+  return { valid: true, parts, totalPartCount, partColorCombinationCount: parts.length };
 }
 
 function compareParts(left: LegoPartGroup, right: LegoPartGroup): number {

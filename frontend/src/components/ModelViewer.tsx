@@ -4,13 +4,14 @@ import { Suspense } from "react";
 
 interface ModelViewerProps {
   url: string;
+  embeddedOnly?: boolean;
 }
 
 /**
  * Interactive GLB viewer. Loaded lazily by the project page so Three.js is only downloaded when a
  * 3D model is actually shown.
  */
-export default function ModelViewer({ url }: ModelViewerProps) {
+export default function ModelViewer({ url, embeddedOnly = false }: ModelViewerProps) {
   return (
     <Canvas className="model-viewer" camera={{ position: [0, 0.6, 3], fov: 40 }} dpr={[1, 2]}>
       <ambientLight intensity={0.9} />
@@ -19,7 +20,7 @@ export default function ModelViewer({ url }: ModelViewerProps) {
       <Suspense fallback={null}>
         <Bounds fit clip observe margin={1.2}>
           <Center>
-            <GeneratedModel url={url} />
+            <GeneratedModel url={url} embeddedOnly={embeddedOnly} />
           </Center>
         </Bounds>
       </Suspense>
@@ -28,7 +29,7 @@ export default function ModelViewer({ url }: ModelViewerProps) {
   );
 }
 
-function GeneratedModel({ url }: ModelViewerProps) {
-  const { scene } = useGLTF(url);
+function GeneratedModel({ url, embeddedOnly = false }: ModelViewerProps) {
+  const { scene } = useGLTF(url, !embeddedOnly, !embeddedOnly);
   return <primitive object={scene} />;
 }

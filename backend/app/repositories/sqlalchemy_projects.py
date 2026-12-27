@@ -10,6 +10,7 @@ from app.core.database import set_database_owner
 from app.domain.jobs import JobStatus
 from app.domain.projects import (
     Project,
+    ProjectConversion,
     ProjectDeletion,
     ProjectLegoModel,
     ProjectOverview,
@@ -34,7 +35,13 @@ _PROJECT_OVERVIEW_SELECT = """
         reconstruction.error_message as reconstruction_error_message,
         reconstruction.created_at as reconstruction_created_at,
         reconstruction.updated_at as reconstruction_updated_at,
-        lego_model.id as lego_model_id
+        lego_model.id as lego_model_id,
+        source_model.id as source_model_id,
+        conversion.id as conversion_job_id,
+        conversion.status as conversion_status,
+        conversion.output_artifact_id as conversion_output_artifact_id,
+        conversion.error_code as conversion_error_code,
+        conversion.error_message as conversion_error_message
     from public.projects p
     left join lateral (
         select a.id, a.mime_type, a.size_bytes, a.created_at
@@ -62,8 +69,31 @@ _PROJECT_OVERVIEW_SELECT = """
     left join lateral (
         select a.id
         from public.artifacts a
+        where a.project_id = p.id and a.kind = :source_model_kind and a.status = 'ready'
+        order by a.created_at desc, a.id desc
+        limit 1
+    ) source_model on true
+    left join lateral (
+        select j.id, j.status, j.error_code, j.error_message, output.id as output_artifact_id
+        from public.jobs j
+        join public.conversion_runs r on r.job_id = j.id
+        left join public.artifacts output
+          on output.producer_job_id = j.id and output.kind = 'lego_model'
+         and output.status = 'ready'
+        where j.project_id = p.id and j.type = 'conversion'
+          and r.source_artifact_id = source_model.id
+        order by (j.status in ('queued', 'running')) desc, j.created_at desc, j.id desc
+        limit 1
+    ) conversion on true
+    left join lateral (
+        select a.id
+        from public.artifacts a
         join public.jobs j on j.id = a.producer_job_id
         where a.project_id = p.id
+          and (source_model.id is null or exists (
+              select from public.conversion_runs r
+              where r.job_id = j.id and r.source_artifact_id = source_model.id
+          ))
           and a.kind = 'lego_model'
           and a.status = 'ready'
           and j.type = 'conversion'
@@ -75,8 +105,9 @@ _PROJECT_OVERVIEW_SELECT = """
 
 
 class SqlAlchemyProjectRepository:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession, *, source_model_kind: str | None = None) -> None:
         self._session = session
+        self._source_model_kind = source_model_kind
 
     async def create(self, *, owner_id: UUID, name: str) -> Project:
         async with self._session.begin():
@@ -122,7 +153,11 @@ class SqlAlchemyProjectRepository:
                     _PROJECT_OVERVIEW_SELECT
                     + " where p.id = :project_id and p.owner_id = :owner_id"
                 ),
-                {"project_id": project_id, "owner_id": owner_id},
+                {
+                    "project_id": project_id,
+                    "owner_id": owner_id,
+                    "source_model_kind": self._source_model_kind,
+                },
             )
         row = result.mappings().one_or_none()
         return _overview_from_row(row) if row is not None else None
@@ -135,7 +170,7 @@ class SqlAlchemyProjectRepository:
                     _PROJECT_OVERVIEW_SELECT
                     + " where p.owner_id = :owner_id order by p.updated_at desc, p.id desc"
                 ),
-                {"owner_id": owner_id},
+                {"owner_id": owner_id, "source_model_kind": self._source_model_kind},
             )
         return [_overview_from_row(row) for row in result.mappings()]
 
@@ -221,9 +256,20 @@ def _overview_from_row(row: RowMapping) -> ProjectOverview:
     latest_lego_model = None
     if row["lego_model_id"] is not None:
         latest_lego_model = ProjectLegoModel(artifact_id=cast(UUID, row["lego_model_id"]))
+    latest_conversion = None
+    if row["conversion_job_id"] is not None:
+        latest_conversion = ProjectConversion(
+            job_id=cast(UUID, row["conversion_job_id"]),
+            status=JobStatus(cast(str, row["conversion_status"])),
+            output_artifact_id=cast(UUID | None, row["conversion_output_artifact_id"]),
+            error_code=cast(str | None, row["conversion_error_code"]),
+            error_message=cast(str | None, row["conversion_error_message"]),
+        )
     return ProjectOverview(
         project=_project_from_row(row),
         source_image=source_image,
         reconstruction=reconstruction,
         latest_lego_model=latest_lego_model,
+        source_model_artifact_id=cast(UUID | None, row["source_model_id"]),
+        latest_conversion=latest_conversion,
     )

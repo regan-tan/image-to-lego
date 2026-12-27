@@ -78,7 +78,8 @@ async def create_reconstruction(
     idempotency_key: IdempotencyKey,
     repository: ReconstructionRepositoryDependency,
 ) -> JSONResponse:
-    if not http_request.app.state.settings.job_submissions_enabled:
+    settings = http_request.app.state.settings
+    if not (settings.job_submissions_enabled and settings.reconstruction_submissions_enabled):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Job submissions are temporarily paused.",

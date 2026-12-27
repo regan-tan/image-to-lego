@@ -50,3 +50,6 @@ infra/terraform/**/dev.tfvars
 frontend-design-reference
 
 backend/.pytest_tmp/
+
+# Isolated local development credentials and CLI
+/.local-dev/

@@ -8,6 +8,7 @@ import {
   partColorVerificationLabel,
   partLabel,
   serializePartsListCsv,
+  serializePurchaseReadyPartsCsv,
 } from "../legoPartsList";
 import { legoColorHex } from "../legoColors";
 import { LegoPartThumbnail } from "./LegoPartThumbnail";
@@ -27,7 +28,7 @@ export function PartsListSummary({ partsList, onViewFullPartsList }: PartsListSu
       <div>
         <h3 id="parts-list-summary-title" className="side-panel__title">Parts list</h3>
         <p className="side-panel__hint">{partsList.totalPartCount} total parts</p>
-        <p className="side-panel__hint">{partsList.uniquePartTypeCount} unique part types</p>
+        <p className="side-panel__hint">{partsList.partColorCombinationCount} part/color combinations</p>
       </div>
       <div className="side-panel__actions parts-list-summary__actions">
         <button type="button" className="button button--secondary" onClick={onViewFullPartsList}>View full parts list</button>
@@ -41,14 +42,21 @@ export function PartsListWorkspace({
   partsList,
   algorithmVersion,
   partColorVerificationVersion,
+  showPurchaseCsv = false,
 }: {
   partsList: LegoPartsListResult;
   algorithmVersion?: string;
   partColorVerificationVersion?: string;
+  showPurchaseCsv?: boolean;
 }) {
   if (!partsList.valid) {
     return <p className="form-error" role="alert">The parts list could not be verified because the LEGO model inventory is inconsistent.</p>;
   }
+
+  const purchase = showPurchaseCsv
+    ? createPurchaseReadyPartsList(partsList.parts, algorithmVersion, partColorVerificationVersion)
+    : null;
+  const purchaseCount = purchase?.parts.reduce((total, part) => total + part.quantity, 0) ?? 0;
 
   return (
     <section className="parts-list-workspace" aria-labelledby="parts-list-title">
@@ -58,10 +66,19 @@ export function PartsListWorkspace({
             <h2 id="parts-list-title">Parts list</h2>
             <PartsListInfo parts={partsList.parts} algorithmVersion={algorithmVersion} partColorVerificationVersion={partColorVerificationVersion} />
           </div>
-          <p>{partsList.totalPartCount} total parts · {partsList.uniquePartTypeCount} unique part types</p>
+          <p>{partsList.totalPartCount} total parts · {partsList.partColorCombinationCount} part/color combinations</p>
         </div>
-        <PartsListDownloadButton parts={partsList.parts} />
+        <div>
+          <PartsListDownloadButton parts={partsList.parts} />
+          {purchase && purchaseCount > 0 ? (
+            <button type="button" className="button button--secondary"
+              onClick={() => downloadCsv(serializePurchaseReadyPartsCsv(purchase.parts), "lego-purchase-parts.csv")}>
+              Download purchase CSV
+            </button>
+          ) : null}
+        </div>
       </div>
+      {purchase ? <p className="side-panel__hint">{purchaseCount} of {partsList.totalPartCount} pieces have purchase-verified part and color data.</p> : null}
       <div className="parts-list__table-wrap" role="region" aria-label="Parts inventory" tabIndex={0}>
         <table className="parts-list__table">
           <colgroup>
@@ -130,17 +147,17 @@ function PartsListInfo({ parts, algorithmVersion, partColorVerificationVersion }
 }
 
 function PartsListDownloadButton({ parts }: { parts: LegoPartGroup[] }) {
-  function handleDownload() {
-    const csv = serializePartsListCsv(parts);
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "lego-parts-list.csv";
-    link.click();
-    URL.revokeObjectURL(url);
-  }
+  return <button type="button" className="button button--secondary"
+    onClick={() => downloadCsv(serializePartsListCsv(parts), "lego-parts-list.csv")}>Download parts list (.csv)</button>;
+}
 
-  return <button type="button" className="button button--secondary" onClick={handleDownload}>Download parts list (.csv)</button>;
+function downloadCsv(csv: string, fileName: string) {
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function PartsListRow({ part }: { part: LegoPartGroup }) {

@@ -12,8 +12,9 @@ from app.repositories.uploads import PendingUploadRejection, PendingUploadResult
 
 
 class SqlAlchemyUploadRepository:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession, *, upload_kind: str = "source_image") -> None:
         self._session = session
+        self._upload_kind = upload_kind
 
     async def create_pending(
         self,
@@ -57,11 +58,15 @@ class SqlAlchemyUploadRepository:
                     from public.artifacts a
                     join public.projects p on p.id = a.project_id
                     where p.owner_id = :owner_id
-                      and a.kind = 'source_image'
+                      and a.kind = :upload_kind
                       and a.created_at >= :quota_started_at
                     """
                 ),
-                {"owner_id": owner_id, "quota_started_at": quota_started_at},
+                {
+                    "owner_id": owner_id,
+                    "quota_started_at": quota_started_at,
+                    "upload_kind": self._upload_kind,
+                },
             )
             quota_row = quota.mappings().one()
             if cast(int, quota_row["upload_count"]) >= quota_limit:
@@ -79,7 +84,7 @@ class SqlAlchemyUploadRepository:
                         sha256, status, expires_at
                     )
                     values (
-                        :artifact_id, :project_id, 'source_image', :blob_name, :mime_type,
+                        :artifact_id, :project_id, :upload_kind, :blob_name, :mime_type,
                         :size_bytes, :sha256, 'pending', :expires_at
                     )
                     returning id, project_id, kind, blob_name, mime_type, size_bytes,
@@ -89,6 +94,7 @@ class SqlAlchemyUploadRepository:
                 {
                     "artifact_id": artifact_id,
                     "project_id": project_id,
+                    "upload_kind": self._upload_kind,
                     "blob_name": blob_name,
                     "mime_type": mime_type,
                     "size_bytes": size_bytes,
@@ -116,7 +122,9 @@ class SqlAlchemyUploadRepository:
         row = result.mappings().one_or_none()
         return _artifact_from_row(row) if row is not None else None
 
-    async def mark_ready(self, *, artifact_id: UUID, owner_id: UUID) -> Artifact | None:
+    async def mark_ready(
+        self, *, artifact_id: UUID, owner_id: UUID, require_unexpired: bool = False
+    ) -> Artifact | None:
         async with self._session.begin():
             await set_database_owner(self._session, owner_id)
             result = await self._session.execute(
@@ -129,16 +137,30 @@ class SqlAlchemyUploadRepository:
                       and a.project_id = p.id
                       and p.owner_id = :owner_id
                       and a.status = 'pending'
+                      and a.kind = :upload_kind
+                      and (not :require_unexpired or a.expires_at > clock_timestamp())
                     returning a.id, a.project_id, a.kind, a.blob_name, a.mime_type,
                               a.size_bytes, a.sha256, a.status, a.expires_at, a.created_at
                     """
                 ),
-                {"artifact_id": artifact_id, "owner_id": owner_id},
+                {
+                    "artifact_id": artifact_id,
+                    "owner_id": owner_id,
+                    "upload_kind": self._upload_kind,
+                    "require_unexpired": require_unexpired,
+                },
             )
         row = result.mappings().one_or_none()
         if row is not None:
             return _artifact_from_row(row)
-        return await self.get_for_owner(artifact_id=artifact_id, owner_id=owner_id)
+        artifact = await self.get_for_owner(artifact_id=artifact_id, owner_id=owner_id)
+        if (
+            artifact
+            and artifact.kind == self._upload_kind
+            and artifact.status is ArtifactStatus.READY
+        ):
+            return artifact
+        return None
 
 
 def _artifact_from_row(row: RowMapping) -> Artifact:
