@@ -25,9 +25,11 @@ const SCREEN_READER_STATE: Record<StepState, string> = {
 export function BrickProgress({
   status,
   conversionStatus,
+  includePhoto = true,
 }: {
   status: ProjectStatus;
   conversionStatus: ConversionStatus | null;
+  includePhoto?: boolean;
 }) {
   const states = conversionStatus === "queued" || conversionStatus === "running"
     ? ["done", "done", "current"] as const
@@ -38,6 +40,7 @@ export function BrickProgress({
   return (
     <ol className="brick-progress" aria-label="Progress">
       {STEP_LABELS.map((label, index) => {
+        if (!includePhoto && index === 0) return null;
         const state = states[index];
         return (
           <li

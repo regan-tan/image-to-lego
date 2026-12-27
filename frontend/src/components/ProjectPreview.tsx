@@ -30,7 +30,7 @@ export function ProjectPreview({
   onViewChange,
 }: ProjectPreviewProps) {
   const modelArtifactId = project.status === "model_ready"
-    ? project.latestReconstruction?.outputArtifactId ?? null
+    ? project.sourceModelArtifactId ?? project.latestReconstruction?.outputArtifactId ?? null
     : null;
   const showModel = modelArtifactId !== null && view === "model";
 
@@ -59,7 +59,7 @@ export function ProjectPreview({
       {view === "lego" && legoModel ? (
         <LegoModelViewer model={legoModel} />
       ) : showModel ? (
-        <ModelPreview artifactId={modelArtifactId} accessToken={accessToken} userId={userId} />
+        <ModelPreview artifactId={modelArtifactId} accessToken={accessToken} userId={userId} embeddedOnly={Boolean(project.sourceModelArtifactId)} />
       ) : (
         <PhotoPreview
           artifactId={project.sourceImage?.artifactId ?? null}
@@ -114,11 +114,12 @@ function PhotoPreview({ artifactId, projectName, accessToken, userId }: PhotoPre
 
 interface ModelPreviewProps {
   artifactId: string;
+  embeddedOnly: boolean;
   accessToken: string;
   userId: string;
 }
 
-function ModelPreview({ artifactId, accessToken, userId }: ModelPreviewProps) {
+function ModelPreview({ artifactId, accessToken, userId, embeddedOnly }: ModelPreviewProps) {
   const readUrl = useArtifactReadUrl(accessToken, userId, artifactId);
   const containerRef = useRef<HTMLDivElement>(null);
   // Changing the key remounts the viewer, which puts the camera back to its starting position.
@@ -145,7 +146,7 @@ function ModelPreview({ artifactId, accessToken, userId }: ModelPreviewProps) {
     <div className="model-stage" ref={containerRef}>
       <ErrorBoundary key={viewerKey} fallback={viewerFailed}>
         <Suspense fallback={<PreviewPlaceholder icon={<SpinnerIcon size={32} />} caption="Loading 3D model…" />}>
-          <ModelViewer url={url} />
+          <ModelViewer url={url} embeddedOnly={embeddedOnly} />
         </Suspense>
       </ErrorBoundary>
       <div className="model-stage__toolbar">

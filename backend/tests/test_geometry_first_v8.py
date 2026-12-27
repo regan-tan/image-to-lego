@@ -306,11 +306,37 @@ def test_runner_writes_aligned_previews_and_canonical_exports(tmp_path: Path) ->
     )
     assert run.returncode == 1
     state = json.loads((capped / "run-state.json").read_text())
-    assert state["status"] == "incomplete" and state["reason"] == "part cap"
+    assert state["status"] == "incomplete" and state["reason"] == "part cap", (
+        state,
+        run.stdout,
+        run.stderr,
+    )
     assert state["outcomeStage"] == "construction"
     assert state["grid"] == {"width_studs": 8, "depth_studs": 8, "height_plates": 24}
     assert not (capped / "canonical-lego-model.json").exists()
     assert (capped / "diagnostic-model.ldr").is_file()
+
+
+def test_runner_replaces_state_after_transient_windows_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    state = tmp_path / "run-state.json"
+    state.write_text('{"status": "running"}', encoding="utf-8")
+    replace = Path.replace
+    error = PermissionError("Windows denied replacement while the state file was in use.")
+    error.winerror = 5
+    outcomes = iter([error, None])
+
+    def replace_once_denied(self: Path, destination: Path) -> Path:
+        failure = next(outcomes)
+        if failure is not None:
+            raise failure
+        return replace(self, destination)
+
+    monkeypatch.setattr(Path, "replace", replace_once_denied)
+    run_geometry_first_v8._write_json(state, {"status": "completed"})
+    assert json.loads(state.read_text(encoding="utf-8")) == {"status": "completed"}
+    assert not state.with_suffix(".tmp").exists()
 
 
 def test_depth_buffer_resolves_crossing_surfaces_and_reports_missing_pixels() -> None:

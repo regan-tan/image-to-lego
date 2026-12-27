@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, useContext, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { createProject } from "../api/client";
@@ -16,6 +16,7 @@ import {
 import { Dialog } from "./Dialog";
 import { CheckIcon } from "./Icons";
 import { PhotoPicker } from "./PhotoPicker";
+import { ProjectImportContext } from "./projectImportContext";
 
 const MAX_PROJECT_NAME_LENGTH = 100;
 const PHOTO_TIPS = ["One object, fully in the frame", "Plain, uncluttered background", "Even light, no harsh shadows"];
@@ -30,25 +31,27 @@ interface NewProjectDialogProps {
 }
 
 export function NewProjectDialog({ isOpen, onClose, accessToken, userId }: NewProjectDialogProps) {
+  const options = useContext(ProjectImportContext);
   return (
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
       title="New project"
-      description="Start with a photo of the object you want to build."
+      description={options?.newProjectDescription ?? "Start with a photo of the object you want to build."}
     >
-      <NewProjectForm accessToken={accessToken} userId={userId} onDone={onClose} />
+      <NewProjectForm emptyProjectAction={options?.emptyProjectAction} accessToken={accessToken} userId={userId} onDone={onClose} />
     </Dialog>
   );
 }
 
 interface NewProjectFormProps {
+  emptyProjectAction?: string;
   accessToken: string;
   userId: string;
   onDone: () => void;
 }
 
-function NewProjectForm({ accessToken, userId, onDone }: NewProjectFormProps) {
+function NewProjectForm({ emptyProjectAction, accessToken, userId, onDone }: NewProjectFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const photoInputId = useId();
@@ -65,6 +68,24 @@ function NewProjectForm({ accessToken, userId, onDone }: NewProjectFormProps) {
     const problem = checkImageFileBasics(selected);
     setErrorMessage(problem);
     setPhoto(problem ? null : selected);
+  }
+
+  async function finishProject(project: Project) {
+    await queryClient.invalidateQueries({ queryKey: projectsQueryKey(userId) });
+    onDone();
+    navigate(`/projects/${project.id}`);
+  }
+
+  async function createForImport() {
+    if (isBusy || !name.trim()) return;
+    setStage("creating");
+    setErrorMessage(null);
+    try {
+      await finishProject(await createProject(accessToken, name.trim()));
+    } catch {
+      setStage("idle");
+      setErrorMessage("We could not create the project. Please try again.");
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -90,9 +111,7 @@ function NewProjectForm({ accessToken, userId, onDone }: NewProjectFormProps) {
         setCreatedProject(project);
       }
       await uploadSourceImage({ accessToken, projectId: project.id, file: photo, onStage: setStage });
-      await queryClient.invalidateQueries({ queryKey: projectsQueryKey(userId) });
-      onDone();
-      navigate(`/projects/${project.id}`);
+      await finishProject(project);
     } catch {
       setStage("idle");
       setErrorMessage(
@@ -144,6 +163,12 @@ function NewProjectForm({ accessToken, userId, onDone }: NewProjectFormProps) {
         <button type="button" className="button button--secondary" onClick={onDone} disabled={isBusy}>
           Cancel
         </button>
+        {emptyProjectAction && !createdProject ? (
+          <button type="button" className="button button--secondary" disabled={isBusy || !name.trim()}
+            onClick={() => void createForImport()}>
+            {emptyProjectAction}
+          </button>
+        ) : null}
         <button type="submit" className="button" disabled={!photo || isBusy}>
           {createdProject ? "Try again" : "Create project"}
         </button>

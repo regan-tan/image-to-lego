@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 
 from app.api.health import router as health_router
 from app.api.v1 import router as api_v1_router
@@ -13,19 +13,22 @@ from app.providers.conversion_queue import AzureServiceBusConversionQueue
 from app.providers.generation_queue import AzureServiceBusGenerationQueue
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    blob_storage: AzureBlobStorage | None = None,
+    database_engine: AsyncEngine | None = None,
+) -> FastAPI:
     application_settings = settings or get_settings()
-    engine = (
-        create_async_engine(application_settings.database_url, pool_pre_ping=True)
-        if application_settings.database_url
-        else None
-    )
+    engine = database_engine
+    if engine is None and application_settings.database_url:
+        engine = create_async_engine(application_settings.database_url, pool_pre_ping=True)
     session_factory = (
         async_sessionmaker(engine, expire_on_commit=False) if engine is not None else None
     )
-    blob_storage = None
     if (
-        application_settings.azure_storage_account_url
+        blob_storage is None
+        and application_settings.azure_storage_account_url
         and application_settings.azure_storage_container
     ):
         blob_storage = AzureBlobStorage(
@@ -53,15 +56,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        yield
-        if blob_storage is not None:
-            await blob_storage.close()
-        if generation_queue is not None:
-            await generation_queue.close()
-        if conversion_queue is not None:
-            await conversion_queue.close()
-        if engine is not None:
-            await engine.dispose()
+        try:
+            yield
+        finally:
+            if blob_storage is not None:
+                await blob_storage.close()
+            if generation_queue is not None:
+                await generation_queue.close()
+            if conversion_queue is not None:
+                await conversion_queue.close()
+            if engine is not None:
+                await engine.dispose()
 
     application = FastAPI(
         title="Image to LEGO API",

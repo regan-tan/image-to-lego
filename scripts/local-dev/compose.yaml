@@ -1,0 +1,128 @@
+name: image-to-lego-local-m1
+services:
+  db:
+    image: public.ecr.aws/supabase/postgres:17.11.0.003
+    environment:
+      POSTGRES_PASSWORD: ${ITL_DB_PASSWORD:?Run local-dev setup}
+      POSTGRES_HOST: /var/run/postgresql
+      ITL_DB_MARKER: ${ITL_DB_MARKER:?Run local-dev setup}
+    dns: [127.0.0.1]
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./mark-database.sh:/docker-entrypoint-initdb.d/zz-local-marker.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+  auth:
+    image: public.ecr.aws/supabase/gotrue:v2.197.0
+    environment:
+      API_EXTERNAL_URL: http://127.0.0.1:55421/auth/v1
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${ITL_AUTH_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: http://127.0.0.1:5173
+      GOTRUE_JWT_ISSUER: http://127.0.0.1:55421/auth/v1
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_SECRET: ${ITL_AUTH_SECRET:?Run local-dev setup}
+      GOTRUE_JWT_KEYS: ${ITL_AUTH_KEYS:?Run local-dev setup}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_LOG_LEVEL: warn
+    dns: [127.0.0.1]
+  blob:
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+    command: ["azurite-blob", "--blobHost", "0.0.0.0", "--location", "/data", "--disableTelemetry", "--disableProductStyleUrl", "--silent"]
+    environment:
+      AZURITE_ACCOUNTS: itllocal:${ITL_BLOB_KEY:?Run local-dev setup}
+    dns: [127.0.0.1]
+    volumes: [blobs:/data]
+  gateway:
+    image: nginx:1.28.0-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+      blob:
+        condition: service_started
+    networks:
+      default: {}
+      ingress:
+        gw_priority: 1
+    dns: [127.0.0.1]
+    cap_add: [NET_ADMIN]
+    security_opt: [no-new-privileges:true]
+    # Docker Desktop needs an ingress bridge for published ports. Drop its
+    # default route before binding any ports, then run nginx without privileges.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        ip route del default
+        if ip route | grep -q '^default ' || ip -6 route | grep -q '^default '; then
+          echo "Local gateway still has an outbound route." >&2
+          exit 1
+        fi
+        exec su -s /bin/sh nginx -c 'exec nginx -e /tmp/nginx-error.log -g "daemon off;"'
+    ports:
+      - "127.0.0.1:55421:55421"
+      - "127.0.0.1:55422:55422"
+      - "127.0.0.1:55423:55423"
+    volumes:
+      - ./gateway.conf:/etc/nginx/nginx.conf:ro
+      - ./browser-check.html:/usr/share/nginx/html/browser-check.html:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:55421/browser-check.html"]
+      interval: 5s
+      timeout: 2s
+      retries: 15
+  api:
+    image: image-to-lego-m1-api:local
+    build:
+      context: ../../backend
+    volumes:
+      - ../../backend/app/local_dev:/app/app/local_dev:ro
+    command: ["/app/.venv/bin/uvicorn", "--factory", "app.local_dev.runtime:create_local_app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log"]
+    network_mode: service:gateway
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      ITL_API_PASSWORD: ${ITL_API_PASSWORD:?Run local-dev setup}
+      ITL_DB_MARKER: ${ITL_DB_MARKER:?Run local-dev setup}
+      ITL_AUTH_PUBLIC_KEY: ${ITL_AUTH_PUBLIC_KEY:?Run local-dev setup}
+      ITL_BLOB_KEY: ${ITL_BLOB_KEY:?Run local-dev setup}
+  conversion-worker:
+    image: image-to-lego-m1-api:local
+    command: ["/app/.venv/bin/python", "-m", "app.local_dev.jobs", "worker"]
+    cpus: 1
+    mem_limit: 2g
+    memswap_limit: 2g
+    dns: [127.0.0.1]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ../../backend/app/local_dev:/app/app/local_dev:ro
+    environment:
+      ITL_CONVERSION_PASSWORD: ${ITL_CONVERSION_PASSWORD:?Run local-dev setup}
+      ITL_DB_MARKER: ${ITL_DB_MARKER:?Run local-dev setup}
+      ITL_BLOB_KEY: ${ITL_BLOB_KEY:?Run local-dev setup}
+  dispatcher:
+    image: image-to-lego-m1-api:local
+    command: ["/app/.venv/bin/python", "-m", "app.local_dev.jobs", "dispatcher"]
+    dns: [127.0.0.1]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ../../backend/app/local_dev:/app/app/local_dev:ro
+    environment:
+      ITL_DISPATCHER_PASSWORD: ${ITL_DISPATCHER_PASSWORD:?Run local-dev setup}
+      ITL_DB_MARKER: ${ITL_DB_MARKER:?Run local-dev setup}
+networks:
+  default:
+    internal: true
+  ingress: {}
+volumes:
+  database:
+  blobs:

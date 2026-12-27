@@ -11,7 +11,7 @@ from dataclasses import asdict, fields
 from hashlib import sha256
 from math import isfinite
 from pathlib import Path
-from time import monotonic
+from time import monotonic, sleep
 from typing import Any, cast
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,9 @@ if str(BACKEND_ROOT) not in sys.path:
 DEFAULT_MAX_WALL_SECONDS = 180.0
 DEFAULT_MAX_STAGE_SECONDS = 75.0
 SUPERVISOR_POLL_SECONDS = 0.2
+STATE_REPLACE_ATTEMPTS = 6
+STATE_REPLACE_RETRY_SECONDS = 0.01
+WINDOWS_FILE_IN_USE_ERRORS = {5, 32}
 
 
 def main() -> int:
@@ -644,7 +647,18 @@ def _convert(args: argparse.Namespace, state: dict[str, Any]) -> int:
 def _write_json(path: Path, record: dict[str, Any]) -> None:
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    for attempt in range(STATE_REPLACE_ATTEMPTS):
+        try:
+            temporary.replace(path)
+            return
+        except PermissionError as error:
+            # Windows can deny replacement while a reader has the state file open.
+            if (
+                getattr(error, "winerror", None) not in WINDOWS_FILE_IN_USE_ERRORS
+                or attempt == STATE_REPLACE_ATTEMPTS - 1
+            ):
+                raise
+            sleep(STATE_REPLACE_RETRY_SECONDS)
 
 
 def _read_state(path: Path) -> dict[str, Any]:

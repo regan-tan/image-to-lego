@@ -353,6 +353,10 @@ On an actual deployment those IDs must identify an **owned project** and a **rea
 
 ## 9. Local development
 
+For the isolated Windows application with local sign-in, GLB import, and conversion at `http://127.0.0.1:5173`,
+see [local infrastructure setup and verification](docs/development/local-infrastructure.md).
+The configuration below applies when connecting the API and frontend to existing infrastructure.
+
 ### Prerequisites
 
 - Python **3.12** and [`uv`](https://docs.astral.sh/uv/)

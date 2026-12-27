@@ -1,15 +1,19 @@
+from __future__ import annotations
+
 import asyncio
 import hashlib
 import json
 import logging
 from collections.abc import Callable, Iterable
+from contextlib import AbstractAsyncContextManager
 from datetime import datetime, timedelta
-from typing import TypeVar, cast
+from functools import partial
+from typing import Protocol, TypeVar, cast
 from uuid import UUID, uuid4
 
 from azure.identity.aio import DefaultAzureCredential
-from azure.servicebus import ServiceBusSubQueue
-from azure.servicebus.aio import ServiceBusClient
+from azure.servicebus import ServiceBusReceivedMessage, ServiceBusSubQueue
+from azure.servicebus.aio import ServiceBusClient, ServiceBusReceiver
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.conversion import (
@@ -42,7 +46,7 @@ from app.conversion.geometry_first_v8 import ResourceExhausted
 from app.conversion.part_catalogue import PART_COLOR_VERIFICATION_VERSION
 from app.conversion.v83_palette import PALETTE_VERSION, REFINEMENT_COLORS_BY_KEY, verified
 from app.core.config import Settings, get_settings
-from app.domain.artifacts import ArtifactStatus
+from app.domain.artifacts import RECONSTRUCTION_SOURCE_KINDS, ArtifactStatus
 from app.domain.jobs import JobStatus, WorkerConversionJob
 from app.providers.blob_storage import (
     AzureBlobStorage,
@@ -50,11 +54,21 @@ from app.providers.blob_storage import (
     BlobStorage,
     BlobStorageError,
 )
-from app.providers.conversion_queue import AzureServiceBusConversionQueue, ConversionQueueError
+from app.providers.conversion_queue import (
+    AzureServiceBusConversionQueue,
+    ConversionQueue,
+    ConversionQueueError,
+)
 from app.repositories.conversion import ConversionRepository
 from app.repositories.sqlalchemy_conversion import SqlAlchemyConversionRepository
 from app.repositories.worker_attempt import AttemptAcquisitionStatus
-from app.workers.message_lock import LeaveMessageUnsettled, process_received_message
+from app.workers.message_lock import (
+    DeliverySettlement,
+    LeaveMessageUnsettled,
+    LockRenewal,
+    process_delivery,
+    service_bus_renewal,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -115,10 +129,12 @@ class ConversionJobProcessor:
         repository: ConversionRepository,
         blob_storage: BlobStorage,
         execution_gate: ConversionExecutionGate | None = None,
+        source_kinds: frozenset[str] = RECONSTRUCTION_SOURCE_KINDS,
     ) -> None:
         self._repository = repository
         self._blob_storage = blob_storage
         self._execution_gate = execution_gate or ConversionExecutionGate()
+        self._source_kinds = source_kinds
 
     async def process(self, *, job_id: UUID, owner_id: UUID, attempt_id: UUID) -> None:
         worker_job = await self._repository.get_for_worker(job_id=job_id, owner_id=owner_id)
@@ -234,7 +250,7 @@ class ConversionJobProcessor:
         attempt_id: UUID,
     ) -> bytes | None:
         source = worker_job.source_artifact
-        if source.kind != "reconstructed_model" or source.status is not ArtifactStatus.READY:
+        if source.kind not in self._source_kinds or source.status is not ArtifactStatus.READY:
             await self._fail(
                 worker_job,
                 attempt_id=attempt_id,
@@ -606,202 +622,267 @@ async def run_worker(settings: Settings) -> None:
         queue_name=settings.azure_service_bus_queue,
         client=service_bus,
     )
-    execution_gate = ConversionExecutionGate()
+    queue_name = settings.azure_service_bus_queue
     try:
+
+        def dead_letters() -> ServiceBusReceiver:
+            return service_bus.get_queue_receiver(
+                queue_name=queue_name,
+                sub_queue=ServiceBusSubQueue.DEAD_LETTER,
+                max_wait_time=1,
+            )
+
         async with service_bus.get_queue_receiver(
             queue_name=settings.azure_service_bus_queue,
             max_wait_time=settings.worker_release_drain_poll_seconds,
         ) as receiver:
-            while True:
-                messages = await receiver.receive_messages(
-                    max_message_count=1,
-                    max_wait_time=settings.worker_release_drain_poll_seconds,
-                )
-                if not messages:
-                    async with session_factory() as session:
-                        repository = SqlAlchemyConversionRepository(session)
-                        reconciled = await repository.reconcile_expired_jobs()
-                        if reconciled:
-                            logger.warning(
-                                "Reconciled %s expired conversion job lease(s).", reconciled
-                            )
-                        if await repository.is_release_draining():
-                            logger.info("Conversion worker is draining while idle.")
-                            return
-                    await _reconcile_dead_letters(
-                        service_bus,
-                        settings.azure_service_bus_queue,
-                        session_factory,
-                    )
-                for message in messages:
-                    parsed = _parse_message(message.body)
-                    if parsed is None:
-                        await receiver.dead_letter_message(
-                            message,
-                            reason="malformed_conversion_message",
-                            error_description=(
-                                "Conversion messages require valid jobId and ownerId UUIDs."
-                            ),
-                        )
-                        continue
-                    job_id, owner_id = parsed
-                    async with session_factory() as session:
-                        repository = SqlAlchemyConversionRepository(session)
-                        acquisition = await repository.acquire_attempt(
-                            job_id=job_id,
-                            owner_id=owner_id,
-                            lease_seconds=settings.worker_job_lease_seconds,
-                        )
-                        if acquisition.status is AttemptAcquisitionStatus.RELEASE_BLOCKED:
-                            logger.info(
-                                "Conversion worker is draining; leaving job %s for a gate-aware "
-                                "worker.",
-                                job_id,
-                            )
-                            return
-                        if acquisition.status is AttemptAcquisitionStatus.LEASE_HELD:
-                            recovery_time = await repository.recovery_time(
-                                job_id=job_id,
-                                owner_id=owner_id,
-                            )
-                            if recovery_time is not None:
-                                scheduled_recovery_time: datetime = recovery_time
-
-                                async def schedule_recovery(
-                                    job_id: UUID = job_id,
-                                    owner_id: UUID = owner_id,
-                                    recovery_time: datetime = scheduled_recovery_time,
-                                ) -> None:
-                                    try:
-                                        await recovery_queue.schedule(
-                                            job_id=job_id,
-                                            owner_id=owner_id,
-                                            scheduled_for=recovery_time
-                                            + timedelta(
-                                                seconds=(
-                                                    settings.worker_job_lease_recovery_buffer_seconds
-                                                )
-                                            ),
-                                        )
-                                    except ConversionQueueError as error:
-                                        raise LeaveMessageUnsettled from error
-
-                                await process_received_message(
-                                    receiver=receiver,
-                                    message=message,
-                                    max_processing_duration=timedelta(seconds=60),
-                                    process=schedule_recovery,
-                                    logger=logger,
-                                    job_description=(f"conversion lease recovery job {job_id}"),
-                                )
-                                continue
-                            await process_received_message(
-                                receiver=receiver,
-                                message=message,
-                                max_processing_duration=timedelta(seconds=1),
-                                process=_complete_duplicate_delivery,
-                                logger=logger,
-                                job_description=f"conversion duplicate job {job_id}",
-                            )
-                            continue
-                        if acquisition.status is AttemptAcquisitionStatus.TERMINAL_OR_DUPLICATE:
-                            await process_received_message(
-                                receiver=receiver,
-                                message=message,
-                                max_processing_duration=timedelta(seconds=1),
-                                process=_complete_duplicate_delivery,
-                                logger=logger,
-                                job_description=f"conversion duplicate job {job_id}",
-                            )
-                            continue
-                        if acquisition.attempt_id is None:
-                            raise RuntimeError("Worker attempt acquisition returned no attempt ID.")
-                        owned_attempt_id = acquisition.attempt_id
-                        processor = ConversionJobProcessor(
-                            repository=repository,
-                            blob_storage=blob_storage,
-                            execution_gate=execution_gate,
-                        )
-
-                        async def process_message(
-                            processor: ConversionJobProcessor = processor,
-                            job_id: UUID = job_id,
-                            owner_id: UUID = owner_id,
-                            attempt_id: UUID = owned_attempt_id,
-                        ) -> None:
-                            await processor.process(
-                                job_id=job_id,
-                                owner_id=owner_id,
-                                attempt_id=attempt_id,
-                            )
-
-                        async def renew_attempt(
-                            job_id: UUID = job_id,
-                            owner_id: UUID = owner_id,
-                            attempt_id: UUID = owned_attempt_id,
-                        ) -> bool:
-                            async with session_factory() as lease_session:
-                                lease_repository = SqlAlchemyConversionRepository(lease_session)
-                                return await lease_repository.renew_attempt(
-                                    job_id=job_id,
-                                    owner_id=owner_id,
-                                    attempt_id=attempt_id,
-                                    lease_seconds=settings.worker_job_lease_seconds,
-                                )
-
-                        try:
-                            await process_received_message(
-                                receiver=receiver,
-                                message=message,
-                                max_processing_duration=timedelta(
-                                    seconds=settings.service_bus_max_lock_renewal_seconds
-                                ),
-                                process=process_message,
-                                logger=logger,
-                                job_description=f"conversion job {job_id}",
-                                renew_attempt=renew_attempt,
-                                attempt_renewal_interval=timedelta(
-                                    seconds=settings.worker_job_lease_renewal_seconds
-                                ),
-                            )
-                        finally:
-                            async with session_factory() as lease_session:
-                                await SqlAlchemyConversionRepository(lease_session).release_attempt(
-                                    job_id=job_id,
-                                    owner_id=owner_id,
-                                    attempt_id=owned_attempt_id,
-                                )
+            await run_conversion_loop(
+                settings,
+                session_factory,
+                blob_storage,
+                recovery_queue,
+                ServiceBusConversionReceiver(receiver),
+                dead_letters,
+            )
     finally:
         await service_bus.close()
         await blob_storage.close()
         await engine.dispose()
 
 
-async def _reconcile_dead_letters(
-    service_bus: ServiceBusClient,
-    queue_name: str,
+class ConversionMessage(Protocol):
+    @property
+    def body(self) -> Iterable[bytes]: ...
+
+
+class ConversionReceiver[Message: ConversionMessage](DeliverySettlement[Message], Protocol):
+    async def receive_messages(self, *, max_wait_time: int) -> list[Message]: ...
+    async def dead_letter_message(
+        self, message: Message, *, reason: str, error_description: str
+    ) -> None: ...
+    def renewal(self, message: Message) -> LockRenewal: ...
+
+
+class ServiceBusConversionReceiver:
+    def __init__(self, receiver: ServiceBusReceiver) -> None:
+        self._receiver = receiver
+
+    async def receive_messages(self, *, max_wait_time: int) -> list[ServiceBusReceivedMessage]:
+        return await self._receiver.receive_messages(
+            max_message_count=1, max_wait_time=max_wait_time
+        )
+
+    async def complete_message(self, message: ServiceBusReceivedMessage) -> None:
+        await self._receiver.complete_message(message)
+
+    async def abandon_message(self, message: ServiceBusReceivedMessage) -> None:
+        await self._receiver.abandon_message(message)
+
+    async def dead_letter_message(
+        self, message: ServiceBusReceivedMessage, *, reason: str, error_description: str
+    ) -> None:
+        await self._receiver.dead_letter_message(
+            message, reason=reason, error_description=error_description
+        )
+
+    def renewal(self, message: ServiceBusReceivedMessage) -> LockRenewal:
+        return partial(service_bus_renewal, self._receiver, message)
+
+
+async def run_conversion_loop[Message: ConversionMessage, DeadMessage: ConversionMessage](
+    settings: Settings,
     session_factory: async_sessionmaker[AsyncSession],
+    blob_storage: BlobStorage,
+    recovery_queue: ConversionQueue,
+    receiver: ConversionReceiver[Message],
+    dead_letters: Callable[[], AbstractAsyncContextManager[DeadLetterReceiver[DeadMessage]]],
+    *,
+    source_kinds: frozenset[str] = RECONSTRUCTION_SOURCE_KINDS,
 ) -> None:
-    async with service_bus.get_queue_receiver(
-        queue_name=queue_name,
-        sub_queue=ServiceBusSubQueue.DEAD_LETTER,
-        max_wait_time=1,
-    ) as receiver:
-        messages = await receiver.receive_messages(max_message_count=1, max_wait_time=1)
+    execution_gate = ConversionExecutionGate()
+    while True:
+        messages = await receiver.receive_messages(
+            max_wait_time=settings.worker_release_drain_poll_seconds
+        )
+        if not messages:
+            async with session_factory() as session:
+                repository = SqlAlchemyConversionRepository(session)
+                reconciled = await repository.reconcile_expired_jobs()
+                if reconciled:
+                    logger.warning("Reconciled %s expired conversion job lease(s).", reconciled)
+                if await repository.is_release_draining():
+                    logger.info("Conversion worker is draining while idle.")
+                    return
+            async with dead_letters() as dead_receiver:
+                await _reconcile_dead_letters(dead_receiver, session_factory)
         for message in messages:
             parsed = _parse_message(message.body)
             if parsed is None:
-                await receiver.complete_message(message)
+                await receiver.dead_letter_message(
+                    message,
+                    reason="malformed_conversion_message",
+                    error_description=(
+                        "Conversion messages require valid jobId and ownerId UUIDs."
+                    ),
+                )
                 continue
             job_id, owner_id = parsed
             async with session_factory() as session:
-                changed = await SqlAlchemyConversionRepository(session).mark_dead_lettered(
+                repository = SqlAlchemyConversionRepository(session)
+                acquisition = await repository.acquire_attempt(
                     job_id=job_id,
                     owner_id=owner_id,
+                    lease_seconds=settings.worker_job_lease_seconds,
                 )
-            if changed:
-                logger.warning("Marked dead-lettered conversion job %s as failed.", job_id)
+                if acquisition.status is AttemptAcquisitionStatus.RELEASE_BLOCKED:
+                    logger.info(
+                        "Conversion worker is draining; leaving job %s for a gate-aware worker.",
+                        job_id,
+                    )
+                    return
+                if acquisition.status is AttemptAcquisitionStatus.LEASE_HELD:
+                    recovery_time = await repository.recovery_time(
+                        job_id=job_id,
+                        owner_id=owner_id,
+                    )
+                    if recovery_time is not None:
+                        scheduled_recovery_time: datetime = recovery_time
+
+                        async def schedule_recovery(
+                            job_id: UUID = job_id,
+                            owner_id: UUID = owner_id,
+                            recovery_time: datetime = scheduled_recovery_time,
+                        ) -> None:
+                            try:
+                                await recovery_queue.schedule(
+                                    job_id=job_id,
+                                    owner_id=owner_id,
+                                    scheduled_for=recovery_time
+                                    + timedelta(
+                                        seconds=(settings.worker_job_lease_recovery_buffer_seconds)
+                                    ),
+                                )
+                            except ConversionQueueError as error:
+                                raise LeaveMessageUnsettled from error
+
+                        await process_delivery(
+                            receiver=receiver,
+                            message=message,
+                            renewal=receiver.renewal(message),
+                            max_processing_duration=timedelta(seconds=60),
+                            process=schedule_recovery,
+                            logger=logger,
+                            job_description=(f"conversion lease recovery job {job_id}"),
+                        )
+                        continue
+                    await process_delivery(
+                        receiver=receiver,
+                        message=message,
+                        renewal=receiver.renewal(message),
+                        max_processing_duration=timedelta(seconds=1),
+                        process=_complete_duplicate_delivery,
+                        logger=logger,
+                        job_description=f"conversion duplicate job {job_id}",
+                    )
+                    continue
+                if acquisition.status is AttemptAcquisitionStatus.TERMINAL_OR_DUPLICATE:
+                    await process_delivery(
+                        receiver=receiver,
+                        message=message,
+                        renewal=receiver.renewal(message),
+                        max_processing_duration=timedelta(seconds=1),
+                        process=_complete_duplicate_delivery,
+                        logger=logger,
+                        job_description=f"conversion duplicate job {job_id}",
+                    )
+                    continue
+                if acquisition.attempt_id is None:
+                    raise RuntimeError("Worker attempt acquisition returned no attempt ID.")
+                owned_attempt_id = acquisition.attempt_id
+                processor = ConversionJobProcessor(
+                    repository=repository,
+                    blob_storage=blob_storage,
+                    execution_gate=execution_gate,
+                    source_kinds=source_kinds,
+                )
+
+                async def process_message(
+                    processor: ConversionJobProcessor = processor,
+                    job_id: UUID = job_id,
+                    owner_id: UUID = owner_id,
+                    attempt_id: UUID = owned_attempt_id,
+                ) -> None:
+                    await processor.process(
+                        job_id=job_id,
+                        owner_id=owner_id,
+                        attempt_id=attempt_id,
+                    )
+
+                async def renew_attempt(
+                    job_id: UUID = job_id,
+                    owner_id: UUID = owner_id,
+                    attempt_id: UUID = owned_attempt_id,
+                ) -> bool:
+                    async with session_factory() as lease_session:
+                        lease_repository = SqlAlchemyConversionRepository(lease_session)
+                        return await lease_repository.renew_attempt(
+                            job_id=job_id,
+                            owner_id=owner_id,
+                            attempt_id=attempt_id,
+                            lease_seconds=settings.worker_job_lease_seconds,
+                        )
+
+                try:
+                    await process_delivery(
+                        receiver=receiver,
+                        message=message,
+                        renewal=receiver.renewal(message),
+                        max_processing_duration=timedelta(
+                            seconds=settings.service_bus_max_lock_renewal_seconds
+                        ),
+                        process=process_message,
+                        logger=logger,
+                        job_description=f"conversion job {job_id}",
+                        renew_attempt=renew_attempt,
+                        attempt_renewal_interval=timedelta(
+                            seconds=settings.worker_job_lease_renewal_seconds
+                        ),
+                    )
+                finally:
+                    async with session_factory() as lease_session:
+                        await SqlAlchemyConversionRepository(lease_session).release_attempt(
+                            job_id=job_id,
+                            owner_id=owner_id,
+                            attempt_id=owned_attempt_id,
+                        )
+
+
+class DeadLetterReceiver[Message: ConversionMessage](Protocol):
+    async def receive_messages(
+        self, *, max_message_count: int, max_wait_time: int
+    ) -> list[Message]: ...
+    async def complete_message(self, message: Message) -> None: ...
+
+
+async def _reconcile_dead_letters[Message: ConversionMessage](
+    receiver: DeadLetterReceiver[Message],
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    messages = await receiver.receive_messages(max_message_count=1, max_wait_time=1)
+    for message in messages:
+        parsed = _parse_message(message.body)
+        if parsed is None:
             await receiver.complete_message(message)
+            continue
+        job_id, owner_id = parsed
+        async with session_factory() as session:
+            changed = await SqlAlchemyConversionRepository(session).mark_dead_lettered(
+                job_id=job_id,
+                owner_id=owner_id,
+            )
+        if changed:
+            logger.warning("Marked dead-lettered conversion job %s as failed.", job_id)
+        await receiver.complete_message(message)
 
 
 def _parse_message(body: Iterable[bytes]) -> tuple[UUID, UUID] | None:

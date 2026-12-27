@@ -20,11 +20,12 @@ function placement(overrides: Partial<LegoModel["placements"][number]> = {}): Le
 describe("createLegoPartsList", () => {
   it("groups matching real parts regardless of orientation and counts their quantities", () => {
     const result = createLegoPartsList(model([placement(), placement({ position: { x: 2, y: 0, z: 0 }, orientationDegrees: 90 })]));
-    expect(result).toEqual({ valid: true, totalPartCount: 2, uniquePartTypeCount: 1, parts: [expect.objectContaining({ partId: "3001", partName: "Brick 2 x 4", quantity: 2 })] });
+    expect(result).toEqual({ valid: true, totalPartCount: 2, partColorCombinationCount: 1, parts: [expect.objectContaining({ partId: "3001", partName: "Brick 2 x 4", quantity: 2 })] });
   });
 
   it("groups the BOM by real part ID and color", () => {
     const result = createLegoPartsList(model([placement({ colorId: "ldraw:71", partColorVerified: true }), placement({ position: { x: 2, y: 0, z: 0 }, colorId: "ldraw:71", partColorVerified: true }), placement({ color: "blue", colorId: "ldraw:1", partColorVerified: true })]));
+    expect(result.valid && result.partColorCombinationCount).toBe(2);
     expect(result.valid && result.parts).toEqual(expect.arrayContaining([
       expect.objectContaining({ partId: "3001", colorId: "ldraw:71", partColorVerified: true, quantity: 2 }),
       expect.objectContaining({ partId: "3001", colorId: "ldraw:1", quantity: 1 }),
@@ -46,7 +47,7 @@ describe("createLegoPartsList", () => {
     expect(createLegoPartsList(model([slope]))).toEqual({
       valid: true,
       totalPartCount: 1,
-      uniquePartTypeCount: 1,
+      partColorCombinationCount: 1,
       parts: [expect.objectContaining({ partId: "4286", partName: "Slope 33 3 x 1", colorId: "ldraw:4", quantity: 1 })],
     });
   });

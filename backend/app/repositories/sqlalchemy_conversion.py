@@ -7,7 +7,7 @@ from sqlalchemy.engine import RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import set_database_owner
-from app.domain.artifacts import Artifact, ArtifactStatus
+from app.domain.artifacts import RECONSTRUCTION_SOURCE_KINDS, Artifact, ArtifactStatus
 from app.domain.jobs import ConversionJob, Job, JobStatus, JobType, WorkerConversionJob
 from app.repositories.conversion import (
     ConversionInitiation,
@@ -17,8 +17,11 @@ from app.repositories.worker_attempt import AttemptAcquisition, AttemptAcquisiti
 
 
 class SqlAlchemyConversionRepository:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self, session: AsyncSession, *, source_kinds: frozenset[str] = RECONSTRUCTION_SOURCE_KINDS
+    ) -> None:
         self._session = session
+        self._source_kinds = source_kinds
 
     async def create_or_get(
         self,
@@ -68,7 +71,7 @@ class SqlAlchemyConversionRepository:
             if source_row is None:
                 return ConversionInitiation(rejection=ConversionInitiationRejection.NOT_FOUND)
             source = _artifact_from_row(source_row)
-            if source.kind != "reconstructed_model":
+            if source.kind not in self._source_kinds:
                 return ConversionInitiation(
                     rejection=ConversionInitiationRejection.WRONG_ARTIFACT_KIND
                 )

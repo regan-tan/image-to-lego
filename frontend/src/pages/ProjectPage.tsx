@@ -39,7 +39,9 @@ function ProjectPageContent({ projectId }: { projectId: string }) {
   const queryClient = useQueryClient();
   const refundedReconstruction = useRef<string | null>(null);
   const [conversionStatus, setConversionStatus] = useState<ConversionStatus | null>(null);
-  const [legoModel, setLegoModel] = useState<LegoModel | null>(null);
+  const sourceModelId = project.data?.sourceModelArtifactId ?? null;
+  const [loadedLego, setLoadedLego] = useState<{ sourceModelId: string | null; model: LegoModel } | null>(null);
+  const legoModel = loadedLego?.sourceModelId === sourceModelId ? loadedLego.model : null;
   const [previewView, setPreviewView] = useState<PreviewView | null>(null);
   const [resultView, setResultView] = useState<ResultView>("model");
   const [buildStepIndex, setBuildStepIndex] = useState(0);
@@ -61,20 +63,21 @@ function ProjectPageContent({ projectId }: { projectId: string }) {
     retry: false,
   });
   const handleLegoModelLoaded = useCallback((model: LegoModel) => {
-    setLegoModel(model);
+    setLoadedLego({ sourceModelId, model });
     setPreviewView("lego");
     setBuildStepIndex(0);
     setSelectedBuildComplexity(
       buildComplexityForTargetParts(model.metadata.targetParts) ?? DEFAULT_BUILD_COMPLEXITY,
     );
-  }, []);
+  }, [sourceModelId]);
   const currentLegoModel = legoModel ?? persistedLegoModel.data ?? null;
   const buildComplexity = selectedBuildComplexity
     ?? (currentLegoModel
       ? buildComplexityForTargetParts(currentLegoModel.metadata.targetParts)
       : undefined)
     ?? DEFAULT_BUILD_COMPLEXITY;
-  const currentPreviewView = previewView ?? (currentLegoModel ? "lego" : "model");
+  const currentPreviewView = previewView === "lego" && !currentLegoModel ? "model"
+    : previewView ?? (currentLegoModel ? "lego" : "model");
   const partsList = currentLegoModel ? createLegoPartsList(currentLegoModel) : null;
   const buildSteps = useMemo(
     () => currentLegoModel ? deriveLegoBuildSteps(currentLegoModel) : [],
@@ -119,7 +122,7 @@ function ProjectPageContent({ projectId }: { projectId: string }) {
         <>
           <div className="page-heading studio-page__heading">
             <div className="page-heading__title-row">
-              <div><h1>{project.data.name}</h1><p className="page-heading__meta">From your photo to your next LEGO creation.</p></div>
+              <div><h1>{project.data.name}</h1><p className="page-heading__meta">{sourceModelId ? "Turn your imported 3D model into LEGO." : "From your photo to your next LEGO creation."}</p></div>
               <StatusBadge
                 status={project.data.status}
                 conversionStatus={conversionStatus}
@@ -150,6 +153,7 @@ function ProjectPageContent({ projectId }: { projectId: string }) {
             {currentLegoModel ? null : (
               <BrickProgress
                 status={project.data.status}
+                includePhoto={!sourceModelId}
                 conversionStatus={conversionStatus}
               />
             )}
@@ -174,7 +178,7 @@ function ProjectPageContent({ projectId }: { projectId: string }) {
               ) : null}
               {/* Keyed by project so panel state (replacing a photo, retry keys) never leaks between projects. */}
               <ProjectStatusPanel
-                key={`status-${project.data.id}`}
+                key={`status-${project.data.id}-${project.data.sourceModelArtifactId ?? ""}`}
                 project={project.data}
                 accessToken={session.access_token}
                 userId={session.user.id}
@@ -196,6 +200,7 @@ function ProjectPageContent({ projectId }: { projectId: string }) {
                 partsList={partsList}
                 algorithmVersion={currentLegoModel.metadata.algorithmVersion}
                 partColorVerificationVersion={currentLegoModel.metadata.partColorVerificationVersion}
+                showPurchaseCsv={Boolean(project.data.sourceModelArtifactId)}
               />
             ) : null}
             {currentLegoModel && resultView === "guide" ? (

@@ -8,6 +8,7 @@ __pycache__
 .mypy_cache
 .ruff_cache
 tests
+app/local_dev
 htmlcov
 .coverage
 

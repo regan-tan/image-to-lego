@@ -55,6 +55,7 @@ class Settings(BaseSettings):
         default=OUTBOX_DISPATCHER_MAX_RUNTIME_SECONDS, ge=1, le=3600
     )
     job_submissions_enabled: bool = True
+    reconstruction_submissions_enabled: bool = True
     service_bus_max_lock_renewal_seconds: int = Field(
         default=SERVICE_BUS_MAX_LOCK_RENEWAL_SECONDS,
         ge=60,

@@ -3,6 +3,8 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
+RECONSTRUCTION_SOURCE_KINDS = frozenset({"reconstructed_model"})
+
 
 class ArtifactStatus(StrEnum):
     PENDING = "pending"

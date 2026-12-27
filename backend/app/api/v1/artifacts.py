@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
 from app.api.dependencies import CurrentOwnerId
@@ -38,12 +38,14 @@ async def create_artifact_read_url(
     blob_storage: BlobStorageDependency,
     settings: SettingsDependency,
     response: Response,
+    request: Request,
     download: bool = False,
 ) -> ArtifactReadUrlResponse:
     service = ArtifactAccessService(
         repository=repository,
         blob_storage=blob_storage,
         read_url_lifetime=timedelta(minutes=settings.artifact_read_url_lifetime_minutes),
+        download_names=getattr(request.app.state, "artifact_download_names", None),
     )
     try:
         read_url = await service.create_read_url(

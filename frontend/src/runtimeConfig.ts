@@ -2,6 +2,8 @@ interface PublicRuntimeConfig {
   apiBaseUrl?: string;
   supabaseUrl?: string;
   supabasePublishableKey?: string;
+  passwordOnly?: boolean;
+  artifactOrigin?: string;
 }
 
 declare global {

@@ -1,9 +1,10 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from app.core.errors import ApplicationError
-from app.domain.artifacts import Artifact, ArtifactStatus
+from app.domain.artifacts import ArtifactStatus
 from app.providers.blob_storage import BlobStorage, BlobStorageError
 from app.repositories.artifacts import ArtifactRepository
 
@@ -37,10 +38,14 @@ class ArtifactAccessService:
         repository: ArtifactRepository,
         blob_storage: BlobStorage,
         read_url_lifetime: timedelta,
+        download_names: Mapping[str, str] | None = None,
     ) -> None:
         self._repository = repository
         self._blob_storage = blob_storage
         self._read_url_lifetime = read_url_lifetime
+        self._download_names = (
+            DOWNLOAD_FILE_NAMES_BY_KIND if download_names is None else download_names
+        )
 
     async def create_read_url(
         self,
@@ -50,7 +55,7 @@ class ArtifactAccessService:
         download: bool,
     ) -> ArtifactReadUrl:
         artifact = await self._repository.get_for_owner(artifact_id=artifact_id, owner_id=owner_id)
-        if artifact is None or artifact.kind not in DOWNLOAD_FILE_NAMES_BY_KIND:
+        if artifact is None or artifact.kind not in self._download_names:
             raise ApplicationError(code="artifact_not_found", message="The file does not exist.")
         if artifact.status != ArtifactStatus.READY:
             raise ApplicationError(code="artifact_not_ready", message="The file is not ready yet.")
@@ -60,7 +65,11 @@ class ArtifactAccessService:
             url = await self._blob_storage.create_read_url(
                 blob_name=artifact.blob_name,
                 expires_at=expires_at,
-                download_file_name=_download_file_name(artifact) if download else None,
+                download_file_name=_download_file_name(
+                    artifact.mime_type, self._download_names[artifact.kind]
+                )
+                if download
+                else None,
             )
         except BlobStorageError as error:
             raise ApplicationError(
@@ -70,7 +79,6 @@ class ArtifactAccessService:
         return ArtifactReadUrl(url=url, expires_at=expires_at)
 
 
-def _download_file_name(artifact: Artifact) -> str:
-    base_name = DOWNLOAD_FILE_NAMES_BY_KIND[artifact.kind]
-    extension = FILE_EXTENSIONS_BY_MIME_TYPE.get(artifact.mime_type)
+def _download_file_name(mime_type: str, base_name: str) -> str:
+    extension = FILE_EXTENSIONS_BY_MIME_TYPE.get(mime_type)
     return f"{base_name}.{extension}" if extension else base_name

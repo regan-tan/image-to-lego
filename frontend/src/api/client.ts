@@ -201,10 +201,17 @@ export async function getArtifactReadUrl(
     accessToken,
     { signal },
   );
-  return artifactReadUrlSchema.parse(await response.json());
+  const readUrl = artifactReadUrlSchema.parse(await response.json());
+  if (publicRuntimeConfig?.artifactOrigin) {
+    const url = new URL(readUrl.url);
+    if (url.origin !== publicRuntimeConfig.artifactOrigin || url.username || url.password) {
+      throw new Error("Unexpected artifact origin.");
+    }
+  }
+  return readUrl;
 }
 
-async function authenticatedRequest(
+export async function authenticatedRequest(
   path: string,
   accessToken: string,
   init: RequestInit = {},

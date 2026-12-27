@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -53,7 +53,23 @@ class LatestLegoModelResponse(BaseModel):
     artifact_id: UUID = Field(serialization_alias="artifactId")
 
 
+class LatestConversionResponse(BaseModel):
+    job_id: UUID = Field(serialization_alias="jobId")
+    project_id: UUID = Field(serialization_alias="projectId")
+    type: Literal["conversion"] = "conversion"
+    status: JobStatus
+    output_artifact_id: UUID | None = Field(serialization_alias="outputArtifactId")
+    error_code: str | None = Field(serialization_alias="errorCode")
+    error_message: str | None = Field(serialization_alias="errorMessage")
+
+
 class ProjectDetailResponse(ProjectResponse):
+    source_model_artifact_id: UUID | None = Field(
+        default=None, serialization_alias="sourceModelArtifactId"
+    )
+    latest_conversion: LatestConversionResponse | None = Field(
+        default=None, serialization_alias="latestConversion"
+    )
     source_image: SourceImageResponse | None = Field(serialization_alias="sourceImage")
     latest_reconstruction: LatestReconstructionResponse | None = Field(
         serialization_alias="latestReconstruction"
@@ -103,7 +119,9 @@ async def list_projects(
     ]
 
 
-@router.get("/{project_id}", response_model=ProjectDetailResponse)
+@router.get(
+    "/{project_id}", response_model=ProjectDetailResponse, response_model_exclude_unset=True
+)
 async def get_project(
     project_id: UUID,
     owner_id: CurrentOwnerId,
@@ -165,7 +183,7 @@ def _project_detail_response(overview: ProjectOverview) -> ProjectDetailResponse
     project = overview.project
     source_image = overview.source_image
     reconstruction = overview.reconstruction
-    return ProjectDetailResponse(
+    response = ProjectDetailResponse(
         id=project.id,
         name=project.name,
         status=overview.status,
@@ -201,3 +219,17 @@ def _project_detail_response(overview: ProjectOverview) -> ProjectDetailResponse
             else None
         ),
     )
+    if overview.source_model_artifact_id is not None:
+        response.source_model_artifact_id = overview.source_model_artifact_id
+    conversion = overview.latest_conversion
+    if conversion is not None:
+        response.latest_conversion = LatestConversionResponse(
+            job_id=conversion.job_id,
+            project_id=project.id,
+            type="conversion",
+            status=conversion.status,
+            output_artifact_id=conversion.output_artifact_id,
+            error_code=conversion.error_code,
+            error_message=conversion.error_message,
+        )
+    return response

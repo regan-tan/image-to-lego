@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { conversionSchema } from "./conversions";
 import { reconstructionStatusSchema } from "./reconstructions";
 
 export const projectStatusSchema = z.enum([
@@ -46,6 +47,8 @@ export const projectDetailSchema = projectSchema.extend({
   sourceImage: sourceImageSchema.nullable(),
   latestReconstruction: latestReconstructionSchema.nullable(),
   latestLegoModel: latestLegoModelSchema.nullable(),
+  sourceModelArtifactId: z.string().uuid().optional(),
+  latestConversion: conversionSchema.optional(),
 });
 
 export type ProjectStatus = z.infer<typeof projectStatusSchema>;

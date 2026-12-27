@@ -30,6 +30,7 @@ export function useProject(accessToken: string, userId: string, projectId: strin
   return useQuery({
     queryKey: projectQueryKey(userId, projectId),
     queryFn: ({ signal }) => getProject(accessToken, projectId, signal),
+    refetchOnMount: (query) => query.state.data?.sourceModelArtifactId ? "always" : true,
     refetchInterval: (query) => reconstructionPollInterval(query.state.data?.latestReconstruction?.status),
     retry: (failureCount, error) => !isNotFound(error) && failureCount < MAX_PROJECT_QUERY_RETRIES,
   });
