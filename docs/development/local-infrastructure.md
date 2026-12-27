@@ -125,10 +125,18 @@ an `imported_model` artifact with no reconstruction job or provider ID.
 
 Imports must be self-contained static GLB v2 files up to 16 MiB. The local
 validator bounds metadata, binary views, accessors, scene depth and embedded
-PNG/JPEG texture pixels. External or data URI resources, unsupported
-extensions, animations, skins and sparse accessors are rejected. Finalization
-validates the container and resource bounds, then the existing worker performs
-the converter's geometry validation. [Khronos GLB v2 format](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
+PNG/JPEG texture pixels. External or data URI resources, animations, skins and
+sparse accessors are rejected. The allowed required extensions are
+`KHR_materials_unlit` and `KHR_texture_transform`. The importer also accepts
+`KHR_materials_sheen` and `KHR_materials_variants` as optional declarations.
+Sheen textures must resolve to the same bounded embedded images, and variant
+mappings must reference existing materials and variant indices. Other
+extensions are rejected. The viewer can render sheen and uses the primitive's
+default material for variants. LEGO conversion uses the base material and
+geometry. The local form reports separate errors for unsupported extensions,
+invalid GLB files, URI resources, resource limits and upload integrity.
+After finalization, the worker performs the converter's geometry validation.
+[Khronos GLB v2 format](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
 
 Pending imports remain private. They expire with their upload URL. Startup
 provisioning removes up to 100 expired pending imports per pass after a
