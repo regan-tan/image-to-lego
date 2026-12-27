@@ -338,5 +338,14 @@ volumes and prior logs were preserved. The first disposable archive attempt was
 invalid due to PowerShell binary piping; the clean copy was made using a binary
 archive file. Vite still reports its existing large-chunk and runtime-config
 warnings. The original High Fidelity test failure and its trigger remain
-unexplained; no full backend regression pass is claimed until the actual
-GitHub CI backend job completes successfully.
+unexplained despite the successful GitHub CI run below.
+
+Draft PR: https://github.com/regan-tan/image-to-lego/pull/129. The initial
+integration CI run is https://github.com/regan-tan/image-to-lego/actions/runs/52077710040
+on head `5db6e29f5bb73a0bf3d8d0caa3013d2f3ff5c4e9` completed successfully.
+The backend job ran the full suite: 1,049 passed, 61 skipped, two warnings.
+The PostgreSQL integration job passed 50 tests with no skips; frontend passed
+186 tests and its production image startup check. Detect changes, backend image
+and release safety also passed. Terraform and Deploy development were skipped.
+The results are for that head; this report update requires a new CI run for its
+own head.
