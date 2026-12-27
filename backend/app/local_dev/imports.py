@@ -21,7 +21,7 @@ from app.core.auth import SettingsDependency
 from app.core.database import DatabaseSession
 from app.domain.artifacts import ArtifactStatus
 from app.local_dev.config import IMPORTED_MODEL_KIND
-from app.local_dev.glb import validate_glb
+from app.local_dev.glb import GlbImportIssue, GlbValidationError, validate_glb
 from app.providers.blob_storage import BlobStorageError
 from app.repositories.sqlalchemy_uploads import SqlAlchemyUploadRepository
 from app.repositories.uploads import PendingUploadRejection
@@ -48,7 +48,7 @@ async def create_glb_import(
     response: Response,
 ) -> CreateUploadResponse:
     if request.size_bytes > MAX_INPUT_BYTES:
-        raise HTTPException(413, "The GLB exceeds the 16 MiB conversion input limit.")
+        raise HTTPException(413, detail={"code": GlbImportIssue.RESOURCE_LIMIT})
     now = datetime.now(UTC)
     lifetime = timedelta(minutes=settings.upload_sas_lifetime_minutes)
     expires_at = now + lifetime
@@ -132,7 +132,7 @@ async def complete_glb_import(
             or properties.sha256 != artifact.sha256
             or not 0 < artifact.size_bytes <= MAX_INPUT_BYTES
         ):
-            raise HTTPException(422, "The uploaded GLB metadata does not match the import.")
+            raise HTTPException(422, detail={"code": GlbImportIssue.INTEGRITY_FAILURE})
         content = await storage.download_bounded(
             blob_name=artifact.blob_name, max_bytes=artifact.size_bytes
         )
@@ -143,13 +143,15 @@ async def complete_glb_import(
         len(content) != artifact.size_bytes
         or hashlib.sha256(content).hexdigest() != artifact.sha256
     ):
-        raise HTTPException(422, "The uploaded GLB failed its SHA-256 integrity check.")
+        raise HTTPException(422, detail={"code": GlbImportIssue.INTEGRITY_FAILURE})
     try:
         await asyncio.to_thread(validate_glb, content)
-    except (ValueError, OSError, SyntaxError, Image.DecompressionBombError) as error:
-        raise HTTPException(
-            422, "Use a valid, self-contained GLB v2 with embedded textures."
-        ) from error
+    except GlbValidationError as error:
+        raise HTTPException(422, detail={"code": error.issue}) from error
+    except Image.DecompressionBombError as error:
+        raise HTTPException(422, detail={"code": GlbImportIssue.RESOURCE_LIMIT}) from error
+    except (ValueError, OSError, SyntaxError) as error:
+        raise HTTPException(422, detail={"code": GlbImportIssue.INVALID_GLB}) from error
 
     ready = await repository.mark_ready(
         artifact_id=artifact_id, owner_id=owner_id, require_unexpired=True

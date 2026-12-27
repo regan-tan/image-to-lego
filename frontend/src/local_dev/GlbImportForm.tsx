@@ -1,13 +1,37 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { z } from "zod";
 
-import { ApiError, authenticatedRequest } from "../api/client";
 import type { ProjectImportProps } from "../components/projectImportContext";
 import { uploadCompletionSchema, uploadInitiationSchema } from "../schemas/uploads";
-import { BLOB_ORIGIN } from "./endpoints";
+import { BLOB_ORIGIN, GATEWAY_ORIGIN } from "./endpoints";
 
 const MAX_GLB_BYTES = 16 * 1024 * 1024;
 const IMPORT_PATH = "/api/v1/local/glb-imports";
+const IMPORT_ERRORS = {
+  invalid_glb: "The GLB is invalid. Choose a static GLB v2 file with embedded PNG or JPEG textures.",
+  unsupported_extensions: "The GLB uses an extension this importer does not support.",
+  external_resources: "The GLB references a resource by URI. Embed all buffers and textures in the GLB.",
+  resource_limit: "The GLB exceeds the import limits for file size, metadata, geometry or textures.",
+  integrity_failure: "The uploaded GLB did not match the selected file. Try importing it again.",
+};
+const importErrorSchema = z.object({
+  detail: z.object({ code: z.enum(Object.keys(IMPORT_ERRORS) as (keyof typeof IMPORT_ERRORS)[]) }),
+});
+
+async function requestImport(path: string, accessToken: string, init: RequestInit) {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  headers.set("Authorization", `Bearer ${accessToken}`);
+  const response = await fetch(`${GATEWAY_ORIGIN}${path}`, { ...init, headers, redirect: "error" });
+  if (response.ok) return response;
+
+  if (response.status === 413 || response.status === 422) {
+    const error = importErrorSchema.safeParse(await response.json().catch(() => null));
+    if (error.success) throw new Error(IMPORT_ERRORS[error.data.detail.code]);
+  }
+  throw new Error("Could not complete the GLB import. Please try again.");
+}
 
 export function GlbImportForm({ accessToken, projectId, onImported }: ProjectImportProps) {
   const inputId = useId();
@@ -24,7 +48,7 @@ export function GlbImportForm({ accessToken, projectId, onImported }: ProjectImp
       const digest = await crypto.subtle.digest("SHA-256", await source.arrayBuffer());
       const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
       signal.throwIfAborted();
-      const response = await authenticatedRequest(IMPORT_PATH, accessToken, {
+      const response = await requestImport(IMPORT_PATH, accessToken, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ projectId, sizeBytes: source.size, sha256 }),
@@ -41,7 +65,7 @@ export function GlbImportForm({ accessToken, projectId, onImported }: ProjectImp
         signal, redirect: "error",
       });
       if (!uploaded.ok) throw new Error("Could not upload the GLB. Try importing it again.");
-      const complete = await authenticatedRequest(
+      const complete = await requestImport(
         `${IMPORT_PATH}/${encodeURIComponent(pending.uploadId)}/complete`, accessToken,
         { method: "POST", signal },
       );
@@ -61,11 +85,7 @@ export function GlbImportForm({ accessToken, projectId, onImported }: ProjectImp
     mutation.mutate({ source: file, signal: controller.current.signal });
   }
 
-  const error = mutation.error instanceof ApiError
-    ? mutation.error.status === 422
-      ? "The GLB was rejected. Choose a valid, self-contained GLB v2."
-      : "Could not complete the GLB import. Please try again."
-    : mutation.error?.message;
+  const error = mutation.error?.message;
 
   return (
     <form className="stack" onSubmit={submit}>
