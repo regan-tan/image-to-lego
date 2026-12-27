@@ -121,7 +121,7 @@ path against `b8d4f67`, including the local bootstrap and probes.
 | Production build | Backend image built and excluded `app.local_dev` and local routes even with `APP_ENV=local`. Production frontend image built, excluded the local entry and GLB import UI, and generated runtime config with synthetic settings and `nginx -t` on a network-disabled container. Auth, production queue defaults and Azure storage adapters remain available in their usual entry points. |
 | Secrets | Candidate paths and Git ignore rules separate local credentials, runtime files, browser profiles, evidence and private fixtures from version control. The reviewed candidate paths contained no matching private key or JWT literals. Neither lockfile changed. |
 
-Clean npm installation reported 18 advisories. On 2026-12-27, `npm audit
+Before the security update, clean npm installation reported 18 advisories. On 2026-12-27, `npm audit
 --omit=dev` reported five affected package entries in the unchanged lockfile,
 which is identical to merged main at `b8d4f67`. The entries are not five
 independent vulnerabilities: some aggregate multiple advisories, and
@@ -135,9 +135,9 @@ independent vulnerabilities: some aggregate multiple advisories, and
 | `react-router-dom` 7.18.3, direct | npm reports moderate, inherited from `react-router` above | Upgrade the pair together to 7.18.5, within the existing `^7.18.3` range. |
 | `zod` 4.6.5, direct | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) high | Browser validation consumes API model data and has arrays without upper length bounds. Large arrays with failing elements can exhaust client memory; attacker control of such a response has not been established. 4.6.6 is within `^4.6.5`. |
 
-These findings predate this change. No dependency update was made during this
-qualification. Reachability review and a tested, focused lockfile update remain
-outstanding; do not treat the advisory review as a completed integration decision.
+These historical findings predate this change. Security PR #128 subsequently
+updated the dependencies on main; see the final integration section below and
+`docs/testing/frontend-dependency-security.md` for the complete review.
 
 Read-only GitHub verification found `ACI_WORKER_RELEASES_ENABLED`,
 `AZURE_COMPUTE_DEPLOYMENTS_ENABLED` and `AZURE_DEPLOYMENTS_ENABLED` all
@@ -306,6 +306,37 @@ combination label and Windows checkout handling for the frontend startup script.
 
 Qualification covers retained BoomBox controls, a fresh disposable stack,
 targeted conversion and recovery checks, and offline production build checks.
-Include the outstanding original High Fidelity traceback, browser acceptance
-and npm audit review as explicit open items. Attach redacted CI results once
-the draft PR is approved.
+Include the unresolved original High Fidelity failure and its missing traceback,
+the owner's completed browser acceptance, the updated audit results, and the
+actual GitHub CI outcomes.
+
+## Final integration qualification
+
+The approved 68-path implementation was committed as
+`ebadd1700c33f661f66e69d28bc667e241ffceb4`. Merged main at
+`537fb68a2a240207b974e418437f96b72e029c59` contains security PR #128;
+merge commit `09c48f3b4b80af290958debbc8170afc2403b435` integrates it. The
+68 paths listed above are the feature diff against that main commit. Production
+conversion algorithms, migrations and Terraform have no diff. Classic V4
+remains the default; High Fidelity V8 remains opt-in and capped at 2,500 parts.
+The Windows frontend entrypoint has LF attributes and LF checkout bytes.
+
+On 2026-12-27 a clean npm installation and both full and production-only audits
+reported zero findings. Frontend ESLint, TypeScript, 186 tests and production
+build passed. Backend Ruff lint and formatting and strict mypy passed. The
+focused backend suite passed 130 tests with one opt-in test skipped; the
+disposable loopback PostgreSQL integration suite passed 50 tests with no skips. Both production
+images built; the backend image excluded `app.local_dev`, while the frontend
+image served the page and runtime configuration offline and excluded the local
+entry. After restoring the local frontend installation, loopback checks of the
+local Vite entry, its transformed module and API health all returned HTTP 200.
+These smoke checks do not repeat the owner's 13 manual acceptance checks.
+
+The initial npm install encountered a locked Windows Vite binary. Only the
+identified Vite process was restarted after installation; existing services,
+volumes and prior logs were preserved. The first disposable archive attempt was
+invalid due to PowerShell binary piping; the clean copy was made using a binary
+archive file. Vite still reports its existing large-chunk and runtime-config
+warnings. The original High Fidelity test failure and its trigger remain
+unexplained; no full backend regression pass is claimed until the actual
+GitHub CI backend job completes successfully.
