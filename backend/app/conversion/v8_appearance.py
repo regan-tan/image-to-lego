@@ -1,8 +1,9 @@
-"""Bounded base colour sampling for V8."""
+"""Bounded glTF base-colour sampling shared by Classic and High Fidelity."""
 
 import json
 import struct
-from dataclasses import dataclass
+from contextlib import closing
+from dataclasses import dataclass, replace
 from io import BytesIO
 from typing import Any
 
@@ -16,6 +17,18 @@ MAX_APPEARANCE_INSTANCES = 256
 TEXTURE_TRANSFORM = "KHR_texture_transform"
 BASE_COLOUR_EXTENSIONS = {"KHR_materials_unlit", "KHR_materials_sheen"}
 REQUIRED_APPEARANCE_EXTENSIONS = {TEXTURE_TRANSFORM, "KHR_materials_unlit"}
+
+# Classic finishes all face sampling before placement colouring. Account for
+# decoder scratch, Pillow source/RGB images and NumPy export at 16 bytes/pixel.
+CLASSIC_TEXTURE_PIXEL_BUFFER_BYTES = 80 * 1024 * 1024
+CLASSIC_TEXTURE_BYTES_PER_PIXEL = 16
+CLASSIC_MAX_TEXTURE_EDGE = 8192
+CLASSIC_MAX_DECODE_PIXELS = 20 * 1024 * 1024
+CLASSIC_MAX_ENCODED_TEXTURE_BYTES = 16 * 1024 * 1024
+CLASSIC_MAX_TEXTURE_IMAGES = 64
+CLASSIC_MAX_SAMPLE_FACES = 500_000
+CLASSIC_MAX_SAMPLE_VERTICES = 1_500_000
+CLASSIC_SAMPLE_BATCH_FACES = 8192
 
 
 class _TextureBudgetExceeded(Exception):
@@ -38,6 +51,8 @@ class SourceAppearance:
     image: np.ndarray | None = None
     wrap: tuple[int, int] = (10497, 10497)
     nearest: bool = False
+    face_vertex_rgb: np.ndarray | None = None
+    image_index: int | None = None
 
     def sample(self, faces: np.ndarray, weights: np.ndarray) -> np.ndarray | None:
         if self.factor is None:
@@ -68,6 +83,8 @@ class SourceAppearance:
                     + self._texels(lower + (1, 1)) * (dx * dy)[:, None]
                 )
             linear = linear * self.factor
+        if self.face_vertex_rgb is not None:
+            linear = linear * np.einsum("ij,ijk->ik", weights, self.face_vertex_rgb[faces])
         return np.rint(linear_to_srgb(np.clip(linear, 0, 1)) * 255).astype(np.uint8)
 
     def _texels(self, indices: np.ndarray) -> np.ndarray:
@@ -124,6 +141,100 @@ def load_scene_appearance(
     flattened: trimesh.Trimesh,
     planning_appearance: SourceAppearance | None = None,
 ) -> SceneAppearance:
+    """Load resident scene textures for High Fidelity's arbitrary sample queries."""
+    return _bind_scene_appearance(glb, scene, flattened, planning_appearance)
+
+
+def sample_classic_face_colors(
+    glb: bytes, scene: trimesh.Scene, flattened: trimesh.Trimesh
+) -> tuple[str, tuple[np.ndarray, np.ndarray] | None]:
+    """Sample Classic centroids in face order with at most one decoded image resident."""
+    face_count = len(flattened.faces)
+    if (
+        face_count > CLASSIC_MAX_SAMPLE_FACES
+        or len(flattened.vertices) > CLASSIC_MAX_SAMPLE_VERTICES
+    ):
+        return "Classic appearance sample limit exceeded", None
+
+    encoded_images: dict[int, memoryview] = {}
+    appearance = _bind_scene_appearance(glb, scene, flattened, deferred_images=encoded_images)
+    if not appearance.instances:
+        return appearance.status, None
+    if (
+        len(encoded_images) > CLASSIC_MAX_TEXTURE_IMAGES
+        or sum(map(len, encoded_images.values())) > CLASSIC_MAX_ENCODED_TEXTURE_BYTES
+    ):
+        return "Classic encoded texture work limit exceeded", None
+
+    groups: dict[int | None, list[tuple[int, int, SourceAppearance]]] = {}
+    start = 0
+    for end, (primitive, _) in zip(appearance.face_ends, appearance.instances, strict=True):
+        if primitive.factor is not None:
+            # Centroid weights are equal, so reflected winding needs no reordering.
+            groups.setdefault(primitive.image_index, []).append((start, int(end), primitive))
+        start = int(end)
+    rgb = np.zeros((face_count, 3), dtype=np.uint8)
+    valid = np.zeros(face_count, dtype=bool)
+
+    remaining = CLASSIC_MAX_DECODE_PIXELS
+    texture: Image.Image | None
+    for index, encoded in sorted(encoded_images.items()):
+        try:
+            with closing(Image.open(BytesIO(encoded), formats=("PNG", "JPEG"))) as texture:
+                pixels = texture.width * texture.height
+                if (
+                    max(texture.size) > CLASSIC_MAX_TEXTURE_EDGE
+                    or pixels * CLASSIC_TEXTURE_BYTES_PER_PIXEL > CLASSIC_TEXTURE_PIXEL_BUFFER_BYTES
+                ):
+                    return "Classic individual texture limit exceeded", None
+                if pixels > remaining:
+                    # Discard all votes, including material-only votes and earlier images.
+                    return "Classic cumulative texture decode limit exceeded", None
+                remaining -= pixels
+                if getattr(texture, "is_animated", False):
+                    continue
+                image = np.asarray(texture.convert("RGB"))
+        except Image.DecompressionBombError:
+            return "Classic individual texture limit exceeded", None
+        except (IndexError, OSError, OverflowError, SyntaxError, ValueError, struct.error):
+            # Unsupported or unreadable images contribute no votes, as on the resident path.
+            continue
+        finally:
+            # close() frees the pixel core; drop metadata before opening the next image.
+            texture = None
+        _sample_classic_group(groups[index], image, rgb, valid)
+        del image
+
+    _sample_classic_group(groups.get(None, []), None, rgb, valid)
+    return appearance.status, (rgb, valid)
+
+
+def _sample_classic_group(
+    ranges: list[tuple[int, int, SourceAppearance]],
+    image: np.ndarray | None,
+    rgb: np.ndarray,
+    valid: np.ndarray,
+) -> None:
+    for start, end, primitive in ranges:
+        sampler = replace(primitive, image=image)
+        for first in range(start, end, CLASSIC_SAMPLE_BATCH_FACES):
+            last = min(first + CLASSIC_SAMPLE_BATCH_FACES, end)
+            faces = np.arange(first - start, last - start)
+            weights = np.full((len(faces), 3), 1 / 3)
+            colors = sampler.sample(faces, weights)
+            assert colors is not None
+            rgb[first:last] = colors
+            valid[first:last] = True
+
+
+def _bind_scene_appearance(
+    glb: bytes,
+    scene: trimesh.Scene,
+    flattened: trimesh.Trimesh,
+    planning_appearance: SourceAppearance | None = None,
+    *,
+    deferred_images: dict[int, memoryview] | None = None,
+) -> SceneAppearance:
     """Bind primitive samplers to the same ordered face ranges as scene.dump()."""
     try:
         json_length, chunk_type = struct.unpack_from("<I4s", glb, 12)
@@ -165,7 +276,13 @@ def load_scene_appearance(
             if not isinstance(geometry, trimesh.Trimesh):
                 raise ValueError("Unsupported scene geometry.")
             samplers[name] = _primitive_appearance(
-                header, binary, primitive, geometry, images, shared_rgb
+                header,
+                binary,
+                primitive,
+                geometry,
+                images,
+                shared_rgb,
+                deferred_images=deferred_images,
             )
         instances = []
         ends = []
@@ -250,6 +367,38 @@ def _embedded_rgb(
     return images[index]
 
 
+def _float_accessor(
+    header: dict[str, Any],
+    binary: memoryview,
+    accessor: dict[str, Any],
+    count: int,
+    components: int,
+) -> np.ndarray:
+    if accessor["count"] != count or "sparse" in accessor or accessor.get("extensions"):
+        raise ValueError("Unsupported GLB appearance accessor.")
+    component = accessor["componentType"]
+    dtype: np.dtype
+    if component == 5126 and not accessor.get("normalized", False):
+        dtype, divisor = np.dtype("<f4"), 1
+    elif component == 5121 and accessor.get("normalized") is True:
+        dtype, divisor = np.dtype("u1"), 255
+    elif component == 5123 and accessor.get("normalized") is True:
+        dtype, divisor = np.dtype("<u2"), 65535
+    else:
+        raise ValueError("Unsupported GLB appearance accessor encoding.")
+    view, data = _view(header, binary, accessor["bufferView"])
+    return (
+        np.ndarray(
+            (count, components),
+            dtype=dtype,
+            buffer=data,
+            offset=accessor.get("byteOffset", 0),
+            strides=(view.get("byteStride", components * dtype.itemsize), dtype.itemsize),
+        ).astype(float)
+        / divisor
+    )
+
+
 def _primitive_appearance(
     header: dict[str, Any],
     binary: memoryview,
@@ -257,17 +406,20 @@ def _primitive_appearance(
     mesh: trimesh.Trimesh,
     images: dict[int, np.ndarray | None],
     shared_rgb: np.ndarray | None,
+    *,
+    deferred_images: dict[int, memoryview] | None,
 ) -> SourceAppearance:
     try:
         if primitive.get("extensions", {}).keys() - {"KHR_materials_variants"}:
             return SourceAppearance("unsupported primitive extension")
         attrs = primitive["attributes"]
-        if "COLOR_0" in attrs:
+        if "COLOR_0" in attrs and deferred_images is None:
             return SourceAppearance("unsupported vertex colour multiplier")
-        if "material" not in primitive:
+        material_id = primitive.get("material")
+        if material_id is None and "COLOR_0" not in attrs:
             return SourceAppearance("missing material")
         # With no selected variant, glTF uses the primitive's material index.
-        material = _record(header["materials"], primitive["material"])
+        material = _record(header["materials"], material_id) if material_id is not None else {}
         if material.get("alphaMode", "OPAQUE") != "OPAQUE":
             return SourceAppearance("unsupported alpha mode")
         if material.get("extensions", {}).keys() - BASE_COLOUR_EXTENSIONS:
@@ -276,8 +428,20 @@ def _primitive_appearance(
         factor = tuple(float(value) for value in pbr.get("baseColorFactor", (1, 1, 1, 1)))
         if len(factor) != 4 or not all(0 <= component <= 1 for component in factor):
             return SourceAppearance("invalid base colour factor")
+        vertex_rgb = None
+        if "COLOR_0" in attrs:
+            accessor = _record(header["accessors"], attrs["COLOR_0"])
+            components = {"VEC3": 3, "VEC4": 4}[accessor["type"]]
+            colors = _float_accessor(header, binary, accessor, len(mesh.vertices), components)
+            if not np.all((colors >= 0) & (colors <= 1)):
+                return SourceAppearance("invalid vertex colour values")
+            vertex_rgb = colors[:, :3][mesh.faces]
         info = pbr.get("baseColorTexture")
         if info is None:
+            if deferred_images is not None:
+                return SourceAppearance(
+                    "opaque base colour", factor[:3], face_vertex_rgb=vertex_rgb
+                )
             if "baseColorFactor" in pbr:
                 return SourceAppearance("explicit base colour factor", factor[:3])
             return SourceAppearance("missing texture and explicit base colour")
@@ -287,33 +451,9 @@ def _primitive_appearance(
         transform = extensions.get(TEXTURE_TRANSFORM, {})
         uv_set = transform.get("texCoord", info.get("texCoord", 0))
         accessor = _record(header["accessors"], attrs[f"TEXCOORD_{uv_set}"])
-        if (
-            accessor["type"] != "VEC2"
-            or accessor["count"] != len(mesh.vertices)
-            or ("sparse" in accessor or accessor.get("extensions"))
-        ):
+        if accessor["type"] != "VEC2":
             return SourceAppearance("unsupported texture coordinates")
-        component = accessor["componentType"]
-        dtype: np.dtype
-        if component == 5126 and not accessor.get("normalized", False):
-            dtype, divisor = np.dtype("<f4"), 1
-        elif component in (5121, 5123) and accessor.get("normalized") is True:
-            dtype, divisor = (
-                (np.dtype("u1"), 255) if component == 5121 else (np.dtype("<u2"), 65535)
-            )
-        else:
-            return SourceAppearance("unsupported texture coordinate encoding")
-        view, data = _view(header, binary, accessor["bufferView"])
-        uv = (
-            np.ndarray(
-                (len(mesh.vertices), 2),
-                dtype=dtype,
-                buffer=data,
-                offset=accessor.get("byteOffset", 0),
-                strides=(view.get("byteStride", 2 * dtype.itemsize), dtype.itemsize),
-            ).astype(float)
-            / divisor
-        )
+        uv = _float_accessor(header, binary, accessor, len(mesh.vertices), 2)
         # glTF image coordinates are top-left. Apply scale, then rotation, then offset.
         rotation = float(transform.get("rotation", 0))
         cos, sin = np.cos(rotation), np.sin(rotation)
@@ -330,16 +470,28 @@ def _primitive_appearance(
         mag_filter = sampler.get("magFilter", 9729)
         if not set(wrap) <= WRAP_MODES or mag_filter not in (9728, 9729):
             return SourceAppearance("unsupported texture sampler")
-        image = _embedded_rgb(header, binary, texture["source"], images, shared_rgb)
-        if image is None:
-            return SourceAppearance("unsupported embedded texture")
+        image_index = texture["source"]
+        face_uv = uv[mesh.faces]
+        image = None
+        if deferred_images is None:
+            image = _embedded_rgb(header, binary, image_index, images, shared_rgb)
+            if image is None:
+                return SourceAppearance("unsupported embedded texture")
+        elif image_index not in deferred_images:
+            record = _record(header["images"], image_index)
+            if record.get("uri") is not None or record.get("extensions"):
+                return SourceAppearance("unsupported embedded texture")
+            _, encoded = _view(header, binary, record["bufferView"])
+            deferred_images[image_index] = encoded
         return SourceAppearance(
             "sampled opaque base colour texture",
             factor[:3],
-            uv[mesh.faces],
+            face_uv,
             image,
             wrap,
             mag_filter == 9728,
+            vertex_rgb,
+            image_index if deferred_images is not None else None,
         )
     except (
         AttributeError,
