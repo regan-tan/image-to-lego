@@ -956,15 +956,24 @@ def _validate_settings(settings: ConversionSettings) -> None:
         raise ConversionError("The requested conversion algorithm is not supported.")
 
 
-def _load_mesh(glb_bytes: bytes, *, merge_visuals: bool = True) -> trimesh.Trimesh:
+def _load_scene(glb_bytes: bytes) -> trimesh.Scene:
     try:
-        scene = cast(
+        return cast(
             trimesh.Scene,
             trimesh.load(BytesIO(glb_bytes), file_type="glb", force="scene"),
         )
+    except Exception as error:
+        raise ConversionError("Input is not a readable GLB mesh.") from error
+
+
+def _load_mesh(glb_bytes: bytes, *, merge_visuals: bool = True) -> trimesh.Trimesh:
+    return _flatten_scene(_load_scene(glb_bytes), merge_visuals=merge_visuals)
+
+
+def _flatten_scene(scene: trimesh.Scene, *, merge_visuals: bool) -> trimesh.Trimesh:
+    try:
         if not merge_visuals and len(scene.graph.nodes_geometry) > 1:
-            # V8 cannot sample multipart appearance. Drop visuals before scene
-            # flattening, which copies images per instance and builds texture atlases.
+            # Flatten geometry without copying instance images or building texture atlases.
             for geometry in scene.geometry.values():
                 if isinstance(geometry, trimesh.Trimesh):
                     geometry.visual = trimesh.visual.ColorVisuals(mesh=geometry)

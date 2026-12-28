@@ -13,7 +13,12 @@ import trimesh
 
 from app.conversion import core
 from app.conversion.buildability import _component_sizes
-from app.conversion.v8_appearance import SourceAppearance, load_source_appearance
+from app.conversion.v8_appearance import (
+    SceneAppearance,
+    SourceAppearance,
+    load_scene_appearance,
+    load_source_appearance,
+)
 
 ALGORITHM_VERSION = "geometry-first-v8"
 CELL_MM = (core.STUD_WIDTH_MM, core.STUD_WIDTH_MM, core.PLATE_HEIGHT_MM)
@@ -47,6 +52,7 @@ class SourceGeometry:
     watertight: bool
     metadata: dict[str, object]
     appearance: SourceAppearance | None = None
+    surface_appearance: SceneAppearance | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +76,7 @@ def prepare_source(
     max_triangles: int = core.MAX_TRIANGLE_COUNT,
     max_vertices: int = MAX_SOURCE_VERTICES,
     source_color: bool = False,
+    surface_color: bool = False,
     fit_grid: Callable[[core.GridSize], bool] | None = None,
 ) -> SourceGeometry:
     """Scale once, optionally fitting an integer width to caller-specific grid bounds."""
@@ -81,11 +88,17 @@ def prepare_source(
         raise ResourceExhausted("Input GLB exceeds the byte limit.")
     if _requires_draco(source):
         raise core.ConversionError("GLB requires unsupported Draco mesh compression.")
-    mesh = core._load_mesh(source, merge_visuals=False)
+    scene = core._load_scene(source)
+    mesh = core._flatten_scene(scene, merge_visuals=False)
     if len(mesh.vertices) > max_vertices:
         raise ResourceExhausted("Input GLB exceeds the vertex limit.")
     if len(mesh.faces) > max_triangles:
         raise ResourceExhausted("Input GLB exceeds the triangle limit.")
+    appearance = load_source_appearance(source, mesh) if source_color else None
+    surface_appearance = (
+        load_scene_appearance(source, scene, mesh, appearance) if surface_color else None
+    )
+    del scene
     raw_vertices = np.asarray(mesh.vertices)
     vertices = np.asarray(core._normalize_vertices(raw_vertices.tolist(), up_axis))
     extents = vertices.max(axis=0)
@@ -147,7 +160,8 @@ def prepare_source(
         scan_faces=np.asarray(mesh.faces)[keep],
         grid=grid,
         watertight=bool(topology_metadata["watertight"]),
-        appearance=load_source_appearance(source, mesh) if source_color else None,
+        appearance=appearance,
+        surface_appearance=surface_appearance,
         metadata={
             "vertices": len(vertices),
             "triangles": len(mesh.faces),
