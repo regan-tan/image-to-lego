@@ -186,13 +186,25 @@ def capture(
         matched_pixels = shared.copy()
         matched_pixels[shared] = match
         source_weights = original.weights[matched_pixels[original.visible]]
-        rgb = (
-            source.appearance.sample(source_ids[match], source_weights)
-            if source.appearance
-            else None
-        )
+        rgb: np.ndarray | None
+        if source.surface_appearance is not None:
+            rgb, valid = source.surface_appearance.sample(source_ids[match], source_weights)
+            if not valid.all():
+                rejected["materialUnavailable"] += int(np.count_nonzero(~valid))
+                matched_pixels[matched_pixels] = valid
+                match[match] = valid
+                rgb = rgb[valid]
+                source_weights = source_weights[valid]
+        else:
+            rgb = (
+                source.appearance.sample(source_ids[match], source_weights)
+                if source.appearance
+                else None
+            )
         if rgb is None:
             rejected["materialUnavailable"] += int(np.count_nonzero(match))
+            continue
+        if not len(rgb):
             continue
         matched_faces = assembly_ids[match]
         assembly_weights = assembly.weights[matched_pixels[assembly.visible]]

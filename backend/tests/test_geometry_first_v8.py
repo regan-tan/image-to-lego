@@ -12,7 +12,7 @@ import pytest
 import trimesh
 from PIL import Image
 
-from app.conversion import benchmark, core
+from app.conversion import benchmark, core, v8_appearance
 from app.conversion.geometry_first_v8 import (
     CELL_MM,
     CellClass,
@@ -471,11 +471,101 @@ def test_source_texture_applies_gltf_transform_sampler_and_linear_factor() -> No
     appearance = load_source_appearance(transformed, core._load_mesh(transformed))
     rgb = appearance.sample(np.array([0]), np.array([[0.25, 0.25, 0.5]]))
     np.testing.assert_array_equal(rgb, [[0, 137, 0]])
+    source = prepare_source(transformed, width_studs=4, source_color=True, surface_color=True)
+    surface = source.surface_appearance
+    assert surface is not None and source.appearance is not None
+    assert surface.instances[0][0].image is source.appearance.image
+    rgb, valid = surface.sample(np.array([0]), np.array([[0.25, 0.25, 0.5]]))
+    np.testing.assert_array_equal(rgb, [[0, 137, 0]])
+    np.testing.assert_array_equal(valid, [True])
     header["materials"][0]["alphaMode"] = "MASK"
     unsupported = data()
     appearance = load_source_appearance(unsupported, core._load_mesh(unsupported))
     assert appearance.sample(np.array([0]), np.array([[1, 0, 0]])) is None
     assert "unsupported alpha" in appearance.status
+
+
+def test_scene_colours_follow_primitive_defaults_and_reflected_instances(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    image = Image.new("RGB", (2, 1))
+    image.putdata([(255, 0, 0), (0, 255, 0)])
+    material = trimesh.visual.material.PBRMaterial(baseColorTexture=image)  # type: ignore[no-untyped-call]
+    mesh = trimesh.Trimesh(
+        vertices=[[0, 0, 0], [1, 0, 0], [0, 1, 1]],
+        faces=[[0, 1, 2]],
+        visual=trimesh.visual.TextureVisuals(  # type: ignore[no-untyped-call]
+            uv=[[0.25, 0.5], [0.25, 0.5], [0.75, 0.5]], material=material
+        ),
+        process=False,
+    )
+    original = benchmark.glb_bytes(mesh)
+    json_size = struct.unpack_from("<I", original, 12)[0]
+    header = json.loads(original[20 : 20 + json_size])
+    textured = header["meshes"][0]["primitives"][0]
+    uv = textured["attributes"].pop("TEXCOORD_0")
+    textured["attributes"]["TEXCOORD_1"] = uv
+    textured["extensions"] = {
+        "KHR_materials_variants": {"mappings": [{"material": 1, "variants": [0]}]}
+    }
+    header["extensionsUsed"] = [
+        "KHR_texture_transform",
+        "KHR_materials_sheen",
+        "KHR_materials_variants",
+    ]
+    header["extensionsRequired"] = ["KHR_texture_transform"]
+    header["extensions"] = {"KHR_materials_variants": {"variants": [{"name": "Alternate"}]}}
+    header["materials"][0]["extensions"] = {"KHR_materials_sheen": {"sheenColorFactor": [1, 0, 1]}}
+    pbr = header["materials"][0]["pbrMetallicRoughness"]
+    pbr["baseColorTexture"]["extensions"] = {"KHR_texture_transform": {"texCoord": 1}}
+    pbr["baseColorFactor"] = [1, 0.25, 1, 1]
+    header["samplers"] = [{"magFilter": 9728}]
+    header["textures"][0]["sampler"] = 0
+    header["materials"] += [
+        {"pbrMetallicRoughness": {"baseColorFactor": [0, 0, 0.25, 1]}},
+        {"alphaMode": "MASK"},
+    ]
+    header["meshes"][0]["primitives"] += [
+        {**textured, "material": 1, "extensions": {}},
+        {**textured, "material": 2, "extensions": {}},
+    ]
+    header["nodes"].append(
+        {"name": "reflected", "mesh": 0, "translation": [3, 0, 0], "scale": [-1, 1, 1]}
+    )
+    header["scenes"][0]["nodes"].append(len(header["nodes"]) - 1)
+    blob = json.dumps(header).encode()
+    blob += b" " * (-len(blob) % 4)
+    body = struct.pack("<I4s", len(blob), b"JSON") + blob + original[20 + json_size :]
+    glb = original[:8] + struct.pack("<I", 12 + len(body)) + body
+    baseline = prepare_source(glb, width_studs=8, source_color=True)
+    corrected = prepare_source(glb, width_studs=8, source_color=True, surface_color=True)
+    np.testing.assert_array_equal(corrected.faces, baseline.faces)
+    np.testing.assert_array_equal(corrected.vertices_mm, baseline.vertices_mm)
+    assert corrected.appearance == baseline.appearance
+    appearance = corrected.surface_appearance
+    assert appearance is not None
+    assert appearance.status == "base colour available for 2/3 scene primitives"
+    assert len(corrected.faces) == 6
+
+    # Source corner 2 is green, including when the scene reverses the winding.
+    # Locate it by its height in the flattened world-coordinate geometry.
+    source_corners = np.argmax(corrected.vertices_mm[corrected.faces][:, :, 2], axis=1)
+    order = np.array([5, 1, 2, 0, 3, 4])
+    rgb, valid = appearance.sample(order, np.eye(3)[source_corners[order]])
+    np.testing.assert_array_equal(valid, [False, True, False, True, True, True])
+    np.testing.assert_array_equal(rgb[valid], [[0, 0, 137], [0, 137, 0], [0, 137, 0], [0, 0, 137]])
+    assert appearance.instances[0][0].image is appearance.instances[3][0].image
+
+    # Repeating a scene instance does not consume any additional decoded pixels.
+    monkeypatch.setattr(v8_appearance, "MAX_TEXTURE_PIXELS", 2)
+    bounded = prepare_source(glb, width_studs=8, surface_color=True).surface_appearance
+    assert bounded is not None
+    np.testing.assert_array_equal(bounded.sample(order, np.eye(3)[source_corners[order]])[1], valid)
+    monkeypatch.setattr(v8_appearance, "MAX_TEXTURE_PIXELS", 1)
+    exhausted = prepare_source(glb, width_studs=8, surface_color=True).surface_appearance
+    assert exhausted is not None
+    assert "pixel limit exceeded" in exhausted.status
+    assert not exhausted.sample(order, np.eye(3)[source_corners[order]])[1].any()
 
 
 @pytest.mark.parametrize(

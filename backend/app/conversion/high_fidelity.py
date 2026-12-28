@@ -93,7 +93,10 @@ def convert_high_fidelity(glb: bytes, settings: core.ConversionSettings) -> core
         up_axis=settings.up_axis,
         width_studs=budget_width,
         max_grid_cells=MAX_GRID_CELLS,
+        # Preserve the incumbent shell detail input. Corrected samples only recolour
+        # the fixed placements after packing.
         source_color=True,
+        surface_color=True,
         fit_grid=_foundation_fits,
     )
     if source.grid.width_studs < budget_width:

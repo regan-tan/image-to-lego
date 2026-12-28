@@ -267,14 +267,22 @@ bound still fails without publishing.
 
 ## Multipart GLB source preparation
 
-High Fidelity skips merged texture atlases for multipart scenes. Its
-appearance sampler already uses fallback colours for these inputs. Scene
-transforms and instanced geometry still pass through the same flattening
-operation. Single-instance texture sampling and the Classic V4 loader retain
-their existing behaviour. High Fidelity rejects inputs that require Draco
+High Fidelity skips merged texture atlases for multipart scenes. Scene
+transforms and instanced geometry pass through the same flattening operation.
+For final colouring, V8 samples supported default materials against their
+primitive UVs and the flattened instance face ranges. Embedded base-colour
+images are shared across primitives and instances, with an aggregate limit of
+4,194,304 decoded pixels. A scene exceeding that budget retains fallback
+colours throughout to avoid bias from the subset decoded before the limit.
+Other unavailable samples leave the affected placements eligible for the
+existing fallback. Shell planning continues to use its
+incumbent colour evidence. High Fidelity rejects inputs that require Draco
 decoding before mesh loading.
 
-A fresh Linux application image ran the Falcon 9 and Dragon 2 fixture
+See the [source base-colour qualification](v8-source-colour-fidelity.md) for
+matched Sheen Chair results and the regression controls.
+
+The PR #127 checkpoint ran the Falcon 9 and Dragon 2 fixture
 through the normal conversion job processor with local repository and Blob
 fakes, no network, one CPU, 2 GiB of memory and a 900-second deadline.
 The processor finished in 26.65 seconds with 312 MiB peak process RSS and
