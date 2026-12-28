@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from hashlib import sha256
@@ -276,19 +276,9 @@ def _convert_surface_grid_v3(glb_bytes: bytes, settings: ConversionSettings) -> 
     ]
     faces = [(int(face[0]), int(face[1]), int(face[2])) for face in mesh.faces.tolist()]
     normalized_vertices = _normalize_vertices(vertices, settings.up_axis)
-
-    legacy_grid_size, candidate_count = _select_legacy_grid(
-        normalized_vertices,
-        faces,
-        settings.target_parts,
+    grid_size, candidate_count = _select_surface_grid(
+        normalized_vertices, faces, settings.target_parts
     )
-    grid_size = GridSize(
-        legacy_grid_size.width_studs,
-        legacy_grid_size.depth_studs,
-        legacy_grid_size.height_plates * BRICK_HEIGHT_PLATES,
-    )
-    if grid_size.cell_count > MAX_GRID_CELLS:
-        raise ConversionError("Target parts would exceed the configured grid safety limit.")
 
     source_occupancy = _source_occupancy(normalized_vertices, faces, grid_size)
     occupied_cells = source_occupancy.surface_cells
@@ -328,36 +318,24 @@ def _convert_surface_grid_v4(glb_bytes: bytes, settings: ConversionSettings) -> 
     """Use the validated structural CP-SAT formulation over the v3 projection hull."""
     from app.conversion.surface_grid_v4 import projection_hull_target, solve_surface_grid_v4
 
-    baseline = _convert_surface_grid_v3(
-        glb_bytes,
-        ConversionSettings(target_parts=settings.target_parts, up_axis=settings.up_axis),
-    )
-    mesh = _load_mesh(glb_bytes)
+    if len(glb_bytes) > MAX_INPUT_BYTES:
+        raise ConversionError("GLB input exceeds the configured size limit.")
+    scene = _load_scene(glb_bytes, skip_materials=True)
+    mesh = _flatten_scene(scene, merge_visuals=False)
     vertices = [
         (float(vertex[0]), float(vertex[1]), float(vertex[2])) for vertex in mesh.vertices.tolist()
     ]
     faces = [(int(face[0]), int(face[1]), int(face[2])) for face in mesh.faces.tolist()]
     normalized_vertices = _normalize_vertices(vertices, settings.up_axis)
-    source_occupancy = _source_occupancy(normalized_vertices, faces, baseline.metadata.grid_size)
+    grid_size, _ = _select_surface_grid(normalized_vertices, faces, settings.target_parts)
+    source_occupancy = _source_occupancy(normalized_vertices, faces, grid_size)
     locked_slopes, locked_slope_cells = _place_supported_slopes(source_occupancy.surface_cells)
-    baseline_slopes = tuple(
-        placement
-        for placement in baseline.placements
-        if placement.brick_type.shape != "rectangular"
-    )
-    if _placement_geometry(locked_slopes) != _placement_geometry(baseline_slopes):
-        raise ConversionError("Locked slopes did not reproduce surface-grid-v3 placements.")
-
-    exterior_cells = frozenset(
-        cell
-        for placement in baseline.placements
-        if placement.brick_type.shape == "rectangular"
-        for cell in _placement_cells(placement)
-    )
+    # V3's rectangular packing exactly covers the surface cells left by its slopes.
+    exterior_cells = source_occupancy.surface_cells - locked_slope_cells
     target_cells, required_pixels = projection_hull_target(
         exterior_cells,
         locked_slope_cells,
-        baseline.metadata.grid_size,
+        grid_size,
     )
     packing = solve_surface_grid_v4(
         target_cells,
@@ -367,10 +345,10 @@ def _convert_surface_grid_v4(glb_bytes: bytes, settings: ConversionSettings) -> 
         target_parts=settings.target_parts,
         locked_placements=locked_slopes,
     )
-    scaled_vertices = _scale_vertices_to_grid(normalized_vertices, baseline.metadata.grid_size)
+    scaled_vertices = _scale_vertices_to_grid(normalized_vertices, grid_size)
     refined_placements = packing.placements
     baseline_fidelity = _fidelity_for_placements(
-        scaled_vertices, faces, baseline_slopes + refined_placements, settings.target_parts
+        scaled_vertices, faces, locked_slopes + refined_placements, settings.target_parts
     )
     if settings.experimental_staged_wedge_refinement:
         from app.conversion.staged_wedge_refinement import refine_wedges, source_top_microcells
@@ -381,10 +359,10 @@ def _convert_surface_grid_v4(glb_bytes: bytes, settings: ConversionSettings) -> 
             nonlocal best_fidelity
             from app.conversion.buildability import analyze_buildability
 
-            if analyze_buildability(baseline_slopes + candidate).unsupported_placement_count:
+            if analyze_buildability(locked_slopes + candidate).unsupported_placement_count:
                 return False
             candidate_fidelity = _fidelity_for_placements(
-                scaled_vertices, faces, baseline_slopes + candidate, settings.target_parts
+                scaled_vertices, faces, locked_slopes + candidate, settings.target_parts
             )
             if candidate_fidelity.mean_iou < best_fidelity.mean_iou or (
                 candidate_fidelity.mean_iou == best_fidelity.mean_iou
@@ -402,27 +380,27 @@ def _convert_surface_grid_v4(glb_bytes: bytes, settings: ConversionSettings) -> 
             source_top_microcells(
                 scaled_vertices,
                 faces,
-                baseline.metadata.grid_size.width_studs,
-                baseline.metadata.grid_size.depth_studs,
+                grid_size.width_studs,
+                grid_size.depth_studs,
             ),
             accept_refinement,
         )
         refined_placements = refinement.placements
-    colored_rectangles = _color_placements(
-        refined_placements,
+    placements = _color_placements_from_faces(
+        locked_slopes + refined_placements,
         normalized_vertices,
         faces,
-        mesh,
-        baseline.metadata.grid_size,
+        grid_size,
+        _v4_face_colors(glb_bytes, scene, mesh),
+        "source base colour",
     )
-    placements = baseline_slopes + colored_rectangles
     from app.conversion.buildability import analyze_buildability
 
     if analyze_buildability(placements).unsupported_placement_count:
         raise ConversionError("surface-grid-v4 produced an unsupported evaluated placement.")
     dimensions = _model_dimensions(placements)
     occupied_cell_count = len(
-        {cell for placement in colored_rectangles for cell in _placement_cells(placement)}
+        {cell for placement in refined_placements for cell in _placement_cells(placement)}
         | set(locked_slope_cells)
     )
     metadata = AlgorithmMetadata(
@@ -430,7 +408,7 @@ def _convert_surface_grid_v4(glb_bytes: bytes, settings: ConversionSettings) -> 
         source_sha256=sha256(glb_bytes).hexdigest(),
         target_parts=settings.target_parts,
         occupied_cell_count=occupied_cell_count,
-        grid_size=baseline.metadata.grid_size,
+        grid_size=grid_size,
         candidate_count=packing.candidate_count,
         occupancy_mode=OCCUPANCY_MODE,
         fidelity=_fidelity_for_placements(
@@ -877,6 +855,20 @@ def pack_occupied_cells(
     return tuple(placements)
 
 
+def _select_surface_grid(
+    vertices: list[tuple[float, float, float]],
+    faces: list[tuple[int, int, int]],
+    target_parts: int,
+) -> tuple[GridSize, int]:
+    legacy, candidate_count = _select_legacy_grid(vertices, faces, target_parts)
+    grid = GridSize(
+        legacy.width_studs, legacy.depth_studs, legacy.height_plates * BRICK_HEIGHT_PLATES
+    )
+    if grid.cell_count > MAX_GRID_CELLS:
+        raise ConversionError("Target parts would exceed the configured grid safety limit.")
+    return grid, candidate_count
+
+
 def _select_legacy_grid(
     vertices: list[tuple[float, float, float]],
     faces: list[tuple[int, int, int]],
@@ -956,11 +948,13 @@ def _validate_settings(settings: ConversionSettings) -> None:
         raise ConversionError("The requested conversion algorithm is not supported.")
 
 
-def _load_scene(glb_bytes: bytes) -> trimesh.Scene:
+def _load_scene(glb_bytes: bytes, *, skip_materials: bool = False) -> trimesh.Scene:
     try:
         return cast(
             trimesh.Scene,
-            trimesh.load(BytesIO(glb_bytes), file_type="glb", force="scene"),
+            trimesh.load(
+                BytesIO(glb_bytes), file_type="glb", force="scene", skip_materials=skip_materials
+            ),
         )
     except Exception as error:
         raise ConversionError("Input is not a readable GLB mesh.") from error
@@ -998,6 +992,22 @@ def _flatten_scene(scene: trimesh.Scene, *, merge_visuals: bool) -> trimesh.Trim
     return mesh
 
 
+def _v4_face_colors(
+    glb_bytes: bytes, scene: trimesh.Scene, mesh: trimesh.Trimesh
+) -> Iterable[tuple[int, int, int] | None] | None:
+    from app.conversion.v8_appearance import sample_classic_face_colors
+
+    status, evidence = sample_classic_face_colors(glb_bytes, scene, mesh)
+    logger.debug("Classic source appearance: %s", status)
+    if evidence is None:
+        return None
+    colors, valid = evidence
+    return (
+        (int(rgb[0]), int(rgb[1]), int(rgb[2])) if usable else None
+        for rgb, usable in zip(colors, valid, strict=True)
+    )
+
+
 def _color_placements(
     placements: tuple[BrickPlacement, ...],
     vertices: list[tuple[float, float, float]],
@@ -1006,6 +1016,19 @@ def _color_placements(
     grid_size: GridSize,
 ) -> tuple[BrickPlacement, ...]:
     face_colors, color_source = _face_colors(mesh, len(faces))
+    return _color_placements_from_faces(
+        placements, vertices, faces, grid_size, face_colors, color_source
+    )
+
+
+def _color_placements_from_faces(
+    placements: tuple[BrickPlacement, ...],
+    vertices: list[tuple[float, float, float]],
+    faces: list[tuple[int, int, int]],
+    grid_size: GridSize,
+    face_colors: Iterable[tuple[int, int, int] | None] | None,
+    color_source: str,
+) -> tuple[BrickPlacement, ...]:
     cell_colors: dict[GridPosition, list[str]] = defaultdict(list)
     all_colors: list[str] = []
     maximum = (
@@ -1013,7 +1036,8 @@ def _color_placements(
         max(vertex[1] for vertex in vertices),
         max(vertex[2] for vertex in vertices),
     )
-    for face, rgb in zip(faces, face_colors, strict=True):
+    votes = zip(faces, face_colors, strict=True) if face_colors is not None else ()
+    for face, rgb in votes:
         if rgb is None:
             continue
         color = nearest_palette_color(rgb)
@@ -1167,15 +1191,16 @@ def _average_rgb(colors: Sequence[tuple[int, int, int] | None]) -> tuple[int, in
 
 
 def _log_color_samples(color_source: str, source_count: int, fallback_count: int) -> None:
-    counts = {"texture": 0, "vertex/face": 0, "material": 0}
+    counts = {"texture": 0, "vertex/face": 0, "material": 0, "source base colour": 0}
     if color_source in counts:
         counts[color_source] = source_count
     logger.debug(
-        "Conversion color samples: texture=%d vertex/face=%d material=%d fallback=%d",
+        "Conversion color samples: texture=%d vertex/face=%d material=%d fallback=%d source=%d",
         counts["texture"],
         counts["vertex/face"],
         counts["material"],
         fallback_count,
+        counts["source base colour"],
     )
 
 

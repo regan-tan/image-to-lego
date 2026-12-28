@@ -1,3 +1,7 @@
+import json
+import struct
+import weakref
+from collections import Counter
 from dataclasses import replace
 
 import pytest
@@ -5,6 +9,7 @@ import trimesh
 from PIL import Image
 
 import app.conversion.core as converter_core
+from app.conversion import v8_appearance
 from app.conversion.core import (
     ALGORITHM_VERSION,
     BRICK_CATALOGUE,
@@ -139,7 +144,8 @@ def test_texture_uv_colors_preserve_geometry_and_are_deterministic() -> None:
 
     texture = Image.new("RGB", (2, 1))
     texture.putdata([(201, 26, 9), (0, 85, 191)])
-    uv = [(0.1 if vertex[0] < 0 else 0.9, 0.5) for vertex in mesh.vertices]
+    # Sample texel centres so repeat wrapping does not blend the two swatches.
+    uv = [(0.25 if vertex[0] < 0 else 0.75, 0.5) for vertex in mesh.vertices]
     material = trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
         baseColorTexture=texture,
         baseColorFactor=(1.0, 1.0, 1.0, 1.0),
@@ -187,25 +193,212 @@ def test_face_colors_are_extracted_without_vertex_color_conversion() -> None:
     assert set(colors) == {(201, 26, 9), (0, 85, 191)}
 
 
-def test_unusable_texture_uv_falls_back_without_changing_geometry(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_unusable_texture_uv_falls_back_without_changing_geometry() -> None:
     settings = ConversionSettings(target_parts=24)
     neutral = convert_glb(box_glb(), settings)
     mesh = trimesh.creation.box(extents=(4.0, 3.0, 2.0))
     texture = Image.new("RGB", (1, 1), (201, 26, 9))
     mesh.visual = trimesh.visual.texture.TextureVisuals(  # type: ignore[no-untyped-call]
-        uv=[(0.0, 0.0)],
+        uv=[(0.0, 0.0)] * len(mesh.vertices),
         material=trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
             baseColorTexture=texture
         ),
     )
-    monkeypatch.setattr(converter_core, "_load_mesh", lambda _: mesh)
-
-    converted = convert_glb(box_glb(), settings)
+    raw = glb_from_mesh(mesh)
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20 : 20 + size])
+    del header["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"]
+    converted = convert_glb(_replace_glb_header(raw, size, header), settings)
 
     assert placement_geometry(converted.placements) == placement_geometry(neutral.placements)
     assert {placement.color for placement in converted.placements} == {"light_bluish_gray"}
+
+
+def _replace_glb_header(raw: bytes, size: int, header: object) -> bytes:
+    encoded = json.dumps(header).encode()
+    encoded += b" " * (-len(encoded) % 4)
+    chunks = struct.pack("<I4s", len(encoded), b"JSON") + encoded + raw[20 + size :]
+    return raw[:8] + struct.pack("<I", 12 + len(chunks)) + chunks
+
+
+def test_classic_samples_transformed_primitive_defaults_without_atlas(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    texture = Image.new("RGB", (2, 1))
+    texture.putdata([(0, 255, 0), (238, 238, 238)])
+    mesh = trimesh.creation.box()
+    mesh.visual = trimesh.visual.TextureVisuals(  # type: ignore[no-untyped-call]
+        uv=[(0.25, 0.5)] * len(mesh.vertices),
+        material=trimesh.visual.material.PBRMaterial(baseColorTexture=texture),  # type: ignore[no-untyped-call]
+    )
+    raw = glb_from_mesh(mesh)
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20 : 20 + size])
+    pbr = header["materials"][0]["pbrMetallicRoughness"]
+    pbr["baseColorFactor"] = [0.883, 0.035, 0, 1]
+    # U = 0.25 + 1.5 wraps to the right texel instead of reading green.
+    pbr["baseColorTexture"]["extensions"] = {"KHR_texture_transform": {"offset": [1.5, 0]}}
+    primitive = header["meshes"][0]["primitives"][0]
+    header["materials"].extend([{"pbrMetallicRoughness": {"baseColorFactor": [0, 0, 0.25, 1]}}, {}])
+    header["meshes"][0]["primitives"].extend(
+        [{**primitive, "material": 1}, {**primitive, "material": 2}]
+    )
+    instance = len(header["nodes"])
+    header["nodes"].append({"mesh": 0, "translation": [3, 0, 0], "scale": [-1, 1, 1]})
+    header["scenes"][0]["nodes"].append(instance)
+    raw = _replace_glb_header(raw, size, header)
+
+    def unexpected_atlas(*args: object, **kwargs: object) -> None:
+        pytest.fail("Classic should never build a material atlas")
+
+    monkeypatch.setattr(trimesh.visual.material, "pack", unexpected_atlas)
+    monkeypatch.setattr(v8_appearance, "MAX_TEXTURE_PIXELS", 1)
+    monkeypatch.setattr(v8_appearance, "CLASSIC_MAX_DECODE_PIXELS", 2)
+    scene = converter_core._load_scene(raw, skip_materials=True)
+    flattened = converter_core._flatten_scene(scene, merge_visuals=False)
+    colors = converter_core._v4_face_colors(raw, scene, flattened)
+    expected = {(225, 48, 0): 24, (0, 0, 137): 24, (255, 255, 255): 24}
+    assert colors is not None
+    assert Counter(colors) == expected
+    settings = ConversionSettings(target_parts=24)
+    model = convert_glb(raw, settings)
+    assert any(placement.color != "light_bluish_gray" for placement in model.placements)
+
+    monkeypatch.setattr(v8_appearance, "CLASSIC_MAX_DECODE_PIXELS", 1)
+    assert converter_core._v4_face_colors(raw, scene, flattened) is None
+    fallback = convert_glb(raw, settings)
+    assert placement_geometry(fallback.placements) == placement_geometry(model.placements)
+    assert {placement.color for placement in fallback.placements} == {"light_bluish_gray"}
+
+
+@pytest.mark.parametrize("share_image", [True, False])
+def test_classic_groups_textures_by_image_and_releases_each_decode(
+    monkeypatch: pytest.MonkeyPatch, share_image: bool
+) -> None:
+    texture = Image.new("RGB", (2, 1))
+    texture.putdata([(255, 0, 0), (0, 0, 255)])
+    mesh = trimesh.creation.box()
+    mesh.apply_translation((0.5, 0.5, 0.5))
+    mesh.visual = trimesh.visual.texture.TextureVisuals(  # type: ignore[no-untyped-call]
+        uv=[(0.25, 0.5)] * len(mesh.vertices),
+        material=trimesh.visual.material.PBRMaterial(baseColorTexture=texture),  # type: ignore[no-untyped-call]
+    )
+    raw = glb_from_mesh(mesh)
+    size = struct.unpack_from("<I", raw, 12)[0]
+    header = json.loads(raw[20 : 20 + size])
+    primitive = header["meshes"][0]["primitives"][0]
+    # Position is a [0,1] float VEC3 accessor in this box, usable as linear COLOR_0.
+    primitive["attributes"]["COLOR_0"] = primitive["attributes"]["POSITION"]
+    header["meshes"][0]["primitives"].append({**primitive, "material": 1})
+    if not share_image:
+        header["images"].append(header["images"][0].copy())
+    header["textures"].append({"source": 0 if share_image else 1})
+    header["materials"].append(
+        {
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [1, 1, 0.25, 1],
+                "baseColorTexture": {
+                    "index": 1,
+                    "extensions": {"KHR_texture_transform": {"offset": [1.5, 0]}},
+                },
+            }
+        }
+    )
+    instance = len(header["nodes"])
+    header["nodes"].append({"mesh": 0, "scale": [-1, 1, 1]})
+    header["scenes"][0]["nodes"].append(instance)
+    raw = _replace_glb_header(raw, size, header)
+    scene = converter_core._load_scene(raw, skip_materials=True)
+    flattened = converter_core._flatten_scene(scene, merge_visuals=False)
+
+    decodes = []
+    sample_group = v8_appearance._sample_classic_group
+
+    def track_decode(ranges, image, rgb, valid):
+        if image is not None:
+            assert all(previous() is None for previous in decodes)
+            decodes.append(weakref.ref(image))
+        sample_group(ranges, image, rgb, valid)
+
+    monkeypatch.setattr(v8_appearance, "_sample_classic_group", track_decode)
+    monkeypatch.setattr(v8_appearance, "CLASSIC_SAMPLE_BATCH_FACES", 5)
+    monkeypatch.setattr(v8_appearance, "CLASSIC_MAX_DECODE_PIXELS", 2 if share_image else 4)
+    colors = converter_core._v4_face_colors(raw, scene, flattened)
+    assert colors is not None
+    assert Counter(colors) == {
+        (0, 0, 0): 8,
+        (156, 0, 0): 8,
+        (213, 0, 0): 8,
+        (255, 0, 0): 4,
+        (0, 0, 82): 8,
+        (0, 0, 113): 8,
+        (0, 0, 137): 4,
+    }
+    assert len(decodes) == (1 if share_image else 2)
+    assert all(previous() is None for previous in decodes)
+
+    if not share_image:
+        monkeypatch.setattr(v8_appearance, "CLASSIC_MAX_DECODE_PIXELS", 3)
+        assert converter_core._v4_face_colors(raw, scene, flattened) is None
+        assert len(decodes) == 3
+
+
+@pytest.mark.parametrize(
+    ("limit", "amount", "reason"),
+    [
+        ("CLASSIC_TEXTURE_PIXEL_BUFFER_BYTES", 31, "individual texture"),
+        ("CLASSIC_MAX_TEXTURE_EDGE", 1, "individual texture"),
+        ("CLASSIC_MAX_ENCODED_TEXTURE_BYTES", 1, "encoded texture work"),
+        ("CLASSIC_MAX_TEXTURE_IMAGES", 0, "encoded texture work"),
+        ("CLASSIC_MAX_SAMPLE_FACES", 11, "appearance sample"),
+        ("CLASSIC_MAX_SAMPLE_VERTICES", 7, "appearance sample"),
+    ],
+)
+def test_classic_appearance_limits_reject_before_pixel_decode(
+    monkeypatch: pytest.MonkeyPatch, limit: str, amount: int, reason: str
+) -> None:
+    mesh = trimesh.creation.box()
+    mesh.visual = trimesh.visual.texture.TextureVisuals(  # type: ignore[no-untyped-call]
+        uv=[(0.25, 0.5)] * len(mesh.vertices),
+        material=trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
+            baseColorTexture=Image.new("RGB", (2, 1), (255, 0, 0))
+        ),
+    )
+    raw = glb_from_mesh(mesh)
+    scene = converter_core._load_scene(raw, skip_materials=True)
+    flattened = converter_core._flatten_scene(scene, merge_visuals=False)
+    monkeypatch.setattr(v8_appearance, limit, amount)
+
+    def unexpected_decode(*args: object, **kwargs: object) -> None:
+        pytest.fail("Rejected textures must not be decoded")
+
+    monkeypatch.setattr(Image.Image, "convert", unexpected_decode)
+    status, evidence = v8_appearance.sample_classic_face_colors(raw, scene, flattened)
+    assert reason in status
+    assert evidence is None
+
+
+def test_classic_unreadable_embedded_image_leaves_no_face_votes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mesh = trimesh.creation.box()
+    mesh.visual = trimesh.visual.texture.TextureVisuals(  # type: ignore[no-untyped-call]
+        uv=[(0.5, 0.5)] * len(mesh.vertices),
+        material=trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]
+            baseColorTexture=Image.new("RGB", (1, 1), (255, 0, 0))
+        ),
+    )
+    raw = glb_from_mesh(mesh)
+    scene = converter_core._load_scene(raw, skip_materials=True)
+    flattened = converter_core._flatten_scene(scene, merge_visuals=False)
+
+    def unreadable_header(*args: object, **kwargs: object) -> None:
+        raise IndexError("Invalid image header")
+
+    monkeypatch.setattr(Image, "open", unreadable_header)
+    colors = converter_core._v4_face_colors(raw, scene, flattened)
+    assert colors is not None
+    assert list(colors) == [None] * len(flattened.faces)
 
 
 def test_placements_have_no_overlap_and_exactly_cover_reported_surface_cells() -> None:
