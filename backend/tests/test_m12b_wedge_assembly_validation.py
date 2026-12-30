@@ -15,7 +15,7 @@ def _placement(part_id: str, x: int, y: int, z: int, orientation: int = 0) -> Br
 
 
 def test_single_receiver_and_multiple_receiver_assemblies_are_valid() -> None:
-    one_receiver = (_placement("3024", 0, 1, 0), _placement("41769", 0, 0, 1))
+    one_receiver = (_placement("3024", 0, 0, 0), _placement("41769", 0, 0, 1))
     five_receivers = (_placement("3020", 0, 0, 0), _placement("41769", 0, 0, 1))
 
     one_report = validate_synthetic_assembly(one_receiver)
@@ -34,7 +34,7 @@ def test_three_part_wedge_brick_plate_assembly_is_one_supported_component() -> N
         (
             _placement("3001", 0, 0, 0),
             _placement("41769", 0, 0, 3),
-            _placement("3024", 0, 1, 4),
+            _placement("3024", 0, 0, 4),
         )
     )
 
@@ -59,10 +59,10 @@ def test_all_source_backed_quarter_turns_support_the_wedge(orientation: int) -> 
 @pytest.mark.parametrize(
     ("placements", "expected_field"),
     (
-        ((_placement("3024", 0, 0, 0), _placement("41769", 0, 0, 1)), "invalid_interface_pairs"),
-        ((_placement("3024", 1, 0, 0), _placement("41769", 0, 0, 1)), "invalid_interface_pairs"),
+        ((_placement("3024", 0, 1, 0), _placement("41769", 0, 0, 1)), "invalid_interface_pairs"),
+        ((_placement("3024", 1, 1, 0), _placement("41769", 0, 0, 1)), "invalid_interface_pairs"),
         ((_placement("41769", 0, 0, 0), _placement("3024", 3, 0, 0)), "collision_pairs"),
-        ((_placement("41769", 0, 0, 0), _placement("3024", 0, 0, 1)), "invalid_interface_pairs"),
+        ((_placement("41769", 0, 0, 0), _placement("3024", 0, 1, 1)), "invalid_interface_pairs"),
         ((_placement("41769", 0, 0, 1),), "unsupported_placement_indices"),
         ((_placement("3024", 0, 0, 0), _placement("3024", 4, 0, 0)), "connected_components"),
         ((_placement("41769", 0, 0, 0), _placement("3024", 8, 8, 0)), "isolated_placement_indices"),

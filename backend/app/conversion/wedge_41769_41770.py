@@ -17,9 +17,10 @@ WEDGE_WIDTH_STUDS: Final = 2
 FootprintPoint = tuple[float, float]
 MicroCell = tuple[int, int]
 
+# Outlines follow the LDraw 41769a/41770a bodies in the right-handed local frame.
 _LOCAL_FOOTPRINTS: Final[dict[str, tuple[FootprintPoint, ...]]] = {
-    "41769": ((0.0, 0.0), (4.0, 0.0), (4.0, 1.0), (0.0, 2.0)),
-    "41770": ((0.0, 0.0), (4.0, 1.0), (4.0, 2.0), (0.0, 2.0)),
+    "41769": ((0.0, 0.0), (4.0, 0.0), (4.0, 2.0), (0.0, 1.0)),
+    "41770": ((0.0, 1.0), (4.0, 0.0), (4.0, 2.0), (0.0, 2.0)),
 }
 
 

@@ -33,6 +33,13 @@ BEFORE = json.loads(
 )
 
 
+# The two wedges alone were deliberately corrected from a mirrored source mapping.
+CORRECTED_WEDGE_ASSETS = {
+    "41769.json": "67b5b6d1f003e2f6e2dab11dcd04b047dba9b719a3973b123da3817c99666fbe",
+    "41770.json": "2d31975fd241e4859511a363936908fdfa0865bc0ec60447b90c7376b4e386f2",
+}
+
+
 def test_existing_records_and_colour_subsets_are_unchanged() -> None:
     current = {part.part_id: asdict(part) for part in ALL_PARTS}
     # JSON normalization only converts immutable sets/tuples to snapshot arrays.
@@ -64,12 +71,12 @@ def test_experimental_admission_and_colour_evidence_remain_scoped() -> None:
 
 
 def test_source_variants_and_coordinate_frames_are_unchanged() -> None:
-    assert (
-        json.loads(
-            json.dumps({key: asdict(frame) for key, frame in LDRAW_SOURCE_FRAME_BY_PART_ID.items()})
-        )
-        == BEFORE["frames"]
+    frames = json.loads(
+        json.dumps({key: asdict(frame) for key, frame in LDRAW_SOURCE_FRAME_BY_PART_ID.items()})
     )
+    width_signs = {key: frame.pop("width_sign") for key, frame in frames.items()}
+    assert frames == BEFORE["frames"]
+    assert {key for key, sign in width_signs.items() if sign != 1} == {"41769", "41770"}
     assert PART_BY_ID["11477"].ldraw_id == "11477"
     assert PART_BY_ID["3040b"].ldraw_id == "3040b"
     assert PART_BY_ID["3040b"].bricklink_id == "3040"
@@ -80,7 +87,7 @@ def test_source_variants_and_coordinate_frames_are_unchanged() -> None:
 def test_all_existing_geometry_assets_and_source_primitives_are_unchanged() -> None:
     assert {
         path.name: sha256(path.read_bytes()).hexdigest() for path in ASSET_DIRECTORY.glob("*.json")
-    } == BEFORE["assets"]
+    } == BEFORE["assets"] | CORRECTED_WEDGE_ASSETS
     sources = {
         path.relative_to(ROOT).as_posix(): sha256(path.read_bytes()).hexdigest()
         for path in (ROOT / "part_geometry/ldraw_source").rglob("*.dat")

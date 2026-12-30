@@ -20,6 +20,7 @@ STANDARD_STUD_GRID_TOLERANCE = 1e-6
 
 Point3 = tuple[float, float, float]
 LongAxis = Literal["x", "z"]
+WidthSign = Literal[1, -1]
 
 # Offsets restore source-frame coordinates after the visual importer rebases minima.
 _VISUAL_OFFSETS = loads(Path(__file__).with_name("reviewed_visual_offsets.json").read_text())
@@ -48,6 +49,15 @@ class LDrawSourceFrame:
     ldraw_id: str
     long_axis: LongAxis
     ldraw_origin_in_part_local: Point3
+    # Direction of the LDraw width axis along local +y. A z-long source needs -1 to
+    # keep its handedness. The +1 z-long entries are mirror-symmetric across their
+    # width, so the reflection leaves their shape unchanged.
+    width_sign: WidthSign = 1
+
+    @property
+    def preserves_handedness(self) -> bool:
+        """Whether the mapping is a proper rotation rather than a reflection."""
+        return self.width_sign == (1 if self.long_axis == "x" else -1)
 
 
 _LDRAW_SOURCE_FRAMES = (
@@ -69,8 +79,8 @@ _LDRAW_SOURCE_FRAMES = (
     LDrawSourceFrame("11477", "11477", "z", (1.0, 0.5, 0.0)),
     LDrawSourceFrame("3040b", "3040b", "z", (1.5, 0.5, 3.0)),
     LDrawSourceFrame("15068", "15068", "x", (1.0, 1.0, 2.0)),
-    LDrawSourceFrame("41769", "41769a", "z", (2.0, 1.0, 1.0)),
-    LDrawSourceFrame("41770", "41770a", "z", (2.0, 1.0, 1.0)),
+    LDrawSourceFrame("41769", "41769a", "z", (2.0, 1.0, 1.0), width_sign=-1),
+    LDrawSourceFrame("41770", "41770a", "z", (2.0, 1.0, 1.0), width_sign=-1),
 )
 
 LDRAW_SOURCE_FRAME_BY_PART_ID = MappingProxyType(
@@ -112,10 +122,10 @@ def ldraw_to_part_local(point: Point3, source_frame: LDrawSourceFrame) -> Point3
     origin_x, origin_y, origin_z = source_frame.ldraw_origin_in_part_local
     if source_frame.long_axis == "x":
         local_x = origin_x + ldraw_x / LDU_PER_STUD
-        local_y = origin_y + ldraw_z / LDU_PER_STUD
+        local_y = origin_y + source_frame.width_sign * ldraw_z / LDU_PER_STUD
     else:
         local_x = origin_x + ldraw_z / LDU_PER_STUD
-        local_y = origin_y + ldraw_x / LDU_PER_STUD
+        local_y = origin_y + source_frame.width_sign * ldraw_x / LDU_PER_STUD
     local_z = origin_z - ldraw_y / LDU_PER_PLATE
     return (local_x, local_y, local_z)
 
@@ -126,10 +136,10 @@ def part_local_to_ldraw(point: Point3, source_frame: LDrawSourceFrame) -> Point3
     origin_x, origin_y, origin_z = source_frame.ldraw_origin_in_part_local
     if source_frame.long_axis == "x":
         ldraw_x = (local_x - origin_x) * LDU_PER_STUD
-        ldraw_z = (local_y - origin_y) * LDU_PER_STUD
+        ldraw_z = source_frame.width_sign * (local_y - origin_y) * LDU_PER_STUD
     else:
         ldraw_z = (local_x - origin_x) * LDU_PER_STUD
-        ldraw_x = (local_y - origin_y) * LDU_PER_STUD
+        ldraw_x = source_frame.width_sign * (local_y - origin_y) * LDU_PER_STUD
     ldraw_y = (origin_z - local_z) * LDU_PER_PLATE
     return (ldraw_x, ldraw_y, ldraw_z)
 

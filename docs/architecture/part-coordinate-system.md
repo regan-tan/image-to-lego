@@ -10,7 +10,7 @@ semantics or change fitting, buildability, or rendering behaviour.
 | System | Axes, units, origin, and current behaviour |
 | --- | --- |
 | LDraw source | `x` right, `y` down, `z` depth; LDraw units (LDU). A stud pitch is 20 LDU and a plate is 8 LDU. The location of LDraw `(0,0,0)` in application-local space is part-specific and verified explicitly. |
-| Generated geometry assets | The importer maps either `(x,z,-y)` or `(z,x,-y)`, divides horizontal coordinates by 20 and vertical by 8, then rebases every mesh to its geometry minimum. Its per-part source axis makes the catalogue length the asset x axis. This is visual-mesh normalization, not connector data or source-frame truth. |
+| Generated geometry assets | The importer maps `(x,z,-y)`, `(z,x,-y)` or, for the handed wedges, `(z,-x,-y)`, divides horizontal coordinates by 20 and vertical by 8, then rebases every mesh to its geometry minimum. Its per-part source axis makes the catalogue length the asset x axis. This is visual-mesh normalization, not connector data or source-frame truth. |
 | Catalogue | `lengthStuds`, `widthStuds`, and `heightPlates` describe the intended placement footprint and body height.  The catalogue does not describe visual protrusions such as studs. |
 | Fitter and world placement | `GridPosition(x,y,z)` uses integer lower-left footprint cells and bottom plate planes. `x` is length, `y` width/depth, `z` plate height.  A placement's orientation is 0/90/180/270. |
 | Frontend | Placement `x` renders to Three.js x, placement `y` to Three.js z, and plate `z` to Three.js y.  Generated asset vertices use the existing normalized asset orientation. |
@@ -18,9 +18,12 @@ semantics or change fitting, buildability, or rendering behaviour.
 | `stud-connectivity-v1` | Uses overlapping integer `(x,y)` footprint cells and integer plate `z`; it evaluates only rectangular bricks/plates. |
 | Staged wedges | Its polygon coordinates are lower-left footprint corners in the same XY placement plane, but are experimental silhouette/fit data only.  They do not provide connector locations. |
 
-All transforms here are right-handed after mapping: canonical `x` cross `y`
-points upward along canonical `z`.  The LDraw y-axis reversal is therefore a
-required axis sign change, not an optional reflection.
+The canonical frame is right-handed: `x` cross `y` points upward along `z`.
+LDraw is right-handed too, so a mapping that keeps a part's shape must be a
+proper rotation (determinant +1). `(x,z,-y)` and `(z,-x,-y)` are. `(z,x,-y)` is a
+reflection. It remains in use only for 4286, 11477 and 3040b, which are
+mirror-symmetric across their width, so their shape is unaffected. A handed part
+must never use it.
 
 ## Canonical application-local frame
 
@@ -35,7 +38,9 @@ axis mapping, and `ldraw_origin_in_part_local`. For an LDraw point
 `(lx, ly, lz)` and source anchor `(ox, oy, oz)`, the transform is:
 
 - LDraw-x long axis: `(ox + lx / 20, oy + lz / 20, oz - ly / 8)`;
-- LDraw-z long axis: `(ox + lz / 20, oy + lx / 20, oz - ly / 8)`.
+- LDraw-z long axis: `(ox + lz / 20, oy + s * lx / 20, oz - ly / 8)`,
+  where `s` is the frame's `width_sign`: -1 for 41769 and 41770, +1 for the
+  symmetric parts above.
 
 The inverse subtracts that same anchor before scaling and permuting. No source
 coordinate is snapped. The one checked-in registry is the authoritative source
@@ -109,8 +114,8 @@ official roots, catalogue footprint/body planes, and explicit source features:
 | 3023 | `(2,1,1)` | `3023b` / x | `(1,0.5,1)` | two top studs on the rectangular grid |
 | 4286 | `(3,1,3)` | `4286` / z | `(2.5,0.5,3)` | top stud and body end planes above |
 | 15068 | `(2,2,2)` | `15068` / x | `(1,1,2)` | `stud3a` / `stud3` retain `(1,0.5,2.5)` / `(1,1.5,3.5)` |
-| 41769 | `(4,2,1)` | `41769a` / z | `(2,1,1)` | mirrored four-stud row and shared `stud4` |
-| 41770 | `(4,2,1)` | `41770a` / z | `(2,1,1)` | four-stud row and shared `stud4` |
+| 41769 | `(4,2,1)` | `41769a` / z, `width_sign` -1 | `(2,1,1)` | mirrored four-stud row and shared `stud4` |
+| 41770 | `(4,2,1)` | `41770a` / z, `width_sign` -1 | `(2,1,1)` | four-stud row and shared `stud4` |
 
 External corroboration was inspected in the LDCad Shadow Library,
 `RolandMelkert/LDCadShadowLibrary` revision
@@ -121,8 +126,8 @@ That community-maintained metadata is corroboration only: it is neither
 vendored nor a runtime input nor manufacturer mechanical truth.
 
 For 41770, the authoritative `stug-1x4` instance contains explicit `stud.dat`
-references that map to `(0.5..3.5, 0.5, 1)`; 41769's mirrored source maps to
-`(0.5..3.5, 1.5, 1)`. These are source-backed top-stud locations and are on the
+references that map to `(0.5..3.5, 1.5, 1)`; 41769's mirrored source maps to
+`(0.5..3.5, 0.5, 1)`. These are source-backed top-stud locations and are on the
 standard rectangular stud grid, so the current fitter can represent them.
 
 The shared `s\\41770as01.dat` subpart explicitly references `stud4.dat` at
@@ -136,9 +141,12 @@ currently mechanically evaluated.
 The shared subpart's end tube/lip reference around `(0, 8, -20)` maps to
 `(1, 1, 0)` and its centre tube/lip around `(0, 8, 0)` maps to `(2, 1, 0)`;
 both remain source visual features with receiving mechanical meaning unresolved.
-The authoritative sources are mirrored in LDraw x, so the staged wedge labels
-are consistent: there is no production naming or geometry correction in this
-change.
+
+Both wedge outlines are one stud wide at `x=0` and two studs wide at `x=4`. The
+straight edge and stud row are at `y=0` for the right wedge 41769 and at `y=2` for
+the left wedge 41770. Earlier versions of this document and of both assets
+described mirror images of the real parts. See the
+[correction report](../testing/wedge-41769-41770-correction.md).
 
 For 15068, `s\\15068s01.dat` explicitly references `stud3.dat` at
 `(0, -12, 10)` and `stud3a.dat` at `(0, -4, -10)`. They map to `(1, 1.5, 3.5)`

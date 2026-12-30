@@ -36,12 +36,12 @@ def _wedge_prism() -> tuple[
     vertices = (
         (0.0, 0.0, 0.0),
         (4.0, 0.0, 0.0),
-        (4.0, 1.0, 0.0),
-        (0.0, 2.0, 0.0),
+        (4.0, 2.0, 0.0),
+        (0.0, 1.0, 0.0),
         (0.0, 0.0, 1.0),
         (4.0, 0.0, 1.0),
-        (4.0, 1.0, 1.0),
-        (0.0, 2.0, 1.0),
+        (4.0, 2.0, 1.0),
+        (0.0, 1.0, 1.0),
     )
     return vertices, (
         (0, 1, 2),
@@ -146,7 +146,7 @@ def test_wedge_fixed_frame_score_uses_wedge_geometry_not_the_historical_box_path
 
 def test_nonmatching_wedge_contact_is_not_support() -> None:
     wedge = core.BrickPlacement(PART_BY_ID[EXPERIMENTAL_PART_ID], core.GridPosition(0, 0, 1), 0)
-    plate = core.BrickPlacement(PART_BY_ID["3024"], core.GridPosition(0, 0, 0), 0)
+    plate = core.BrickPlacement(PART_BY_ID["3024"], core.GridPosition(0, 1, 0), 0)
     report = validate_completed_arrangement((plate, wedge), (), 2)
 
     assert report.unsupported_placement_indices == (1,)
