@@ -6,6 +6,8 @@ import catalogue from "../../backend/app/conversion/generated_part_catalogue.jso
 const PLATE_HEIGHT_UNITS = 0.4;
 const STUD_HEIGHT_UNITS = 0.18;
 
+// Placements use x right, y back, z up. Three.js uses x right, y up, z towards the viewer.
+// Canonical y must therefore become negative render z: copying it unchanged mirrors the model.
 export interface RenderedBrick {
   size: [number, number, number];
   center: [number, number, number];
@@ -63,7 +65,7 @@ export function sharedPartRenderGeometry(placement: LegoModel["placements"][numb
   const localPlacement = { ...placement, position: { x: 0, y: 0, z: 0 } };
   for (let i = 0; i < entry.asset.positions.length; i += 3) {
     const [x, y] = transformedHorizontalPosition(localPlacement, entry.asset.positions[i]! + entry.offset[0], entry.asset.positions[i + 1]! + entry.offset[1], canonical);
-    positions.push(x, (entry.asset.positions[i + 2]! + entry.offset[2]) * PLATE_HEIGHT_UNITS, y);
+    positions.push(x, (entry.asset.positions[i + 2]! + entry.offset[2]) * PLATE_HEIGHT_UNITS, -y);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
@@ -77,7 +79,7 @@ export function placementRenderOffset(placement: LegoModel["placements"][number]
   const z = model.dimensions.heightPlates === undefined ? placement.position.z * 3 : placement.position.z;
   return [placement.position.x - model.dimensions.widthStuds / 2,
     (z - heightInPlates(model.dimensions) / 2) * PLATE_HEIGHT_UNITS,
-    placement.position.y - model.dimensions.depthStuds / 2];
+    model.dimensions.depthStuds / 2 - placement.position.y];
 }
 
 export function placementRenderGeometry(
@@ -99,7 +101,7 @@ export function placementRenderGeometry(
     center: [
       placement.position.x + length / 2 - model.dimensions.widthStuds / 2,
       positionZ * PLATE_HEIGHT_UNITS + height / 2 - heightInPlates(model.dimensions) * PLATE_HEIGHT_UNITS / 2,
-      placement.position.y + depth / 2 - model.dimensions.depthStuds / 2,
+      model.dimensions.depthStuds / 2 - placement.position.y - depth / 2,
     ],
   };
 }
