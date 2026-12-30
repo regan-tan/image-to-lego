@@ -13,7 +13,7 @@ semantics or change fitting, buildability, or rendering behaviour.
 | Generated geometry assets | The importer maps `(x,z,-y)`, `(z,x,-y)` or, for the handed wedges, `(z,-x,-y)`, divides horizontal coordinates by 20 and vertical by 8, then rebases every mesh to its geometry minimum. Its per-part source axis makes the catalogue length the asset x axis. This is visual-mesh normalization, not connector data or source-frame truth. |
 | Catalogue | `lengthStuds`, `widthStuds`, and `heightPlates` describe the intended placement footprint and body height.  The catalogue does not describe visual protrusions such as studs. |
 | Fitter and world placement | `GridPosition(x,y,z)` uses integer lower-left footprint cells and bottom plate planes. `x` is length, `y` width/depth, `z` plate height.  A placement's orientation is 0/90/180/270. |
-| Frontend | Placement `x` renders to Three.js x, placement `y` to Three.js z, and plate `z` to Three.js y.  Generated asset vertices use the existing normalized asset orientation. |
+| Frontend | Placement `x` renders to Three.js x, placement `y` to negative Three.js z, and plate `z` to Three.js y. This is a rotation, so left and right are kept. Generated asset vertices use the existing normalized asset orientation. |
 | Silhouettes | Front is XZ, side is YZ, top is XY in the application grid. |
 | `stud-connectivity-v1` | Uses overlapping integer `(x,y)` footprint cells and integer plate `z`; it evaluates only rectangular bricks/plates. |
 | Staged wedges | Its polygon coordinates are lower-left footprint corners in the same XY placement plane, but are experimental silhouette/fit data only.  They do not provide connector locations. |
