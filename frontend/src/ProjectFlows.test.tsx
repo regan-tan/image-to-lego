@@ -855,6 +855,8 @@ describe("project flows", () => {
     fireEvent.click(within(completedBuildView).getByRole("button", { name: "Build guide" }));
 
     expect(screen.getByRole("heading", { name: "Build guide" })).toBeInTheDocument();
+    const stabilityNote = screen.getByText("Stud connections are checked digitally. This model's physical strength, stability and buildability have not been verified.");
+    expect(stabilityNote.nextElementSibling).toContainElement(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Step 1 of 3")).toBeInTheDocument();
     expect(screen.getByText("1 of 4 parts built")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Step 1. Click to jump to a step" })).toBeInTheDocument();

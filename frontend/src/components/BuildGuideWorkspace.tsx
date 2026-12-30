@@ -108,6 +108,10 @@ export function BuildGuideWorkspace({
           </div>
 
           <div className="build-guide__footer">
+            <p className="side-panel__hint">
+              Stud connections are checked digitally. This model&apos;s physical strength, stability
+              and buildability have not been verified.
+            </p>
             <div className="build-guide__navigation">
               <button
                 type="button"

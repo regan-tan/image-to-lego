@@ -475,6 +475,7 @@ h3 { font-size: 1.05rem; }
 .build-guide__parts details[open] summary { margin-bottom: .85rem; }
 .build-guide__placements li { display: list-item; padding: 0; border: 0; font-size: .78rem; line-height: 1.6; }
 .build-guide__footer { padding: 1rem 0 0; background: transparent; }
+.build-guide__footer .side-panel__hint { margin-bottom: .75rem; }
 .build-guide__navigation .button { min-height: 44px; font-size: .85rem; }
 
 @media (min-width: 1200px) { .build-guide__viewer { position: sticky; top: 1.5rem; } }
@@ -493,11 +494,24 @@ h3 { font-size: 1.05rem; }
 .build-guide__step-editor input { width: 4ch; min-width: 0; padding: .2rem .4rem; border: 1px solid #d5b738; border-radius: 8px; color: var(--ink); background: #fffbed; font: inherit; font-weight: inherit; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .build-guide__step-editor input:focus { outline: none; border-color: #b99a19; box-shadow: 0 0 0 3px rgb(255 218 61 / 20%); }
 .build-guide__step-editor input::-webkit-inner-spin-button, .build-guide__step-editor input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+/* Small screens scroll the whole page, so the note and step buttons stay at the window edge. */
+@media (max-width: 900px) {
+  .build-guide__workspace { padding-bottom: 11rem; }
+  .build-guide__viewer { min-height: 0; max-height: max(200px, 100vh - 17.5rem); }
+  .build-guide__footer { position: fixed; z-index: 4; right: 0; bottom: 0; left: 190px; padding: .75rem 1rem; background: var(--canvas); }
+}
+@media (max-width: 680px) { .build-guide__footer { left: 0; } }
 @media (min-width: 901px) {
   .studio-page--guide .build-guide__workspace { height: 100%; min-height: 0; align-items: stretch; grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); }
   .studio-page--guide .build-guide__viewer { position: relative; top: auto; height: 100%; min-height: 0; }
   .studio-page--guide .build-guide__step-panel { min-height: 0; overflow: hidden; padding: 0 0 0 1.5rem; border-top: 0; border-left: 1px solid var(--border); }
   .studio-page--guide .build-guide__parts { overflow-y: auto; scrollbar-width: thin; padding-right: .75rem; }
+}
+/* Short windows: the whole panel scrolls, because the parts list alone would have too little room. */
+@media (min-width: 901px) and (max-height: 800px) {
+  .studio-page--guide .build-guide__step-panel { overflow-y: auto; scrollbar-width: thin; }
+  .studio-page--guide .build-guide__parts { flex: none; overflow: visible; }
+  .studio-page--guide .build-guide__footer { position: sticky; bottom: 0; background: var(--canvas); }
 }
 
 .build-guide__step-heading { font-size: 1.8rem; font-weight: 750; letter-spacing: -.04em; }
