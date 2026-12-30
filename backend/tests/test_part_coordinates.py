@@ -98,12 +98,12 @@ def test_wedge_visual_stud_groups_map_without_reflection() -> None:
     # 41770 has its four visual studs at LDraw x=-10 and z=-30..30.
     assert tuple(
         ldraw_to_part_local((-10.0, 0.0, z), WEDGE_SOURCE) for z in (-30.0, -10.0, 10.0, 30.0)
-    ) == ((0.5, 0.5, 1.0), (1.5, 0.5, 1.0), (2.5, 0.5, 1.0), (3.5, 0.5, 1.0))
+    ) == ((0.5, 1.5, 1.0), (1.5, 1.5, 1.0), (2.5, 1.5, 1.0), (3.5, 1.5, 1.0))
     # 41769 is the authoritative x reflection and lands in the other row.
     assert tuple(
         ldraw_to_part_local((10.0, 0.0, z), ldraw_source_frame("41769"))
         for z in (-30.0, -10.0, 10.0, 30.0)
-    ) == ((0.5, 1.5, 1.0), (1.5, 1.5, 1.0), (2.5, 1.5, 1.0), (3.5, 1.5, 1.0))
+    ) == ((0.5, 0.5, 1.0), (1.5, 0.5, 1.0), (2.5, 0.5, 1.0), (3.5, 0.5, 1.0))
 
 
 def test_source_backed_stud_coordinates_remain_valid_outside_standard_grid() -> None:

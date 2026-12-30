@@ -61,11 +61,7 @@ def import_part_geometry(
     if not triangles:
         raise LDrawImportError(f"{source_file} does not contain any surface triangles.")
 
-    points = [
-        _normalize_point(point, source_frame.long_axis)
-        for triangle in triangles
-        for point in triangle
-    ]
+    points = [_normalize_point(point, source_frame) for triangle in triangles for point in triangle]
     minimum: Point = (
         min(point[0] for point in points),
         min(point[1] for point in points),
@@ -271,11 +267,14 @@ def _append_triangle(
     triangles.append((points[0], points[2], points[1]) if flip_winding else points)
 
 
-def _normalize_point(point: Point, long_axis: str) -> Point:
+def _normalize_point(point: Point, source_frame: LDrawSourceFrame) -> Point:
     """Map LDraw's x/right, y/down, z/depth coordinates into local stud/plate units."""
-    if long_axis == "x":
-        return (point[0] / LDU_PER_STUD, point[2] / LDU_PER_STUD, -point[1] / LDU_PER_PLATE)
-    return (point[2] / LDU_PER_STUD, point[0] / LDU_PER_STUD, -point[1] / LDU_PER_PLATE)
+    length, width = (point[0], point[2]) if source_frame.long_axis == "x" else (point[2], point[0])
+    return (
+        length / LDU_PER_STUD,
+        source_frame.width_sign * width / LDU_PER_STUD,
+        -point[1] / LDU_PER_PLATE,
+    )
 
 
 def _rounded_point(point: Point) -> Point:

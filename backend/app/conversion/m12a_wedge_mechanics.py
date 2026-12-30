@@ -33,15 +33,15 @@ STUD_WIDTH_MM: Final = 8.0
 PLATE_HEIGHT_MM: Final = 3.2
 _EPSILON: Final = 1e-9
 # Directly extracted from the checked-in LDraw source's four ``stud.dat`` instances.
-_SOURCE_TOP_STUDS: Final = ((0.5, 1.5, 1.0), (1.5, 1.5, 1.0), (2.5, 1.5, 1.0), (3.5, 1.5, 1.0))
+_SOURCE_TOP_STUDS: Final = ((0.5, 0.5, 1.0), (1.5, 0.5, 1.0), (2.5, 0.5, 1.0), (3.5, 0.5, 1.0))
 # The LDCad 41770as01 female-cylinder grid and singleton, transformed through
 # 41769a's source reflection. These are not a family rule or a chamfered-variant rule.
 _VERIFIED_UNDERSIDE_RECEIVERS: Final = (
-    (0.5, 1.5, 0.0),
-    (1.5, 1.5, 0.0),
-    (2.5, 1.5, 0.0),
-    (3.5, 0.5, 0.0),
+    (0.5, 0.5, 0.0),
+    (1.5, 0.5, 0.0),
+    (2.5, 0.5, 0.0),
     (3.5, 1.5, 0.0),
+    (3.5, 0.5, 0.0),
 )
 
 Point2 = tuple[float, float]

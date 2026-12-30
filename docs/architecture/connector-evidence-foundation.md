@@ -64,8 +64,8 @@ reference has child translation `(0, 4, 20)` and child matrix
 Thus the previously documented `41769` point at canonical `z=1.5` was an
 incorrect expectation, not an affine-composition bug. The X reflection does
 not alter LDraw Y, so both full ring/tube features share the same vertical
-level. The regular nested `stud.dat` rows remain at `(0.5..3.5, 0.5, 1)` for
-41770 and `(0.5..3.5, 1.5, 1)` for 41769, each directed `+Z` and mechanically
+level. The regular nested `stud.dat` rows map to `(0.5..3.5, 1.5, 1)` for
+41770 and `(0.5..3.5, 0.5, 1)` for 41769, each directed `+Z` and mechanically
 unevaluated. The wedge's partial stud4/tube/lip primitives are recorded as
 partial source geometry only.
 

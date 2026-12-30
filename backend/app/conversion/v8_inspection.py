@@ -530,8 +530,8 @@ def canonical_glb_export(artifact: dict[str, object]) -> bytes:
                 0.0032,
             )
             faces = np.asarray(asset.indices).reshape(-1, 3).copy()
-            if frame.long_axis == "z":
-                # The source-to-canonical mapping reverses orientation for Z-long sources.
+            if not frame.preserves_handedness:
+                # A reflecting source-to-canonical mapping reverses triangle orientation.
                 faces = faces[:, (0, 2, 1)]
             rgba = np.append(np.rint(srgb_to_linear(np.asarray(color.rgb) / 255) * 255), 255)
             material = trimesh.visual.material.PBRMaterial(  # type: ignore[no-untyped-call]

@@ -205,7 +205,7 @@ def _ldraw_direction_to_canonical(
     ldraw_x, ldraw_y, ldraw_z = vector
     canonical = (
         ldraw_x if source_frame.long_axis == "x" else ldraw_z,
-        ldraw_z if source_frame.long_axis == "x" else ldraw_x,
+        source_frame.width_sign * (ldraw_z if source_frame.long_axis == "x" else ldraw_x),
         -ldraw_y,
     )
     non_zero_axes = [index for index, value in enumerate(canonical) if value != 0.0]

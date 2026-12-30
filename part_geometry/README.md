@@ -25,8 +25,8 @@ deliberately continue to use their simple grid occupancy and slope prism represe
 | 3023 | `parts/3023b.dat` | `4d26eb1e8f7432fc4df3a24b935f78a8c14529d110860d7463adb786317f539d` | `3f320bdc9b45c0f24cf15947814cef917fa453a499c47e50795cbf86e6005764` |
 | 4286 | `parts/4286.dat` | `ce0b8fe0d83dd527625b773a26725ec927d462bc4216a8f3912fc72862016539` | `57e23c4b794d5c89e0edb5ac4ee5f966c061db2e666cc90be4be7ae0ab6848f7` |
 | 15068 | `parts/15068.dat` | `511c620c73d116a9564248a4adb0f564b90f12f1428a4a9276b4bae4f9bd7e4c` | `2d23f0315c53d994895ccdab55ed6542f6d20bfe800b614ec7e78fa454a3949a` |
-| 41769 | `parts/41769a.dat` | `0b069ab042f2cc8297a52e76b49a06e504cd4e9a51f02d6aea8c63f686c28ff8` | `a0e9fad37353af27f0e33b67db62a205f6ba4c6e4410089987ce576596e707cc` |
-| 41770 | `parts/41770a.dat` | `59648c2ca07a51d82fdc9aabf4edb65f4942760dc9df3b64946d13fd82b0303d` | `5f11777e9edc341498c0b523afe131d192e6afcfe3f63716a560a1fd1100b1ac` |
+| 41769 | `parts/41769a.dat` | `0b069ab042f2cc8297a52e76b49a06e504cd4e9a51f02d6aea8c63f686c28ff8` | `67b5b6d1f003e2f6e2dab11dcd04b047dba9b719a3973b123da3817c99666fbe` |
+| 41770 | `parts/41770a.dat` | `59648c2ca07a51d82fdc9aabf4edb65f4942760dc9df3b64946d13fd82b0303d` | `2d31975fd241e4859511a363936908fdfa0865bc0ec60447b90c7376b4e386f2` |
 
 ## Regeneration
 
@@ -108,7 +108,8 @@ LDraw library source endpoints, which are the source used by the current complet
 hash table above pins the selected roots and generated assets. The `b` files are documented but
 not imported because they are a distinct chamfered visual variant, not the compatibility target.
 
-The normal importer maps the LDraw long axis `z` to the application's local `x` axis. It generates
+The normal importer maps the LDraw long axis `z` to the application's local `x` axis and LDraw `x`
+to local `-y`, which keeps each part's handedness. It generates
 one asset per catalogue identity (`41769.json`, `41770.json`) from its explicit `a` variant; no
 hand-authored wedge mesh is used.
 

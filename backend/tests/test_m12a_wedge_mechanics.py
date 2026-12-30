@@ -59,7 +59,7 @@ def test_rotation_changes_the_continuous_body_relationship() -> None:
 
 def test_source_backed_top_studs_support_a_rectangular_plate() -> None:
     wedge = _placement("41769", 0, 0, 0)
-    upper_plate = _placement("3024", 0, 1, 1)
+    upper_plate = _placement("3024", 0, 0, 1)
 
     assert has_ground_support(wedge)
     assert is_supported(wedge, upper_plate)
@@ -70,14 +70,14 @@ def test_source_backed_top_studs_support_a_rectangular_plate() -> None:
 
 def test_nonmatching_contact_does_not_create_a_mechanical_edge() -> None:
     wedge = _placement("41769", 0, 0, 0)
-    unmatched_plate = _placement("3024", 0, 0, 1)
+    unmatched_plate = _placement("3024", 0, 1, 1)
 
     assert not is_supported(wedge, unmatched_plate)
     assert mechanical_adjacency((wedge, unmatched_plate)) == ()
 
 
 def test_wedge_underside_and_unsupported_configuration_are_rejected() -> None:
-    base_plate = _placement("3024", 0, 0, 0)
+    base_plate = _placement("3024", 0, 1, 0)
     floating_wedge = _placement("41769", 0, 0, 1)
 
     assert not is_supported(base_plate, floating_wedge)
@@ -85,7 +85,7 @@ def test_wedge_underside_and_unsupported_configuration_are_rejected() -> None:
 
 
 def test_wedge_can_attach_to_a_known_rectangular_plate_at_a_verified_receiver() -> None:
-    base_plate = _placement("3024", 0, 1, 0)
+    base_plate = _placement("3024", 0, 0, 0)
     wedge = _placement("41769", 0, 0, 1)
 
     assert is_supported(base_plate, wedge)
@@ -96,15 +96,15 @@ def test_wedge_can_attach_to_a_known_rectangular_plate_at_a_verified_receiver() 
 @pytest.mark.parametrize(
     ("orientation", "expected"),
     (
-        (0, ((0.5, 1.5, 1.0), (1.5, 1.5, 1.0), (2.5, 1.5, 1.0), (3.5, 0.5, 1.0), (3.5, 1.5, 1.0))),
-        (90, ((1.5, 3.5, 1.0), (1.5, 2.5, 1.0), (1.5, 1.5, 1.0), (0.5, 0.5, 1.0), (1.5, 0.5, 1.0))),
+        (0, ((0.5, 0.5, 1.0), (1.5, 0.5, 1.0), (2.5, 0.5, 1.0), (3.5, 1.5, 1.0), (3.5, 0.5, 1.0))),
+        (90, ((0.5, 3.5, 1.0), (0.5, 2.5, 1.0), (0.5, 1.5, 1.0), (1.5, 0.5, 1.0), (0.5, 0.5, 1.0))),
         (
             180,
-            ((3.5, 0.5, 1.0), (2.5, 0.5, 1.0), (1.5, 0.5, 1.0), (0.5, 1.5, 1.0), (0.5, 0.5, 1.0)),
+            ((3.5, 1.5, 1.0), (2.5, 1.5, 1.0), (1.5, 1.5, 1.0), (0.5, 0.5, 1.0), (0.5, 1.5, 1.0)),
         ),
         (
             270,
-            ((0.5, 0.5, 1.0), (0.5, 1.5, 1.0), (0.5, 2.5, 1.0), (1.5, 3.5, 1.0), (0.5, 3.5, 1.0)),
+            ((1.5, 0.5, 1.0), (1.5, 1.5, 1.0), (1.5, 2.5, 1.0), (0.5, 3.5, 1.0), (1.5, 3.5, 1.0)),
         ),
     ),
 )
